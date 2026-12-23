@@ -18,6 +18,79 @@ This public V2 beta is deliberately isolated from the public 1.4 beta:
 - XP, levels, badges, activity and estimated minutes, recent 10/history filter and CSV.
 - Local persistence, backup/export and migration; storage recovery from server backup on corrupt JSON.
 
+## FAQ – Anti-cheat
+
+[Online FAQ (Deutsch/English)](https://mkito89.github.io/quest-rotation/#anticheat)
+
+### How safe is Quest Rotation with current anti-cheat systems?
+
+Based on a source-code review of V2.0.0-beta.3, we estimate a low risk of conflicts: Quest Rotation operates as a standalone checklist app without interacting with running games.
+
+**1. What the software does**
+
+| Function | Present |
+|---|---|
+| Reading game process memory | No |
+| DLL injection | No |
+| Modifying game files | No |
+| Automated keyboard or mouse inputs | No |
+| In-game overlay | No |
+| Custom kernel drivers | No |
+| Reading local Steam library information | Yes |
+| Launching games via the Steam protocol | Yes |
+| Manually confirming challenges | Yes |
+
+**2. Assessment of anti-cheat systems**
+
+| Anti-Cheat | Estimated conflict risk |
+|---|---|
+| Valve Anti-Cheat (VAC) | Low |
+| Easy Anti-Cheat (EAC) | Low |
+| BattlEye | Low |
+| Riot Vanguard | Low, untested |
+| EA Javelin Anti-Cheat | Low, untested |
+
+All ratings are technical estimates, not practical compatibility tests or vendor approvals. False positives, launch issues or penalties cannot be ruled out. If an anti-cheat warning appears, close the app and contact game support; do not disable security features. Users who prefer additional caution can close the app during matches and confirm their challenges manually afterwards.
+
+Official provider information: [Valve VAC](https://help.steampowered.com/de/faqs/view/571a-97da-70e9-ff74) · [Easy Anti-Cheat](https://www.easy.ac/support/articles) · [BattlEye FAQ](https://www.battleye.com/support/faq/) · [EA Javelin](https://help.ea.com/de/articles/platforms/pc-ea-anticheat/).
+
+<details>
+<summary>Deutsch</summary>
+
+### Wie sicher ist Quest Rotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
+
+Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko als gering ein: Quest Rotation läuft als eigenständige Checklisten-App und greift nicht in laufende Spiele ein.
+
+**1. Was die Software technisch macht**
+
+| Funktion | Vorhanden |
+|---|---|
+| Auslesen des Spiel-Arbeitsspeichers | Nein |
+| DLL-Injection | Nein |
+| Manipulation von Spieldateien | Nein |
+| Automatisierte Tastatur- oder Mauseingaben | Nein |
+| Ingame-Overlay | Nein |
+| Eigene Kernel-Treiber | Nein |
+| Lesen lokaler Steam-Bibliotheksinformationen | Ja |
+| Spielstart über das Steam-Protokoll | Ja |
+| Manuelles Bestätigen von Challenges | Ja |
+
+**2. Einschätzung der Anti-Cheat-Systeme**
+
+| Anti-Cheat | Geschätztes Konfliktrisiko |
+|---|---|
+| Valve Anti-Cheat (VAC) | Gering |
+| Easy Anti-Cheat (EAC) | Gering |
+| BattlEye | Gering |
+| Riot Vanguard | Gering, ungetestet |
+| EA Javelin Anti-Cheat | Gering, ungetestet |
+
+Alle Angaben sind technische Einschätzungen, keine praktischen Kompatibilitätstests oder Herstellerfreigaben. Fehlerkennungen, Startprobleme oder Sanktionen lassen sich nicht ausschließen. Bei einer Anti-Cheat-Warnung die App schließen und den Spiele-Support kontaktieren; keine Schutzfunktionen deaktivieren. Besonders vorsichtige Nutzer können die App während eines Matches schließen und danach ihre Challenge manuell bestätigen.
+
+Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/view/571a-97da-70e9-ff74) · [Easy Anti-Cheat](https://www.easy.ac/support/articles) · [BattlEye FAQ](https://www.battleye.com/support/faq/) · [EA Javelin](https://help.ea.com/de/articles/platforms/pc-ea-anticheat/).
+
+</details>
+
 ## Build / test
 - `node V2/tests/engine.cjs` from the repo root.
 - `V2\Build.cmd` on Windows with .NET 8 SDK and NuGet access.

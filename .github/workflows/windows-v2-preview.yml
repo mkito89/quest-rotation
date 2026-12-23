@@ -1,4 +1,4 @@
-name: Windows V2 Preview
+name: Windows V2 Beta
 on:
   push:
     branches: [develop/v2]
@@ -26,23 +26,51 @@ jobs:
           }
           node V2/tests/engine.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/challenges.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test Steam parser
         shell: cmd
         run: Test.cmd
-      - name: Build preview
+      - name: Build V2
         shell: cmd
         run: V2\Build.cmd
-      - name: Package preview
+      - name: Package V2
         shell: pwsh
         run: |
+          $v = (Get-Content V2/VERSION -Raw).Trim()
+          if ($v -notmatch '^2\.\d+\.\d+-beta\.\d+$') { throw 'Invalid version' }
           New-Item -ItemType Directory -Force package | Out-Null
-          Copy-Item V2/dist/QuestRotation2.exe,V2/README.md -Destination package
-          Compress-Archive -Path package/* -DestinationPath QuestRotation2-Preview.zip
-          $hash = (Get-FileHash QuestRotation2-Preview.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-          "$hash  QuestRotation2-Preview.zip" | Set-Content QuestRotation2-Preview.zip.sha256 -Encoding ascii
+          Copy-Item V2/dist/QuestRotation2.exe,V2/README.md,V2/CHANGELOG.md -Destination package
+          Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
+          $hash = (Get-FileHash "QuestRotation-Windows-$v.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  QuestRotation-Windows-$v.zip" | Set-Content "QuestRotation-Windows-$v.zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestRotation2-Preview
+          name: QuestRotation2-Beta
           path: |
-            QuestRotation2-Preview.zip
-            QuestRotation2-Preview.zip.sha256
+            QuestRotation-Windows-*.zip
+            QuestRotation-Windows-*.sha256
+  release:
+    if: github.ref == 'refs/heads/develop/v2'
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: QuestRotation2-Beta
+      - name: Publish new public V2 prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          v="$(tr -d '\r\n' < V2/VERSION)"
+          tag="v$v"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; new releases use a new V2/VERSION."
+          else
+            gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "Quest Rotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
+          fi

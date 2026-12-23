@@ -9,7 +9,7 @@ const defaultState=()=>({version:4,games:[],plans:[],settings:{target:3,sound:tr
 const text=(v,max=200)=>String(v??'').trim().slice(0,max);
 const appid=v=>/^[1-9]\d{0,9}$/.test(String(v))&&Number(v)<=4294967295?String(v):'';
 const source=s=>{try{if(!s||new URL(s.url).protocol!=='https:')return null;return {url:text(s.url,1000),title:text(s.title),provider:text(s.provider,60),kind:s.kind==='profile'?'profile':'community',date:text(s.date,60)}}catch{return null}};
-const quest=q=>({title:text(Array.isArray(q)?q[1]:q?.title),description:text(Array.isArray(q)?q[2]:q?.description,1400),minutes:Math.max(1,Math.min(180,Number(Array.isArray(q)?q[0]:q?.minutes)||20)),source:source(Array.isArray(q)?q[3]:q?.source),difficulty:['easy','normal','hard'].includes(q?.difficulty)?q.difficulty:'normal'});
+const quest=q=>({title:text(Array.isArray(q)?q[1]:q?.title),description:text(Array.isArray(q)?q[2]:q?.description,1400),minutes:Math.max(1,Math.min(180,Number(Array.isArray(q)?q[0]:q?.minutes)||20)),source:source(Array.isArray(q)?q[3]:q?.source),difficulty:['easy','normal','hard'].includes(q?.difficulty)?q.difficulty:'normal',quality:['game','genre','fallback'].includes(q?.quality)?q.quality:'fallback',type:['win','skill','progress','discovery','experiment'].includes(q?.type)?q.type:'progress'});
 const unique=(arr,key)=>[...new Map(arr.map(x=>[key(x),x])).values()];
 function game(g){return {id:text(g.id)||uid(),name:text(g.name,160),steamAppId:appid(g.steamAppId),enabled:g.enabled!==false,pinned:g.pinned===true,genre:text(g.genre,80),quests:unique((Array.isArray(g.quests)?g.quests:[]).map(quest).filter(q=>q.title),q=>norm(q.title)),research:g.research&&typeof g.research==='object'?{status:text(g.research.status,40),checkedAt:text(g.research.checkedAt,60)}:null}}
 function addGame(s,g){const x=game(g);if(!x.name||!x.quests.length)return null;const dup=s.games.find(y=>(x.steamAppId&&y.steamAppId===x.steamAppId)||norm(y.name)===norm(x.name));if(dup){if(!dup.steamAppId)dup.steamAppId=x.steamAppId;return dup} s.games.push(x);return x}
@@ -22,8 +22,12 @@ function chooseQuest(s,g,exclude=[],rng=Math.random){
  const recent=new Set(s.plans.slice(-8).flatMap(p=>p.quests.filter(q=>q.game===g.id).map(q=>norm(q.title))));
  let pool=g.quests.filter(q=>!exclude.includes(norm(q.title)));
  if(!pool.length)return null;
+ const best=pool.filter(q=>q.quality==='game');if(best.length)pool=best;else {const genre=pool.filter(q=>q.quality==='genre');if(genre.length)pool=genre;}
+ const mode=s.settings.mode;
+ const filtered=pool.filter(q=>mode==='relaxed'?q.difficulty==='easy':mode==='challenge'?q.difficulty==='hard':q.difficulty!=='hard');
+ if(filtered.length)pool=filtered;
  const fresh=pool.filter(q=>!recent.has(norm(q.title)));if(fresh.length)pool=fresh;
- const mode=s.settings.mode;const filtered=pool.filter(q=>mode==='relaxed'?q.difficulty==='easy':mode==='challenge'?q.difficulty==='hard':true);if(filtered.length)pool=filtered;
+ if(mode==='challenge'){const wins=pool.filter(q=>q.type==='win'||q.type==='skill');if(wins.length)pool=wins;}
  return {...pool[Math.floor(rng()*pool.length)],id:uid(),game:g.id,name:g.name,steamAppId:g.steamAppId,done:false,locked:false}
 }
 function selectGames(s,n,exclude=[],rng=Math.random){
@@ -51,7 +55,17 @@ function restore(raw){if(!raw||typeof raw!=='object')throw Error('Invalid save')
  else throw Error('Unsupported save format');
  s.settings.target=Math.min(10,Math.max(1,Math.floor(Number(s.settings.target)||3)));s.settings.volume=Math.min(1,Math.max(0,Number(s.settings.volume)||0));s.settings.language=s.settings.language==='en'?'en':'de';s.settings.sound=s.settings.sound!==false;s.settings.online=s.settings.online!==false;s.settings.mode=['balanced','relaxed','challenge'].includes(s.settings.mode)?s.settings.mode:'balanced';return s
 }
+
+function refreshPool(s,catalog){
+ for(const g of s.games)g.quests=catalog.enrich(g).map(quest);
+ const p=current(s);if(!p||p.paused)return;
+ p.quests=p.quests.map(q=>{
+  if(q.done||q.locked||q.quality!=='fallback')return q;
+  const g=s.games.find(g=>g.id===q.game);if(!g)return q;
+  return chooseQuest(s,g,[norm(q.title)])||q
+ });
+}
 const history=s=>s.plans.filter(p=>p.quests.some(q=>q.done)).slice().sort((a,b)=>String(b.endedAt||b.startedAt||b.date).localeCompare(String(a.endedAt||a.startedAt||a.date)));
 function stats(s){const qs=s.plans.flatMap(p=>p.quests.filter(q=>q.done));return {points:balance(s),level:1+Math.floor(balance(s)/1000),xp:balance(s)%1000,done:qs.length,games:new Set(qs.map(q=>q.game)).size,rotations:s.plans.filter(completed).length,minutes:qs.reduce((a,q)=>a+q.minutes,0)}}
-return {uid,norm,day,reward,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,balance,generate,swap,toggle,restore,history,stats};
+return {uid,norm,day,reward,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,balance,generate,swap,toggle,restore,refreshPool,history,stats};
 });

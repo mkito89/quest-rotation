@@ -33,3 +33,19 @@ multi=E.restore(JSON.parse(JSON.stringify(multi)));assert.equal(E.current(multi)
 let blocked=E.defaultState();E.addGame(blocked,make('Only'));let single=E.generate(blocked);E.toggle(single,0);blocked.games[0].enabled=false;
 assert.equal(E.startNext(blocked),null);assert.equal(E.current(blocked),single);assert(E.closeSession(blocked,single));assert.equal(E.balance(blocked),100);
 console.log('PASS: same-day sessions, archive and restart, persistent manual closure, delete XP/history, immutable archive, next-day auto-generation and empty-library handling');
+
+// 2.3 progression and viewer choice
+let advanced=E.defaultState();for(const n of ['A','B','C','D','E'])E.addGame(advanced,make(n));
+let session=E.generate(advanced), task=session.quests[0];assert(E.setProgress(session,0,50));assert.equal(E.progress(task),50);
+assert(!E.swap(advanced,session,0,'game'));assert.equal(E.generate(advanced,{force:true}),session);
+assert(E.rate(advanced,task,1));assert.equal(E.rating(advanced,task),1);
+E.toggle(session,0);assert.equal(E.progress(task),100);E.toggle(session,0);assert.equal(E.progress(task),50);
+advanced.settings.profile='adventure';advanced=E.restore(JSON.parse(JSON.stringify(advanced)));session=E.current(advanced);
+assert.equal(advanced.settings.profile,'adventure');assert.equal(E.progress(session.quests[0]),50);assert.equal(E.rating(advanced,session.quests[0]),1);
+const alt=advanced.games.find(g=>!session.quests.some(q=>q.game===g.id));
+assert(!E.chooseGame(advanced,session,0,alt.id));assert(!E.chooseGame(advanced,session,1,session.quests[2].game));
+assert(E.chooseGame(advanced,session,1,alt.id));assert.equal(new Set(session.quests.map(q=>q.game)).size,3);
+assert.equal(E.rank(2500).name,'Explorer');assert.equal(E.rank(100000).next,null);
+const prior=session.quests[2];E.refreshPool(advanced,{enrich:g=>g.quests});assert.equal(session.quests[2],prior);
+assert.equal(E.restore({version:4,games:[],plans:[],settings:{}}).settings.profile,'balanced');
+console.log('PASS: V2.3 profiles, ratings, ranks, progress, viewer choice and migration');

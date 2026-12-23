@@ -5,7 +5,7 @@ const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u03
 const day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const reward=n=>n>0?Math.round(100*n*(1+(n-1)*.25)):0;
 const multiplier=n=>n>0?1+(n-1)*.25:0;
-const defaultState=()=>({version:4,games:[],plans:[],closedDay:null,settings:{target:3,sound:true,volume:.45,language:'de',online:true,mode:'balanced'},migration:false});
+const defaultState=()=>({version:4,games:[],plans:[],closedDay:null,ratings:{},settings:{target:3,sound:true,volume:.45,language:'de',online:true,mode:'balanced',profile:'balanced',stream:false},migration:false});
 const text=(v,max=200)=>String(v??'').trim().slice(0,max);
 const appid=v=>/^[1-9]\d{0,9}$/.test(String(v))&&Number(v)<=4294967295?String(v):'';
 const source=s=>{try{if(!s||new URL(s.url).protocol!=='https:')return null;return {url:text(s.url,1000),title:text(s.title),provider:text(s.provider,60),kind:s.kind==='profile'?'profile':'community',date:text(s.date,60)}}catch{return null}};
@@ -16,6 +16,13 @@ function addGame(s,g){const x=game(g);if(!x.name||!x.quests.length)return null;c
 const eligible=s=>s.games.filter(g=>g.enabled&&g.quests.length);
 const current=s=>s.plans.find(p=>p.date===day()&&!p.archived)||null;
 const count=p=>p?.quests.filter(q=>q.done).length||0;
+const progress=q=>q.done?100:Math.max(0,Math.min(75,Math.floor((Number(q.progress)||0)/25)*25));
+const ratingKey=(g,title)=>g+'|'+norm(title);
+function rate(s,q,value){if(!q||![1,0,-1].includes(value))return false;const key=ratingKey(q.game,q.title);if(value)s.ratings[key]=value;else delete s.ratings[key];return true}
+const rating=(s,q)=>s.ratings[ratingKey(q.game,q.title)]||0;
+function setProgress(p,i,value){const q=p?.quests[i];if(!q||p.archived||q.done||p.paused||![0,25,50,75].includes(value))return false;q.progress=value;return true}
+const ranks=[[0,'Recruit'],[2500,'Explorer'],[7500,'Adventurer'],[15000,'Veteran'],[30000,'Elite'],[50000,'Legend'],[100000,'Rotation Master']];
+function rank(points){let i=0;while(i+1<ranks.length&&points>=ranks[i+1][0])i++;return {name:ranks[i][1],floor:ranks[i][0],next:ranks[i+1]?.[0]??null,nextName:ranks[i+1]?.[1]??null,index:i}}
 const completed=p=>!!p?.quests.length&&p.quests.every(q=>q.done);
 const balance=s=>s.plans.reduce((a,p)=>a+Math.max(0,Number(p.reward)||0),0);
 function chooseQuest(s,g,exclude=[],rng=Math.random){
@@ -23,12 +30,15 @@ function chooseQuest(s,g,exclude=[],rng=Math.random){
  let pool=g.quests.filter(q=>!exclude.includes(norm(q.title)));
  if(!pool.length)return null;
  const best=pool.filter(q=>q.quality==='game');if(best.length)pool=best;else {const genre=pool.filter(q=>q.quality==='genre');if(genre.length)pool=genre;}
- const mode=s.settings.mode;
- const filtered=pool.filter(q=>mode==='relaxed'?q.difficulty==='easy':mode==='challenge'?q.difficulty==='hard':q.difficulty!=='hard');
+ const mode=s.settings.profile==='chill'?'relaxed':s.settings.profile==='competitive'?'challenge':s.settings.profile==='random'?'random':s.settings.mode;
+ const filtered=pool.filter(q=>mode==='random'||(mode==='relaxed'?q.difficulty==='easy':mode==='challenge'?q.difficulty==='hard':q.difficulty!=='hard'));
  if(filtered.length)pool=filtered;
+ const liked=pool.filter(q=>(s.ratings[ratingKey(g.id,q.title)]||0)>=0);if(liked.length)pool=liked;
+ const adventure=s.settings.profile==='adventure'?pool.filter(q=>q.type==='discovery'||q.type==='experiment'):[];if(adventure.length)pool=adventure;
  const fresh=pool.filter(q=>!recent.has(norm(q.title)));if(fresh.length)pool=fresh;
  if(mode==='challenge'){const wins=pool.filter(q=>q.type==='win'||q.type==='skill');if(wins.length)pool=wins;}
- return {...pool[Math.floor(rng()*pool.length)],id:uid(),game:g.id,name:g.name,steamAppId:g.steamAppId,done:false,locked:false}
+ const weights=pool.map(q=>s.ratings[ratingKey(g.id,q.title)]===1?2:1);let pick=rng()*weights.reduce((a,b)=>a+b,0),chosen=pool[pool.length-1];for(let i=0;i<pool.length;i++){pick-=weights[i];if(pick<0){chosen=pool[i];break}}
+ return {...chosen,id:uid(),game:g.id,name:g.name,steamAppId:g.steamAppId,done:false,locked:false,progress:0}
 }
 function selectGames(s,n,exclude=[],rng=Math.random){
  const last=new Map();s.plans.slice(-30).forEach((p,i)=>p.quests.forEach(q=>last.set(q.game,i)));
@@ -36,7 +46,7 @@ function selectGames(s,n,exclude=[],rng=Math.random){
 }
 function generate(s,{date=day(),rng=Math.random,force=false}={}){
  const existing=s.plans.find(p=>p.date===date&&!p.archived);if(existing&&!force)return existing;
- if(existing&&(existing.paused||existing.quests.some(q=>q.done||q.locked)))return existing;
+ if(existing&&(existing.paused||existing.quests.some(q=>q.done||q.locked||progress(q)>0)))return existing;
  if(existing)s.plans=s.plans.filter(p=>p!==existing);
  const n=Math.min(10,Math.max(1,Math.floor(s.settings.target)||1));const games=selectGames(s,n,[],rng);if(!games.length)return null;
  const p={id:uid(),date,startedAt:new Date().toISOString(),quests:games.map(g=>chooseQuest(s,g,[],rng)),reward:0,paused:false,archived:false,endedAt:null};
@@ -57,30 +67,31 @@ function autoGenerate(s,date=day()){
  if(s.closedDay===date)return null;
  return generate(s,{date})
 }
-function swap(s,p,i,kind,rng=Math.random){const q=p?.quests[i];if(!q||p.archived||q.done||q.locked||p.paused||completed(p))return false;
+function swap(s,p,i,kind,rng=Math.random){const q=p?.quests[i];if(!q||p.archived||q.done||q.locked||progress(q)>0||p.paused||completed(p))return false;
  const g=kind==='game'?selectGames(s,1,p.quests.map(q=>q.game),rng)[0]:s.games.find(g=>g.id===q.game);
  if(!g)return false;const next=chooseQuest(s,g,kind==='game'?[]:[norm(q.title)],rng);if(!next)return false;p.quests[i]=next;return true
 }
+function chooseGame(s,p,i,gameId,rng=Math.random){const q=p?.quests[i],g=eligible(s).find(x=>x.id===gameId);if(!q||p.archived||p.paused||q.done||q.locked||progress(q)>0||!g||p.quests.some(x=>x.game===g.id))return false;const next=chooseQuest(s,g,[],rng);if(!next)return false;p.quests[i]=next;return true}
 function toggle(p,i){const q=p?.quests[i];if(!q||p.archived||p.paused)return false;q.done=!q.done;q.completedAt=q.done?new Date().toISOString():null;p.reward=completed(p)?reward(new Set(p.quests.map(q=>q.game)).size):0;p.endedAt=p.reward?new Date().toISOString():null;return true}
-function normalizePlan(p,date){const qs=(Array.isArray(p?.quests)?p.quests:[]).map(q=>({...quest(q),id:text(q.id)||uid(),game:text(q.game),name:text(q.name,160),steamAppId:appid(q.steamAppId),done:q.done===true,locked:q.locked===true,completedAt:text(q.completedAt,60)||null})).filter(q=>q.game&&q.title);
+function normalizePlan(p,date){const qs=(Array.isArray(p?.quests)?p.quests:[]).map(q=>({...quest(q),id:text(q.id)||uid(),game:text(q.game),name:text(q.name,160),steamAppId:appid(q.steamAppId),done:q.done===true,locked:q.locked===true,progress:Math.min(75,progress({...q,done:false})),completedAt:text(q.completedAt,60)||null})).filter(q=>q.game&&q.title);
  if(!qs.length)return null;return {id:text(p.id)||uid(),date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:day(),startedAt:text(p.startedAt,60),endedAt:text(p.endedAt,60)||null,quests:qs,archived:!!p.archived,paused:!!p.paused,reward:Math.max(0,Math.min(100000000,Number(p.reward)||0))}}
 function restore(raw){if(!raw||typeof raw!=='object')throw Error('Invalid save');const s=defaultState();if(!Array.isArray(raw.games))throw Error('Invalid games');
- if(raw.version===4&&Array.isArray(raw.plans)){s.games=unique(raw.games.map(game).filter(g=>g.name),g=>g.id);s.plans=unique(raw.plans.map(p=>normalizePlan(p,p.date)).filter(Boolean),p=>p.id);s.settings={...s.settings,...raw.settings};s.migration=!!raw.migration;s.closedDay=/^\d{4}-\d{2}-\d{2}$/.test(raw.closedDay||'')?raw.closedDay:null}
+ if(raw.version===4&&Array.isArray(raw.plans)){s.games=unique(raw.games.map(game).filter(g=>g.name),g=>g.id);s.plans=unique(raw.plans.map(p=>normalizePlan(p,p.date)).filter(Boolean),p=>p.id);s.settings={...s.settings,...raw.settings};s.migration=!!raw.migration;if(raw.ratings&&typeof raw.ratings==='object')for(const [k,v] of Object.entries(raw.ratings).slice(0,4000))if(k.length<=400&&[1,-1].includes(v))s.ratings[k]=v;s.closedDay=/^\d{4}-\d{2}-\d{2}$/.test(raw.closedDay||'')?raw.closedDay:null}
  else if(raw.days&&typeof raw.days==='object'){s.games=raw.games.map(g=>game({...g,quests:[...(g.quests||[]),...(g.community||[]),...(g.profileQuests||[])]})).filter(g=>g.name);s.plans=[...(raw.archive||[]).map(p=>normalizePlan({...p,archived:true},p.date)),...Object.entries(raw.days).map(([d,p])=>normalizePlan(p,d))].filter(Boolean);s.settings.target=Number(raw.target)||3;s.settings.sound=raw.sound!==false;s.migration=true}
  else throw Error('Unsupported save format');
- s.settings.target=Math.min(10,Math.max(1,Math.floor(Number(s.settings.target)||3)));s.settings.volume=Math.min(1,Math.max(0,Number(s.settings.volume)||0));s.settings.language=s.settings.language==='en'?'en':'de';s.settings.sound=s.settings.sound!==false;s.settings.online=s.settings.online!==false;s.settings.mode=['balanced','relaxed','challenge'].includes(s.settings.mode)?s.settings.mode:'balanced';return s
+ s.settings.target=Math.min(10,Math.max(1,Math.floor(Number(s.settings.target)||3)));s.settings.volume=Math.min(1,Math.max(0,Number(s.settings.volume)||0));s.settings.language=s.settings.language==='en'?'en':'de';s.settings.sound=s.settings.sound!==false;s.settings.online=s.settings.online!==false;s.settings.mode=['balanced','relaxed','challenge'].includes(s.settings.mode)?s.settings.mode:'balanced';s.settings.profile=['balanced','chill','competitive','adventure','random'].includes(s.settings.profile)?s.settings.profile:'balanced';s.settings.stream=s.settings.stream===true;return s
 }
 
 function refreshPool(s,catalog){
  for(const g of s.games)g.quests=catalog.enrich(g).map(quest);
  const p=current(s);if(!p||p.paused)return;
  p.quests=p.quests.map(q=>{
-  if(q.done||q.locked||q.quality!=='fallback')return q;
+  if(q.done||q.locked||progress(q)>0||q.quality!=='fallback')return q;
   const g=s.games.find(g=>g.id===q.game);if(!g)return q;
-  return chooseQuest(s,g,[norm(q.title)])||q
+  const candidate=chooseQuest(s,g,[norm(q.title)]);return candidate&&candidate.quality!=='fallback'?candidate:q
  });
 }
 const history=s=>s.plans.filter(p=>p.quests.some(q=>q.done)).slice().reverse().sort((a,b)=>String(b.endedAt||b.startedAt||b.date).localeCompare(String(a.endedAt||a.startedAt||a.date)));
-function stats(s){const qs=s.plans.flatMap(p=>p.quests.filter(q=>q.done));return {points:balance(s),level:1+Math.floor(balance(s)/1000),xp:balance(s)%1000,done:qs.length,games:new Set(qs.map(q=>q.game)).size,rotations:s.plans.filter(completed).length,minutes:qs.reduce((a,q)=>a+q.minutes,0)}}
-return {uid,norm,day,reward,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,balance,generate,closeSession,startNext,autoGenerate,swap,toggle,restore,refreshPool,history,stats};
+function stats(s){const qs=s.plans.flatMap(p=>p.quests.filter(q=>q.done));return {points:balance(s),level:1+Math.floor(balance(s)/1000),xp:balance(s)%1000,done:qs.length,games:new Set(qs.map(q=>q.game)).size,rotations:s.plans.filter(completed).length,minutes:qs.reduce((a,q)=>a+q.minutes,0),bestReward:Math.max(0,...s.plans.map(p=>p.reward||0)),rank:rank(balance(s))}}
+return {uid,norm,day,reward,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,balance,progress,rating,rate,setProgress,rank,ranks,chooseGame,generate,closeSession,startNext,autoGenerate,swap,toggle,restore,refreshPool,history,stats};
 });

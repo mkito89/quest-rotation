@@ -12,7 +12,7 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 
-internal static class QuestRotation
+internal static partial class QuestRotation
 {
     const int Port = 49165;
     const string Host = "127.0.0.1:49165";
@@ -33,6 +33,7 @@ internal static class QuestRotation
         {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
     [STAThread] static void Main(string[] args)
     {
+        if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
         try {
             SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop.V2");
             Application.EnableVisualStyles();
@@ -121,7 +122,7 @@ internal static class QuestRotation
     static void Reply(Stream s,int code,string type,byte[] body,string extra)
     {
         string reason=code==200?"OK":code==204?"No Content":code==303?"See Other":code==400?"Bad Request":code==403?"Forbidden":code==404?"Not Found":code==502?"Bad Gateway":"Internal Server Error";
-        string head="HTTP/1.1 "+code+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.steamstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"+extra+"\r\n";
+        string head="HTTP/1.1 "+code+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.steamstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"+extra+"\r\n";
         byte[] h=Encoding.ASCII.GetBytes(head);s.Write(h,0,h.Length);if(body.Length>0)s.Write(body,0,body.Length);s.Flush();
     }
     static void Text(Stream s,int code,string text){Reply(s,code,"text/plain; charset=utf-8",Utf8.GetBytes(text),"");}
@@ -132,6 +133,7 @@ internal static class QuestRotation
             using(NetworkStream stream=client.GetStream())try {
                 Request r=Parse(stream);if(Header(r,"Host")!=Host){Text(stream,403,"Invalid host");return;}
                 if(r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Touch();Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
+                if(ObsRead(stream,r))return;
                 if(!Authorized(r)){Text(stream,403,"Bitte starte QuestRotation ueber die Verknuepfung.");return;}
                 if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
                 Touch();
@@ -144,6 +146,10 @@ internal static class QuestRotation
                 if(r.Path=="/api/ping"&&r.Method=="POST"){Reply(stream,204,"text/plain",new byte[0],"");return;}
                 if(r.Path=="/api/legacy"&&r.Method=="GET"){Legacy(stream);return;}
                 if(r.Path=="/api/state"){State(stream,r);return;}
+                if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
+                if(r.Method=="GET"&&r.Path.StartsWith("/api/cover/")){Cover(stream,r);return;}
+                if(r.Method=="POST"&&r.Path=="/api/update"){UpdateCheck(stream);return;}
+                if(r.Method=="POST"&&r.Path=="/api/obs"){ObsUpdate(stream,r);return;}
                 if(r.Path=="/api/feed"&&r.Method=="POST"){Feed(stream,r);return;}
                 if(r.Path=="/api/steam/library"&&r.Method=="GET"){SteamInstalled(stream);return;}
                 if(r.Path=="/api/steam/launch"&&r.Method=="POST"){SteamLaunch(stream,r);return;}

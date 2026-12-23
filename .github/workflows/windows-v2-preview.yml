@@ -37,6 +37,11 @@ jobs:
       - name: Build V2
         shell: cmd
         run: V2\Build.cmd
+      - name: Test native V2.3 features
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation2.exe).Path -ArgumentList "--self-test23" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Native test failed: $($p.ExitCode)" }
       - name: Package V2
         shell: pwsh
         run: |

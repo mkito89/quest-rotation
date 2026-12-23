@@ -1,3 +1,24 @@
+# QuestRotation – 2.3.0-beta.1
+
+## Deutsch
+### Quality
+- Steam-Cover mit mehreren offiziellen Bildquellen, lokalem Cache und manuellem Wiederholungsversuch; Steam-ID-Erkennung bei eindeutigem Titel.
+- 271 individuelle Challenges für 42 Spiele, darunter DRAGON BALL: Sparking! ZERO. Allgemeine Ersatzaufgaben werden gekennzeichnet.
+- Update-Prüfung beim Start mit Internetverbindung sowie in den Einstellungen; Download weiterhin manuell.
+### Progression
+- Gaming-Profile: Ausgewogen, Chill, Competitive, Adventure und Zufall.
+- Persönliche Challenge-Bewertungen, manuelle Teilfortschritte (25/50/75 Prozent), sieben XP-Ränge und persönlicher XP-Rekord.
+- Begonnene Challenges bleiben beim Neuwürfeln und beim Aktualisieren geschützt.
+### Community
+- Optionale lokale OBS-Browserquelle, PNG-Grafik für Discord und manuell übernommene Twitch-Zuschauerwahl. Keine Twitch-Live-API, keine automatische Veröffentlichung und kein Ingame-Overlay.
+
+V1 bleibt separat verfügbar. Bestehende V2-Spielstände, XP, Historie und Spiele bleiben erhalten. Vorher JSON-Backup exportieren, alte App schließen, die neue ZIP komplett entpacken und QuestRotation2.exe starten.
+
+## English
+Steam cover caching and repair, 271 curated challenges for 42 titles, online update detection (manual installation), gaming profiles, ratings, manual progress, seven ranks, personal best, optional local OBS browser source, PNG sharing and manually applied viewer choice. No live Twitch API, automatic Discord posting or in-game overlay. Existing V2 data and V1 downloads remain available.
+
+[Anti-Cheat FAQ](https://mkito89.github.io/quest-rotation/#anticheat)
+
 # QuestRotation – Version 2.0.0-beta.4
 
 ## Deutsch

@@ -313,6 +313,14 @@ const profiles=[
  X(25,'Build Switch','Schließe eine normale Partie mit einer anderen verfügbaren, vertrauten Klasse ab.'),
  H(25,'Objective Carry','Gewinne eine Partie und beteilige dich an mindestens zwei erfolgreichen Zielaktionen.'),
  S(20,'Assist Focus','Erreiche fünf Assists in einer Partie.')]},
+ {names:['DRAGON BALL: Sparking! ZERO','Dragon Ball Sparking Zero','DB Sparking Zero'],ids:['1790600'],quests:[
+ W(20,'Underdog Victory','Gewinne einen Kampf mit einem verfügbaren Charakter, den du selten spielst.'),
+ S(15,'Vanishing Master','Führe in einem Kampf drei erfolgreiche Ausweich- oder Konteraktionen aus.'),
+ P(20,'Episode Clear','Schließe eine verfügbare Episode oder einen erreichbaren Kampf im Episodenmodus ab.'),
+ X(15,'Team Switch','Gewinne einen Teamkampf mit einer anderen verfügbaren Teamzusammenstellung.'),
+ H(20,'Perfect Finish','Gewinne einen erreichbaren Kampf, ohne einen Charakter zu verlieren.'),
+ S(15,'Ki Management','Gewinne einen Kampf und führe mindestens eine erfolgreiche Spezialattacke aus.')]},
+
 ];
 function find(name,appid){if(appid){const exact=profiles.find(p=>(p.ids||[]).includes(String(appid)));if(exact)return exact}const key=normalize(name);return profiles.find(p=>p.names.some(n=>normalize(n)===key))||null}
 const generic=(type,difficulty,minutes,title,description,quality='genre')=>({type,difficulty,minutes,title,description,quality});
@@ -327,7 +335,7 @@ const genrePools={
  simulation:[generic('progress','easy',20,'Projekt abschließen','Schließe ein verfügbares Szenario, einen Auftrag oder eine Mission vollständig ab.'),generic('skill','normal',20,'Persönliche Bestleistung','Wiederhole einen abgeschlossenen Auftrag und verbessere mindestens einen messbaren Ergebniswert.')],
  platform:[generic('win','normal',20,'Level Clear','Schließe ein bisher nicht abgeschlossenes verfügbares Level ab.'),generic('skill','hard',20,'Fehlerfreie Runde','Schließe ein bekanntes Level ohne Neustart ab.')],
 };
-const localChallenges=[generic('progress','easy',20,'Ein erreichbares Spielziel','Schließe eine im Spiel angezeigte kurze Aufgabe, Mission oder ein verfügbares Level ab. Wenn keines verfügbar ist, tausche die Challenge.','fallback')];
+const localChallenges=[generic('progress','easy',20,'Ein erreichbares Spielziel','Schließe eine im Spiel angezeigte kurze Aufgabe, Mission oder ein verfügbares Level ab. Wenn keines verfügbar ist, tausche die Challenge.','fallback'),generic('experiment','normal',15,'Anderer Ansatz','Erreiche ein selbst gewähltes kleines Spielziel mit einer verfügbaren Alternative zu deiner üblichen Spielweise.','fallback'),generic('discovery','easy',15,'Neues entdecken','Entdecke einen bisher ungenutzten Modus, ein Gebiet oder eine Mechanik, sofern verfügbar.','fallback'),generic('skill','normal',20,'Persönliche Bestleistung','Wiederhole eine geeignete Aufgabe und verbessere einen sichtbaren Ergebniswert, sofern verfügbar.','fallback')];
 function ideas(name,genre,appid){const p=find(name,appid);return (p?p.quests:genrePools[genre]||localChallenges).map(q=>({...q}))}
 function enrich(g){const known=find(g.name,g.steamAppId);const base=ideas(g.name,g.genre,g.steamAppId);const current=(g.quests||[]).filter(q=>q.quality==='game'&&q.source||!known&&q.quality==='genre'&&q.source);return [...new Map([...base,...current].map(q=>[normalize(q.title),q])).values()]}
 const gameplayCatalog=profiles.map(p=>({names:p.names,quests:p.quests}));

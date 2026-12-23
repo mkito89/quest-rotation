@@ -78,7 +78,7 @@ async function research(game,appId,fetcher=fetch){
  const unique=[...new Map(items.map(x=>[x.url,x])).values()].slice(0,20);
  let genre=detectGenre(profile),fresh=unique.filter(x=>{const d=Date.parse(x.date);return Number.isFinite(d)&&d<=Date.now()+86400000&&Date.now()-d<=30*86400000});
  let quests=generate(fresh,profile||{name},genre),derived=profileQuests(profile,genre);
- return {checkedAt:new Date().toISOString(),providers:[...results.map(({provider,ok})=>({provider,ok})),...profileResults],sources:unique.slice(0,6),quests:[...quests,...derived],status:quests.length?'found':derived.length?'profile':results.some(r=>r.ok)||profileResults.some(r=>r.ok)?'no-match':'unavailable',profile:profile?.name||null,genre};
+ return {checkedAt:new Date().toISOString(),providers:[...results.map(({provider,ok})=>({provider,ok})),...profileResults],sources:unique.slice(0,6),quests:[...quests,...derived],status:quests.length?'found':derived.length?'profile':results.some(r=>r.ok)||profileResults.some(r=>r.ok)?'no-match':'unavailable',profile:profile?.name||null,steamAppId:steam.profile?.id||'',genre};
 }
 
 if(typeof module==='object'){module.exports={generate,detectGenre,profileQuests,matchName};return;}

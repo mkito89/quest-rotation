@@ -16,7 +16,23 @@ const canOnline=()=>s.settings.online&&navigator.onLine&&!window.questDesktop.lo
 window.qrOnline=()=>s.settings.online&&!window.questDesktop.localOnly;
 function sound(kind){if(!s.settings.sound||!s.settings.volume)return;try{ac=ac||new AudioContext();ac.resume().catch(()=>{});const now=ac.currentTime;const notes=kind==='win'?[523,659,784,1047,1319]:kind==='swap'?[440,660,880]:[660,990];notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),start=now+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.08*s.settings.volume,start+.015);g.gain.exponentialRampToValueAtTime(.0001,start+.19);o.connect(g);g.connect(ac.destination);o.start(start);o.stop(start+.2)})}catch{}}
 function translate(){document.documentElement.lang=s.settings.language;document.querySelectorAll('[data-de]').forEach(x=>x.textContent=x.dataset[s.settings.language]);$('date').textContent=new Date().toLocaleDateString(s.settings.language==='en'?'en-US':'de-DE',{weekday:'long',day:'numeric',month:'long'});}
-function cover(g){const x=el('div','cover',g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase());if(E.appid(g.steamAppId)&&s.settings.online){const img=el('img');img.alt='';img.loading='lazy';img.src='https://cdn.cloudflare.steamstatic.com/steam/apps/'+g.steamAppId+'/header.jpg';img.onerror=()=>img.remove();x.append(img)}return x}
+const covers=new Map();
+function cover(g){
+ const x=el('div','cover',g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase());
+ const linked=s.games.find(item=>item.id===(g.game||g.id));
+ const id=E.appid(g.steamAppId||linked?.steamAppId||catalog.find(g.name)?.ids?.[0]);
+ if(!id)return x;
+ const attach=url=>{if(!url)return;const img=el('img');img.alt='';img.onerror=()=>img.remove();img.src=url;x.append(img)};
+ if(window.questDesktop.localOnly){if(s.settings.online)attach('https://cdn.cloudflare.steamstatic.com/steam/apps/'+id+'/header.jpg');return x}
+ let entry=covers.get(id),online=canOnline();
+ if(!entry||(!entry.url&&!entry.pending&&online&&(entry.online!==online||Date.now()-entry.time>600000))){
+  entry={pending:true,time:Date.now(),online};covers.set(id,entry);
+  entry.promise=fetch('/api/cover/'+id+(online?'?online=1':''),{signal:AbortSignal.timeout(24000)}).then(async r=>{if(!r.ok||!/^image\/(jpeg|png)/i.test(r.headers.get('content-type')||''))return null;const blob=await r.blob();if(blob.size>1024*1024)return null;return URL.createObjectURL(blob)}).catch(()=>null).then(url=>{entry.url=url;entry.pending=false;entry.time=Date.now();return url});
+  if(covers.size>256){for(const [key,val] of covers){if(key===id||val.pending)continue;if(val.url)URL.revokeObjectURL(val.url);covers.delete(key);break}}
+ }
+ if(entry.url)attach(entry.url);else if(entry.pending)entry.promise.then(attach);
+ return x
+}
 const typeLabel=q=>({win:t('Sieg','Win'),skill:t('Skill','Skill'),progress:t('Fortschritt','Progress'),discovery:t('Entdeckung','Discovery'),experiment:t('Experiment','Experiment')})[q.type]||'';
 const difficulty=q=>q.difficulty==='easy'?t('Entspannt','Relaxed'):q.difficulty==='hard'?t('Ambitioniert','Challenge'):t('Normal','Normal');
 function sourceLink(q){const safe=E.source(q.source);if(!safe)return el('span','source',q.quality==='game'?t('Spielspezifische Challenge','Game-specific challenge'):q.quality==='genre'?t('Genre-Challenge','Genre challenge'):t('Allgemeiner Ersatz · nicht recherchiert','Fallback · not researched'));const a=el('a','source',(safe.kind==='profile'?t('Spielprofil · ','Game profile · '):t('Community-inspiriert · ','Community-inspired · '))+safe.provider+(safe.date?' · '+safe.date.slice(0,10):''));a.href=safe.url;a.target='_blank';a.rel='noopener noreferrer';a.title=safe.title;return a}
@@ -24,11 +40,11 @@ function show(v){view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x
 function renderToday(){
  let p=plan(),qs=p?.quests||[],done=E.count(p),complete=E.completed(p),n=E.eligible(s).length;
  $('target').replaceChildren(...Array.from({length:Math.max(1,Math.min(10,n))},(_,i)=>{const o=el('option','',i+1);o.value=i+1;return o}));
- $('target').value=String(Math.min(Math.max(1,n),s.settings.target,10));$('target').disabled=!n;
+ $('target').value=String(Math.min(Math.max(1,n),s.settings.target,10));$('target').disabled=!n;$('game-profile').value=s.settings.profile;
  $('generate').textContent=complete?t('Archivieren & neu starten','Archive & start new'):p?t('Rotation neu wählen','Redraw rotation'):t('Neue Session starten','Start new session');
- $('generate').disabled=!n||(!complete&&(!!p?.quests.some(q=>q.done)||!!p?.paused||!!p?.quests.some(q=>q.locked)));
+ $('generate').disabled=!n||(!complete&&(!!p?.quests.some(q=>q.done||E.progress(q)>0)||!!p?.paused||!!p?.quests.some(q=>q.locked)));
  $('archive-session').hidden=!complete;$('archive-session').textContent=t('Archivieren','Archive');
- $('delete-session').hidden=!complete;$('delete-session').textContent=t('Löschen','Delete');
+ $('share-session').hidden=!complete;$('delete-session').hidden=!complete;$('delete-session').textContent=t('Löschen','Delete');
  $('pause').hidden=!p||complete;$('pause').textContent=p?.paused?t('Fortsetzen','Resume'):t('Pausieren','Pause');
  $('hero-title').textContent=complete?t('Rotation abgeschlossen!','Rotation complete!'):p?.paused?t('Deine Pause','Your break'):p?t('Deine aktuelle Rotation','Your current rotation'):t('Bereit, wenn du es bist.','Ready when you are.');
  $('hero-desc').textContent=complete?t('Deine '+nf(p.reward)+' XP wurden gutgeschrieben. Archiviere die Session, um sie in der History zu behalten, oder starte direkt weiter.','Your '+nf(p.reward)+' XP have been credited. Archive this session to keep it in history, or start a new one.'):p?.paused?t('Deine Aufgaben bleiben gespeichert.','Your tasks are saved.'):t('Spiele in deinem Tempo. Jede Challenge ist eine Einladung, kein Muss.','Play at your pace. Every challenge is an invitation, not an obligation.');
@@ -36,7 +52,9 @@ function renderToday(){
  $('quest-count').textContent=qs.length+' Games';const list=$('quests');list.replaceChildren();
  if(!qs.length){list.append(empty(t('Noch keine Rotation','No rotation yet'),n?t('Starte eine neue Rotation, sobald du bereit bist.','Start a new rotation when you are ready.'):t('Importiere deine Steam-Spiele oder füge einen Titel hinzu.','Import Steam games or add a title.'),button(t('Meine Spiele','My games'),'primary',()=>show('games'))));return}
  qs.forEach((q,i)=>{const row=el('article','quest'+(q.done?' done':'')),info=el('div');const meta=el('span','tag',q.name+' · '+typeLabel(q)+' · '+difficulty(q)+' · ~'+q.minutes+' min');info.append(meta,el('h3','',q.title),el('p','',q.description),sourceLink(q));row.append(cover(q),info);
- const actions=el('div','actions'),disabled=q.done||q.locked||p.paused||complete;
+ const progressRow=el('div','quest-progress');if(!q.done){const sel=el('select');sel.setAttribute('aria-label',t('Manueller Fortschritt','Manual progress'));for(const v of [0,25,50,75]){const opt=el('option','',v+' %');opt.value=v;sel.append(opt)}sel.value=E.progress(q);sel.disabled=p.paused;sel.onchange=()=>{if(E.setProgress(p,i,Number(sel.value))){save();render()}};progressRow.append(el('span','',t('Fortschritt','Progress')),sel)}
+ if(q.done){for(const [value,label] of [[1,t('Gefällt mir','Like')],[-1,t('Nicht mein Ding','Dislike')]]){const b=button(label,'secondary'+(E.rating(s,q)===value?' rating-active':''),()=>{E.rate(s,q,E.rating(s,q)===value?0:value);save();render()});b.setAttribute('aria-pressed',String(E.rating(s,q)===value));progressRow.append(b)}}info.append(progressRow);
+ const actions=el('div','actions'),disabled=q.done||q.locked||E.progress(q)>0||p.paused||complete;
  if(q.steamAppId){const b=button('▶ Steam','secondary',()=>{});b.dataset.steamLaunch=q.steamAppId;actions.append(b)}
  actions.append(button(q.locked?'🔒':t('Fixieren','Lock'),'secondary',()=>{q.locked=!q.locked;save();render()},q.done||p.paused||complete),button(t('↻ Quest','↻ Quest'),'secondary',()=>swap(p,i,'quest'),disabled),button(t('⇄ Spiel','⇄ Game'),'secondary',()=>swap(p,i,'game'),disabled),button(q.done?t('✓ Rückgängig','✓ Undo'):t('✓ Erledigt','✓ Done'),'check',()=>{const was=E.completed(p);if(E.toggle(p,i)){save();sound(!was&&E.completed(p)?'win':'check');if(!was&&E.completed(p))notify(t('Rotation geschafft! +','Rotation complete! +')+nf(p.reward)+' XP');render()}},p.paused));row.append(actions);list.append(row)})
 }
@@ -53,25 +71,69 @@ function renderGames(){const q=E.norm($('game-filter').value),grid=$('game-grid'
 }
 async function research(g){if(!canOnline()||running.has(g.id))return;running.add(g.id);renderGames();try{const r=await window.desktopResearch(g.name,g.steamAppId);if(!s.games.includes(g))return;
  if(!g.genre&&r.genre)g.genre=r.genre;
+ if(!g.steamAppId&&E.appid(r.steamAppId)&&!s.games.some(x=>x!==g&&x.steamAppId===r.steamAppId)){g.steamAppId=r.steamAppId;const active=plan();if(active)for(const q of active.quests)if(q.game===g.id&&!q.steamAppId)q.steamAppId=g.steamAppId;}
  const incoming=(r.quests||[]).map(E.quest).filter(q=>q.source&&q.title&&q.description&&q.quality!=='fallback');
  const map=new Map(catalog.enrich(g).map(q=>[E.norm(q.title),q]));for(const q of incoming)map.set(E.norm(q.title),q);g.quests=[...map.values()].slice(0,45);g.research={status:r.status,checkedAt:r.checkedAt||new Date().toISOString()};
- }catch{g.research={status:'unavailable',checkedAt:new Date().toISOString()}}finally{running.delete(g.id);save();renderGames()}}
+ }catch{g.research={status:'unavailable',checkedAt:new Date().toISOString()}}finally{running.delete(g.id);E.refreshPool(s,catalog);save();render()}}
 let refreshing=false;
 async function refresh(force=false){if(refreshing||!canOnline())return;refreshing=true;try{const games=E.eligible(s).filter(g=>force||!g.research?.checkedAt||Date.now()-Date.parse(g.research.checkedAt)>86400000);for(let i=0;i<games.length&&canOnline();i+=2)await Promise.all(games.slice(i,i+2).map(research));if(force)notify(t('Recherche beendet.','Research finished.'))}finally{refreshing=false}}
-function historyRow(p,compact=false){const x=el('article',compact?'recent-row':'history-row'),h=el('div','section-head'),state=E.completed(p)?t('Abgeschlossen','Completed'):t('Teilweise','Partial');const stamp=new Date(p.endedAt||p.startedAt||'');const time=Number.isFinite(stamp.getTime())?' · '+stamp.toLocaleTimeString(s.settings.language==='en'?'en-US':'de-DE',{hour:'2-digit',minute:'2-digit'}):'';h.append(el('span','',state+' · '+p.date+time),el('strong','', '+'+nf(p.reward)+' XP'));if(compact){x.append(h);return x}x.append(h,el('small','',E.count(p)+'/'+p.quests.length+' · '+p.quests.map(q=>q.name).join(' · ')));const d=el('details');d.append(el('summary','',t('Challenges anzeigen','Show challenges')));p.quests.forEach(q=>d.append(el('div','',(q.done?'✓ ':'○ ')+q.name+' · '+q.title)));x.append(d);return x}
+function historyRow(p,compact=false){const x=el('article',compact?'recent-row':'history-row'),h=el('div','section-head'),state=E.completed(p)?t('Abgeschlossen','Completed'):t('Teilweise','Partial');const stamp=new Date(p.endedAt||p.startedAt||'');const time=Number.isFinite(stamp.getTime())?' · '+stamp.toLocaleTimeString(s.settings.language==='en'?'en-US':'de-DE',{hour:'2-digit',minute:'2-digit'}):'';h.append(el('span','',state+' · '+p.date+time),el('strong','', '+'+nf(p.reward)+' XP'));if(compact){x.append(h);return x}x.append(h,el('small','',E.count(p)+'/'+p.quests.length+' · '+p.quests.map(q=>q.name).join(' · ')));const d=el('details');d.append(el('summary','',t('Challenges anzeigen','Show challenges')));p.quests.forEach(q=>d.append(el('div','',(q.done?'✓ ':'○ ')+q.name+' · '+q.title)));x.append(d);if(E.completed(p))x.append(button(t('Ergebnisbild speichern','Save result image'),'secondary',()=>share(p)));return x}
 function renderHistory(){const query=E.norm($('history-filter').value);let rows=E.history(s).filter(p=>p.quests.some(q=>E.norm(q.name+' '+q.title).includes(query)));if(!$('history-all').checked)rows=rows.slice(0,10);$('history-list').replaceChildren(...rows.map(p=>historyRow(p)));if(!rows.length)$('history-list').append(empty(t('Noch keine Einträge','No entries yet'),t('Erledigte Challenges erscheinen hier.','Completed challenges appear here.')));$('recent').replaceChildren(...E.history(s).slice(0,3).map(p=>historyRow(p,true)));if(!$('recent').children.length)$('recent').append(el('p','muted',t('Noch keine Rotationen.','No rotations yet.')))}
-function renderStats(){const st=E.stats(s);$('balance').textContent=nf(st.points);$('level').textContent=st.level;$('mini-level').textContent=st.level;$('mini-rank').textContent='Level '+st.level;$('xp-progress').style.width=st.xp/10+'%';$('xp-label').textContent=nf(st.xp)+' / 1.000 XP';
- const vals=[[t('Punkte','Points'),nf(st.points)],[t('Challenges','Challenges'),st.done],[t('Spiele','Games'),st.games],[t('Rotationen','Rotations'),st.rotations],[t('Geschätzte Minuten','Estimated minutes'),st.minutes]];
+function renderStats(){const st=E.stats(s);$('balance').textContent=nf(st.points);$('level').textContent=st.level;$('mini-level').textContent=st.level;$('mini-rank').textContent=st.rank.name+' · Level '+st.level;$('xp-progress').style.width=st.xp/10+'%';$('xp-label').textContent=nf(st.xp)+' / 1.000 XP';
+ const vals=[[t('Punkte','Points'),nf(st.points)],[t('Challenges','Challenges'),st.done],[t('Spiele','Games'),st.games],[t('Rotationen','Rotations'),st.rotations],[t('Geschätzte Minuten','Estimated minutes'),st.minutes],[t('Beste Rotation','Best rotation'),nf(st.bestReward)+' XP'],[t('Rang','Rank'),st.rank.name]];
  $('stat-grid').replaceChildren(...vals.map(([l,v])=>{const x=el('article','panel');x.append(el('span','muted',l),el('strong','stat-val',v));return x}));
  const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);const date=E.day(d);return {label:d.toLocaleDateString(s.settings.language,{weekday:'short'}),count:s.plans.filter(p=>p.date===date).reduce((a,p)=>a+E.count(p),0)}}),max=Math.max(1,...days.map(d=>d.count));
  $('week').replaceChildren(...days.map(d=>{const x=el('div','column'),b=el('div','bar');b.style.height=(d.count/max*75)+'%';x.append(el('span','',d.count),b,el('small','',d.label));return x}));
  $('badges').replaceChildren(...[[st.done>=1,'✦',t('Erster Schritt','First step')],[st.games>=5,'◇',t('Weltenbummler','Explorer')],[st.rotations>=10,'★',t('Rotation Veteran','Rotation veteran')],[st.points>=5000,'⬡',t('5.000 XP','5,000 XP')]].map(([yes,icon,name])=>{const x=el('div','badge-row'+(yes?'':' locked'));x.append(el('strong','accent',icon),el('span','',name),el('small','',yes?t('Freigeschaltet','Unlocked'):t('Gesperrt','Locked')));return x}))
 }
 function renderSettings(){$('language').value=s.settings.language;$('mode').value=s.settings.mode;$('volume').value=s.settings.volume;$('sound-setting').checked=s.settings.sound;$('online-setting').checked=s.settings.online;$('sound').textContent=s.settings.sound?'♫':'♩';$('sound').setAttribute('aria-pressed',String(s.settings.sound));$('migrate').disabled=s.games.length>0||s.plans.length>0||window.questDesktop.localOnly}
-function render(){translate();renderToday();renderGames();renderHistory();renderStats();renderSettings()}
+function render(){translate();renderToday();renderGames();renderHistory();renderStats();renderSettings();renderStream();publishObs()}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
+function share(p){
+ if(!E.completed(p)){notify(t('Noch keine fertige Session.','No completed session yet.'));return}
+ const canvas=document.createElement('canvas'),rows=p.quests.slice(0,10);canvas.width=1080;canvas.height=300+rows.length*82;const ctx=canvas.getContext('2d');
+ function fit(value,width){let str=String(value);while(str.length>1&&ctx.measureText(str).width>width)str=str.slice(0,-2)+'…';return str}
+ ctx.fillStyle='#10171b';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#243b2a';ctx.fillRect(0,0,1080,225);
+ ctx.fillStyle='#b6f578';ctx.font='bold 34px Segoe UI, sans-serif';ctx.fillText('✦ QuestRotation',48,60);
+ ctx.fillStyle='#e9eeed';ctx.font='bold 48px Segoe UI, sans-serif';ctx.fillText(t('Rotation abgeschlossen!','Rotation complete!'),48,128);
+ ctx.fillStyle='#b6f578';ctx.font='bold 38px Segoe UI, sans-serif';ctx.fillText('+'+nf(p.reward)+' XP  ·  '+rows.length+' Games',48,190);
+ rows.forEach((q,i)=>{const y=246+i*82;ctx.fillStyle='#1b2826';ctx.fillRect(38,y,1004,68);ctx.fillStyle='#b6f578';ctx.font='bold 24px Segoe UI, sans-serif';ctx.fillText('✓',58,y+40);ctx.fillStyle='#e9eeed';ctx.fillText(fit(q.name,925),100,y+28);ctx.fillStyle='#aab8b2';ctx.font='20px Segoe UI, sans-serif';ctx.fillText(fit(q.title,925),100,y+54)});
+ ctx.fillStyle='#aab8b2';ctx.font='17px Segoe UI, sans-serif';ctx.fillText(p.date+'  ·  mkito89.github.io/quest-rotation',48,canvas.height-20);
+ canvas.toBlob(blob=>{if(blob)download('QuestRotation-result-'+p.date+'.png',blob,'image/png');else notify(t('Bildexport fehlgeschlagen.','Image export failed.'))},'image/png');
+}
+function lastComplete(){return E.history(s).find(E.completed)}
+function renderPoll(){const p=plan(),slot=$('poll-slot'),game=$('poll-game'),oldSlot=slot.value,oldGame=game.value;slot.replaceChildren();game.replaceChildren();
+ if(p&&!p.paused&&!p.archived)p.quests.forEach((q,i)=>{if(q.done||q.locked||E.progress(q)>0)return;const opt=el('option','',q.name);opt.value=i;slot.append(opt)});
+ if([...slot.options].some(o=>o.value===oldSlot))slot.value=oldSlot;
+ const choices=E.eligible(s).filter(g=>!p?.quests.some(q=>q.game===g.id));for(const g of choices){const opt=el('option','',g.name);opt.value=g.id;game.append(opt)}
+ if([...game.options].some(o=>o.value===oldGame))game.value=oldGame;
+ $('poll-apply').disabled=!slot.options.length||!game.options.length;$('poll-copy').disabled=$('poll-apply').disabled;
+}
+function renderStream(){$('stream-enabled').checked=s.settings.stream;$('stream-enabled').disabled=window.questDesktop.localOnly;$('obs-copy').disabled=!$('obs-url').value||!s.settings.stream;$('stream-share').disabled=!lastComplete();renderPoll()}
+let obsSent='',obsQueue=Promise.resolve();
+function publishObs(){
+ if(window.questDesktop.localOnly)return;const p=plan(),payload={enabled:s.settings.stream,summary:p?E.count(p)+'/'+p.quests.length+' '+t('erledigt','completed')+' · '+nf(E.reward(p.quests.length))+' XP':t('Keine aktive Rotation','No active rotation'),rows:p?.quests.map(q=>({game:q.name,title:q.title,done:q.done}))||[]};const sig=JSON.stringify(payload);if(sig===obsSent)return;obsSent=sig;
+ obsQueue=obsQueue.catch(()=>{}).then(async()=>{const r=await fetch('/api/obs',{method:'POST',headers:{'Content-Type':'application/json'},body:sig});if(!r.ok)throw Error();if(payload.enabled){const j=await r.json();if(s.settings.stream){$('obs-url').value=j.url;$('obs-copy').disabled=false;$('obs-status').textContent=t('Lokale Quelle bereit','Local source ready')}}else{$('obs-url').value='';$('obs-copy').disabled=true;$('obs-status').textContent=''}}).catch(()=>{obsSent='';$('obs-status').textContent=t('OBS-Quelle nicht erreichbar','OBS source unavailable')})
+}
+async function copyField(input){try{await navigator.clipboard.writeText(input.value);notify(t('Kopiert','Copied'))}catch{input.hidden=false;input.focus();input.select();notify(t('Text markieren und Strg+C drücken.','Select the text and press Ctrl+C.'))}}
+let checkingUpdate=false;
+async function checkUpdate(manual=false){
+ if(checkingUpdate)return;if(!canOnline()){if(manual)$('update-status').textContent=t('Online-Verbindung nötig.','Internet connection required.');return}checkingUpdate=true;$('check-update').disabled=true;$('update-status').textContent=t('Suche läuft …','Checking…');
+ try{const r=await fetch('/api/update',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const j=await r.json();if(!/^v\d{1,4}\.\d{1,4}\.\d{1,4}(?:-beta\.\d{1,4})?$/.test(j.tag))throw Error();
+ $('update-link').hidden=!j.available;$('update-link').href='https://github.com/mkito89/quest-rotation/releases/tag/'+j.tag;$('update-status').textContent=j.available?t('Neue Version verfügbar: ','New version available: ')+j.tag:t('Du bist auf dem neuesten Stand.','You are up to date.');
+ const notice=$('update-notice');notice.classList.toggle('hidden',!j.available);notice.replaceChildren();if(j.available){const a=el('a','',t('Release öffnen','Open release'));a.href=$('update-link').href;a.target='_blank';a.rel='noopener noreferrer';notice.append(document.createTextNode(t('Update verfügbar: ','Update available: ')+j.tag+' · '),a)}
+ }catch{$('update-status').textContent=t('Update-Suche momentan nicht möglich.','Update check unavailable.')}finally{checkingUpdate=false;$('check-update').disabled=false}
+}
 function importData(raw){const restored=E.restore(raw?.data||raw);if((s.games.length||s.plans.length)&&!confirm(t('Aktuelles V2-Profil ersetzen? Exportiere vorher ein Backup.','Replace the current V2 profile? Export a backup first.')))return; s=restored;E.refreshPool(s,catalog);save();render();notify(t('Daten übernommen.','Data imported.'))}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=e=>{e.preventDefault();show(b.dataset.view)});
+$('game-profile').onchange=()=>{s.settings.profile=$('game-profile').value;save();render();notify(t('Profil gilt für neue Challenges.','Profile applies to new challenges.'))};
+$('stream-enabled').onchange=()=>{s.settings.stream=$('stream-enabled').checked;save();render()};
+$('obs-copy').onclick=()=>copyField($('obs-url'));
+$('poll-copy').onclick=()=>{const field=$('poll-text');field.hidden=false;field.value=[...$('poll-game').options].filter(o=>o.value).slice(0,5).map((o,i)=>(i+1)+'. '+o.textContent).join('\n');copyField(field)};
+$('poll-apply').onclick=()=>{const p=plan(),i=Number($('poll-slot').value);if(E.chooseGame(s,p,i,$('poll-game').value)){save();render();notify(t('Zuschauerwahl übernommen.','Viewer choice applied.'))}};
+$('share-session').onclick=()=>share(plan());$('stream-share').onclick=()=>share(lastComplete());
+$('check-update').onclick=()=>checkUpdate(true);
+$('repair-covers').onclick=async()=>{if(!canOnline()){notify(t('Online-Verbindung nötig.','Internet connection required.'));return}try{const r=await fetch('/api/cover/retry',{method:'POST'});if(!r.ok)throw Error();for(const [id,v] of covers)if(!v.url&&!v.pending)covers.delete(id);render();notify(t('Fehlende Cover werden erneut geladen.','Retrying missing covers.'))}catch{notify(t('Cover-Aktualisierung momentan nicht möglich.','Cover refresh unavailable.'))}};
 $('target').onchange=()=>{s.settings.target=Number($('target').value);save();render()};
 $('generate').onclick=()=>{const p=plan(),next=E.completed(p)?E.startNext(s):E.generate(s,{force:true});if(next){save();sound('swap');render()}};
 $('archive-session').onclick=()=>{if(E.closeSession(s,plan(),'archive')){save();render();notify(t('Session archiviert. Deine XP bleiben erhalten.','Session archived. Your XP are preserved.'))}};
@@ -96,6 +158,6 @@ $('add-form').onsubmit=e=>{e.preventDefault();const name=$('game-name').value.tr
 window.QRSteam.init({getGames:()=>s.games,onImport:async items=>{items.forEach(g=>add(g.name,g.appid,'',true));refresh();notify(items.length+' '+t('Spiele importiert','games imported'))},notify});
 $('importSteam').disabled=window.questDesktop.localOnly;
 let lastDay=E.day();setInterval(()=>{if(E.day()!==lastDay){lastDay=E.day();E.autoGenerate(s);save();render()}},30000);
-window.addEventListener('online',()=>refresh());E.refreshPool(s,catalog);if(!plan()&&E.eligible(s).length)E.autoGenerate(s);
-save();render();const chart=document.createElement('script');chart.src='charts.js';document.head.append(chart);refresh();
+window.addEventListener('online',()=>{refresh();render();checkUpdate()});E.refreshPool(s,catalog);if(!plan()&&E.eligible(s).length)E.autoGenerate(s);
+save();render();const chart=document.createElement('script');chart.src='charts.js';document.head.append(chart);refresh();checkUpdate();
 })();

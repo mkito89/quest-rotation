@@ -25,4 +25,5 @@ assert.equal(R.generate([{title:'Win two matches challenge',url:'https://example
 assert.equal(R.generate([{title:'Get 10 headshots'}],{name:'TFT'},'strategy').length,0);
 assert.equal(R.profileQuests({name:'CS2',id:'730'},'shooter').length,0);
 assert(R.profileQuests({name:'Unknown title',source:{url:'https://example.com'}},'racing').every(q=>q.quality==='genre'));
-console.log('PASS: 41 game profiles, difficulty, source quality, exact identification, legacy migration and existing rewards.');
+assert(C.ideas('DRAGON BALL: Sparking! ZERO','').every(q=>q.quality==='game'));
+console.log('PASS: 42+ game profiles, difficulty, source quality, exact identification, legacy migration and existing rewards.');

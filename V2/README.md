@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.0.0-beta.4`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.3.0-beta.1`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows executable: `QuestRotation2.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
 - Local port: 49165. Data: `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
@@ -13,9 +13,13 @@ Version: `2.0.0-beta.4`. The current beta is deliberately isolated from the publ
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
 - Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, completion/undo. Multiple sessions per day: archive completed rotations and retain XP/history, archive and start again immediately, or delete a completed session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
 - Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
-- 265 curated challenges across 41 profiles; explicit game goals, objective categories, real difficulty tiers, and clearly labelled genre/fallback ideas. Old generic tasks are upgraded in the active rotation only when unfinished and unlocked. Existing Reddit/news/Steam/Wikipedia adapters remain optional; only matching, dated measurable source titles qualify as fresh community challenges. No verified Twitch trend claims.
+- 271 curated challenges across 42 profiles; explicit game goals, objective categories, real difficulty tiers, and clearly labelled genre/fallback ideas. Old generic tasks are upgraded in the active rotation only when unfinished and unlocked. Existing Reddit/news/Steam/Wikipedia adapters remain optional; only matching, dated measurable source titles qualify as fresh community challenges. No verified Twitch trend claims.
 - Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.
-- XP, levels, badges, activity and estimated minutes, recent 10/history filter and CSV.
+- XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps; XP are granted only on full rotation completion. Track personal challenge ratings, which influence future selections.
+- Gaming profiles: balanced, chill, competitive, adventure and random. Preferences apply to new challenges rather than replacing started tasks.
+- Steam cover repair using official Steam hosts, local image cache, and a manual retry. A non-Steam title without a matching Steam ID may retain initials.
+- Online startup update check and manual check in Settings; the release link opens GitHub for a manual download.
+- Optional local OBS browser source (no game overlay), PNG export for Discord, and copyable game-voting options for Twitch. The streamer manually applies the viewer choice; no Twitch API integration or automatic Discord posting.
 - Local persistence, backup/export and migration; storage recovery from server backup on corrupt JSON.
 
 ## FAQ – Anti-cheat

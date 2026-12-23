@@ -8,6 +8,10 @@ Version: `2.3.0-beta.1`. The current beta is deliberately isolated from the publ
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
 - V2 uses an independent Windows window with the official QuestRotation icon and Microsoft Edge WebView2 Runtime. If WebView2 cannot open, the previous browser mode is available as an optional fallback. Extract the entire ZIP into one folder; do not move the EXE alone.
 
+## By gamers. For people.
+
+QuestRotation is founder-led: Marco retains the final say on its vision and direction, with community feedback welcome. The core is intended to remain free; we build for people, not corporate interests. Challenges are voluntary, progress stays local, and there are no real-money rewards. [Project philosophy (DE/EN)](../PHILOSOPHY.md).
+
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.

@@ -6,6 +6,12 @@ Weniger Auswahlstress, mehr Abwechslung: QuestRotation erstellt kleine tägliche
 
 [Offizielle Website](https://mkito89.github.io/quest-rotation/) · [Discord-Community beitreten](https://discord.gg/V7kdTdmUNq)
 
+## Von Gamern. Für Menschen.
+
+QuestRotation ist ein unabhängiges, gründergeführtes Projekt. Marco behält die Entscheidungshoheit über die Grundidee. Wir entwickeln für Spieler und Creator, nicht für Unternehmensinteressen. Die Kernfunktionen sollen kostenlos bleiben; Gaming ist Freizeit, keine Verpflichtung.
+
+[Unsere vollständige Philosophie (DE/EN)](PHILOSOPHY.md) · [Website](https://mkito89.github.io/quest-rotation/#philosophie)
+
 ## Download
 
 Die vorgefertigte Windows-Version wird über [GitHub Releases](https://github.com/mkito89/quest-rotation/releases) angeboten, sobald der Build dort veröffentlicht ist. Lade die ZIP herunter, entpacke sie vollständig und starte `QuestRotation.exe`. Falls nur der Quellcode verfügbar ist, nutze die Schritte unter „Selbst bauen“.

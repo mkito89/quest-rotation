@@ -1,0 +1,48 @@
+name: Windows V2 Preview
+on:
+  push:
+    branches: [develop/v2]
+    paths:
+      - 'V2/**'
+      - '.github/workflows/windows-v2-preview.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    if: github.ref == 'refs/heads/develop/v2'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate frontend
+        shell: pwsh
+        run: |
+          Get-ChildItem V2/web/*.js | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node V2/tests/engine.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Test Steam parser
+        shell: cmd
+        run: Test.cmd
+      - name: Build preview
+        shell: cmd
+        run: V2\Build.cmd
+      - name: Package preview
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item V2/dist/QuestRotation2.exe,V2/README.md -Destination package
+          Compress-Archive -Path package/* -DestinationPath QuestRotation2-Preview.zip
+          $hash = (Get-FileHash QuestRotation2-Preview.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  QuestRotation2-Preview.zip" | Set-Content QuestRotation2-Preview.zip.sha256 -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuestRotation2-Preview
+          path: |
+            QuestRotation2-Preview.zip
+            QuestRotation2-Preview.zip.sha256

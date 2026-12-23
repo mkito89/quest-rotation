@@ -1,0 +1,32 @@
+# Quest Rotation 2.0 – Development Preview 1
+
+This preview is deliberately isolated from the public 1.4 beta:
+- Branch: `develop/v2`; original code and public releases remain unchanged.
+- Windows executable: `QuestRotation2.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
+- Local port: 49165. Data: `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
+- Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
+- No login, no real-money rewards. XP are reversible if you undo a challenge.
+- The initial preview uses the existing Windows launcher and isolated browser profile; it is not the final standalone native window or installer.
+
+## Included
+- Rebuilt responsive dashboard, game library, history, profile/stats and settings.
+- German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
+- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, completion/undo.
+- Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
+- Existing Reddit, news, Steam and Wikipedia research adapters, dated source links where available; no claim that these are verified Twitch trends. Online refresh is limited to stale entries; cached ideas are usable offline.
+- Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.
+- XP, levels, badges, activity and estimated minutes, recent 10/history filter and CSV.
+- Local persistence, backup/export and migration; storage recovery from server backup on corrupt JSON.
+
+## Build / test
+- `node V2/tests/engine.cjs` from the repo root.
+- `V2\Build.cmd` on Windows with .NET Framework compiler.
+- Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
+- Windows preview workflow builds a ZIP artifact, not a public release. The executable is unsigned; only run a verified build downloaded from this repository.
+
+## Roadmap / acceptance gates
+1. Preview validation: Windows start, Steam scan/launch, live research, data migration on a real beta dataset, keyboard accessibility and window resizing.
+2. Native desktop shell and transactional SQLite storage; preserve history and provide tested migrations and crash recovery.
+3. Research quality: exact Steam app ID resolution, multilingual challenge templates, stronger genre/progression filters, source freshness and true optional Twitch integration using official authorization; never label generated ideas as live trends. Cover caching.
+4. Progression: cosmetic unlocks, more accessible original sound pack, optional actual playtime measurement, explicit Discord share and optional rich presence. No account requirement.
+5. Installer and safe verified update flow, signed Windows builds where feasible, beta release after acceptance; evaluate Steamworks and additional launchers. No changes to the existing public beta or release automation until explicitly promoting a tested build.

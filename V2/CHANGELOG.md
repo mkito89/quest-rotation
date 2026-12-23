@@ -1,14 +1,17 @@
-# Quest Rotation 2.0.0-beta.2 – Windows Icon Update
+# Quest Rotation 2.0.0-beta.3 – Session Update
 
 ## Deutsch
-- Original Quest-Rotation-Logo als Programm-Icon, Taskleisten- und Fenster-Icon sowie in der Navigation.
-- Eigenes Windows-Fenster auf Basis von Microsoft Edge WebView2 statt des bisherigen Browser-App-Modus.
-- Zweiter Programmstart aktiviert das vorhandene Fenster.
-- Bestehende V2-Daten und alle 265 Challenges in 41 Spielprofilen bleiben erhalten. V1 bleibt separat verfügbar.
+- Beliebig viele Rotationen am selben Tag: Nach dem Abschluss stehen drei Optionen bereit.
+  - **Archivieren & neu starten:** XP und History bleiben erhalten, die nächste Rotation startet sofort.
+  - **Archivieren:** Session beenden, XP und History behalten, später manuell neu starten.
+  - **Löschen:** Die abgeschlossene Session, ihr History-Eintrag und ihre XP werden nach Bestätigung entfernt.
+- Mehrere Sessions desselben Tages sind anhand der Uhrzeit in der History unterscheidbar. CSV-Export enthält zusätzlich Session-ID und Start-/Endzeit.
+- Neue Rotationen bevorzugen wie bisher länger nicht gespielte Titel und Challenges, soweit verfügbar.
+- Spielstand der vorherigen V2-Betas, die 265 Challenges in 41 Spielprofilen und das Windows-Icon bleiben erhalten. V1 bleibt separat verfügbar.
 
-**Update:** vorsichtshalber ein JSON-Backup in den Einstellungen speichern, Beta 1 schließen und die neue ZIP vollständig in einen neuen Ordner entpacken. QuestRotation2.exe starten. Der bisherige V2-Ordner unter LocalAppData bleibt unverändert. Wenn Beta 1 den lokalen Port noch belegt, bis zu drei Minuten warten. Die neue ZIP enthält zusätzliche benötigte DLLs.
+**Update:** In der alten Version vorsichtshalber ein JSON-Backup exportieren, die App schließen, die neue ZIP vollständig in einen neuen Ordner entpacken und QuestRotation2.exe starten. Der vorhandene V2-Spielstand wird weiterverwendet.
 
-**Hinweis:** Das Programm ist noch unsigniert. Das native Fenster benötigt die Microsoft Edge WebView2 Runtime (https://developer.microsoft.com/microsoft-edge/webview2/). Falls diese nicht verfügbar ist, kann der bisherige Browser-Modus verwendet werden; dabei ist das eigene Taskleisten-Icon nicht garantiert. Ein nativer Installer und automatischer Updater sind noch nicht enthalten.
+**Hinweis:** Das Programm ist noch unsigniert. Das native Fenster benötigt Microsoft Edge WebView2 Runtime; Browser-Fallback bleibt verfügbar. Ein Installer und automatischer Updater sind noch nicht enthalten.
 
 ## English
-Original Quest Rotation branding for the executable, taskbar/window and sidebar. The new independent Windows window uses WebView2. Previous V2 saves and existing challenges remain compatible. Close the older beta, export a backup, extract all ZIP contents and launch QuestRotation2.exe. The executable remains unsigned. Browser fallback is available if WebView2 initialization fails.
+Start multiple rotations on the same day. Archive completed sessions to retain points and history, archive and immediately start another, or confirm deletion to remove that session and its XP. A manually closed session remains closed across restarts. History shows session times; CSV includes session identifiers and timestamps. Previous V2 saves remain compatible.

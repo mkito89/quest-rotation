@@ -5,7 +5,7 @@ const norm=s=>String(s||'').trim().toLowerCase().normalize('NFD').replace(/[\u03
 const day=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
 const reward=n=>n>0?Math.round(100*n*(1+(n-1)*.25)):0;
 const multiplier=n=>n>0?1+(n-1)*.25:0;
-const defaultState=()=>({version:4,games:[],plans:[],settings:{target:3,sound:true,volume:.45,language:'de',online:true,mode:'balanced'},migration:false});
+const defaultState=()=>({version:4,games:[],plans:[],closedDay:null,settings:{target:3,sound:true,volume:.45,language:'de',online:true,mode:'balanced'},migration:false});
 const text=(v,max=200)=>String(v??'').trim().slice(0,max);
 const appid=v=>/^[1-9]\d{0,9}$/.test(String(v))&&Number(v)<=4294967295?String(v):'';
 const source=s=>{try{if(!s||new URL(s.url).protocol!=='https:')return null;return {url:text(s.url,1000),title:text(s.title),provider:text(s.provider,60),kind:s.kind==='profile'?'profile':'community',date:text(s.date,60)}}catch{return null}};
@@ -40,17 +40,32 @@ function generate(s,{date=day(),rng=Math.random,force=false}={}){
  if(existing)s.plans=s.plans.filter(p=>p!==existing);
  const n=Math.min(10,Math.max(1,Math.floor(s.settings.target)||1));const games=selectGames(s,n,[],rng);if(!games.length)return null;
  const p={id:uid(),date,startedAt:new Date().toISOString(),quests:games.map(g=>chooseQuest(s,g,[],rng)),reward:0,paused:false,archived:false,endedAt:null};
- s.plans.push(p);return p
+ s.plans.push(p);if(s.closedDay===date)s.closedDay=null;return p
 }
-function swap(s,p,i,kind,rng=Math.random){const q=p?.quests[i];if(!q||q.done||q.locked||p.paused||completed(p))return false;
+// Explicitly close a completed session, without changing any other rotation.
+function closeSession(s,p,action='archive'){
+ if(!p||current(s)!==p||!completed(p)||!['archive','delete'].includes(action))return false;
+ if(action==='archive')p.archived=true;else s.plans=s.plans.filter(x=>x!==p);
+ s.closedDay=p.date;return true
+}
+function startNext(s,rng=Math.random){
+ const p=current(s);if(!completed(p)||!eligible(s).length)return null;
+ if(!closeSession(s,p,'archive'))return null;
+ return generate(s,{rng})
+}
+function autoGenerate(s,date=day()){
+ if(s.closedDay===date)return null;
+ return generate(s,{date})
+}
+function swap(s,p,i,kind,rng=Math.random){const q=p?.quests[i];if(!q||p.archived||q.done||q.locked||p.paused||completed(p))return false;
  const g=kind==='game'?selectGames(s,1,p.quests.map(q=>q.game),rng)[0]:s.games.find(g=>g.id===q.game);
  if(!g)return false;const next=chooseQuest(s,g,kind==='game'?[]:[norm(q.title)],rng);if(!next)return false;p.quests[i]=next;return true
 }
-function toggle(p,i){const q=p?.quests[i];if(!q||p.paused)return false;q.done=!q.done;q.completedAt=q.done?new Date().toISOString():null;p.reward=completed(p)?reward(new Set(p.quests.map(q=>q.game)).size):0;p.endedAt=p.reward?new Date().toISOString():null;return true}
+function toggle(p,i){const q=p?.quests[i];if(!q||p.archived||p.paused)return false;q.done=!q.done;q.completedAt=q.done?new Date().toISOString():null;p.reward=completed(p)?reward(new Set(p.quests.map(q=>q.game)).size):0;p.endedAt=p.reward?new Date().toISOString():null;return true}
 function normalizePlan(p,date){const qs=(Array.isArray(p?.quests)?p.quests:[]).map(q=>({...quest(q),id:text(q.id)||uid(),game:text(q.game),name:text(q.name,160),steamAppId:appid(q.steamAppId),done:q.done===true,locked:q.locked===true,completedAt:text(q.completedAt,60)||null})).filter(q=>q.game&&q.title);
  if(!qs.length)return null;return {id:text(p.id)||uid(),date:/^\d{4}-\d{2}-\d{2}$/.test(date)?date:day(),startedAt:text(p.startedAt,60),endedAt:text(p.endedAt,60)||null,quests:qs,archived:!!p.archived,paused:!!p.paused,reward:Math.max(0,Math.min(100000000,Number(p.reward)||0))}}
 function restore(raw){if(!raw||typeof raw!=='object')throw Error('Invalid save');const s=defaultState();if(!Array.isArray(raw.games))throw Error('Invalid games');
- if(raw.version===4&&Array.isArray(raw.plans)){s.games=unique(raw.games.map(game).filter(g=>g.name),g=>g.id);s.plans=unique(raw.plans.map(p=>normalizePlan(p,p.date)).filter(Boolean),p=>p.id);s.settings={...s.settings,...raw.settings};s.migration=!!raw.migration}
+ if(raw.version===4&&Array.isArray(raw.plans)){s.games=unique(raw.games.map(game).filter(g=>g.name),g=>g.id);s.plans=unique(raw.plans.map(p=>normalizePlan(p,p.date)).filter(Boolean),p=>p.id);s.settings={...s.settings,...raw.settings};s.migration=!!raw.migration;s.closedDay=/^\d{4}-\d{2}-\d{2}$/.test(raw.closedDay||'')?raw.closedDay:null}
  else if(raw.days&&typeof raw.days==='object'){s.games=raw.games.map(g=>game({...g,quests:[...(g.quests||[]),...(g.community||[]),...(g.profileQuests||[])]})).filter(g=>g.name);s.plans=[...(raw.archive||[]).map(p=>normalizePlan({...p,archived:true},p.date)),...Object.entries(raw.days).map(([d,p])=>normalizePlan(p,d))].filter(Boolean);s.settings.target=Number(raw.target)||3;s.settings.sound=raw.sound!==false;s.migration=true}
  else throw Error('Unsupported save format');
  s.settings.target=Math.min(10,Math.max(1,Math.floor(Number(s.settings.target)||3)));s.settings.volume=Math.min(1,Math.max(0,Number(s.settings.volume)||0));s.settings.language=s.settings.language==='en'?'en':'de';s.settings.sound=s.settings.sound!==false;s.settings.online=s.settings.online!==false;s.settings.mode=['balanced','relaxed','challenge'].includes(s.settings.mode)?s.settings.mode:'balanced';return s
@@ -65,7 +80,7 @@ function refreshPool(s,catalog){
   return chooseQuest(s,g,[norm(q.title)])||q
  });
 }
-const history=s=>s.plans.filter(p=>p.quests.some(q=>q.done)).slice().sort((a,b)=>String(b.endedAt||b.startedAt||b.date).localeCompare(String(a.endedAt||a.startedAt||a.date)));
+const history=s=>s.plans.filter(p=>p.quests.some(q=>q.done)).slice().reverse().sort((a,b)=>String(b.endedAt||b.startedAt||b.date).localeCompare(String(a.endedAt||a.startedAt||a.date)));
 function stats(s){const qs=s.plans.flatMap(p=>p.quests.filter(q=>q.done));return {points:balance(s),level:1+Math.floor(balance(s)/1000),xp:balance(s)%1000,done:qs.length,games:new Set(qs.map(q=>q.game)).size,rotations:s.plans.filter(completed).length,minutes:qs.reduce((a,q)=>a+q.minutes,0)}}
-return {uid,norm,day,reward,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,balance,generate,swap,toggle,restore,refreshPool,history,stats};
+return {uid,norm,day,reward,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,balance,generate,closeSession,startNext,autoGenerate,swap,toggle,restore,refreshPool,history,stats};
 });

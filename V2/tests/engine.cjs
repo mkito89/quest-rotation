@@ -17,3 +17,19 @@ assert.equal(E.source({url:'javascript:alert(1)'}),null);assert.equal(E.appid('0
 assert.throws(()=>E.restore({games:[]}));
 assert.equal(E.reward(1),100);assert.equal(E.reward(2),250);assert.equal(E.reward(3),450);assert.equal(E.reward(5),1000);
 console.log('PASS: empty library, no duplicates, unique games, stable daily rotation, swaps, locking, pause, rewards/undo, recency, history, migration and save validation');
+
+// Multiple sessions per day: closing a session is explicit and persists across restart.
+let multi=E.defaultState();for(const n of ['A','B','C','D','E','F'])E.addGame(multi,make(n));
+let first=E.generate(multi,{rng:()=>.1});assert(!E.closeSession(multi,first));assert.equal(E.startNext(multi),null);
+first.quests.forEach((q,i)=>E.toggle(first,i));
+let second=E.startNext(multi,()=>.1);
+assert(second&&second.id!==first.id&&second.date===first.date);assert(first.archived);assert.equal(E.current(multi),second);assert.equal(E.balance(multi),450);assert.equal(E.history(multi).length,1);assert(!E.toggle(first,0));assert(second.quests.every(q=>!first.quests.some(x=>x.game===q.game)));
+second.quests.forEach((q,i)=>E.toggle(second,i));assert.equal(E.balance(multi),900);
+assert(E.closeSession(multi,second));assert(!E.closeSession(multi,second));assert.equal(E.current(multi),null);
+multi=E.restore(JSON.parse(JSON.stringify(multi)));assert.equal(E.autoGenerate(multi),null);assert.equal(E.balance(multi),900);assert.equal(E.history(multi).length,2);
+let third=E.generate(multi);assert(third&&third.date===E.day());third.quests.forEach((q,i)=>E.toggle(third,i));assert.equal(E.balance(multi),1350);
+assert(E.closeSession(multi,third,'delete'));assert.equal(E.balance(multi),900);assert.equal(E.history(multi).length,2);assert.equal(E.stats(multi).rotations,2);
+multi=E.restore(JSON.parse(JSON.stringify(multi)));assert.equal(E.current(multi),null);assert.equal(E.autoGenerate(multi),null);assert(E.autoGenerate(multi,'2099-01-02'));
+let blocked=E.defaultState();E.addGame(blocked,make('Only'));let single=E.generate(blocked);E.toggle(single,0);blocked.games[0].enabled=false;
+assert.equal(E.startNext(blocked),null);assert.equal(E.current(blocked),single);assert(E.closeSession(blocked,single));assert.equal(E.balance(blocked),100);
+console.log('PASS: same-day sessions, archive and restart, persistent manual closure, delete XP/history, immutable archive, next-day auto-generation and empty-library handling');

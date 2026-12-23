@@ -7,7 +7,7 @@
     <ApplicationIcon>Assets\QuestRotation.ico</ApplicationIcon>
     <Product>Quest Rotation</Product>
     <Description>Quest Rotation Desktop</Description>
-    <Version>2.0.0-beta.2</Version>
+    <Version>2.0.0-beta.3</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>

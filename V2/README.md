@@ -1,4 +1,4 @@
-# Quest Rotation 2.0 – Public Beta 2
+# Quest Rotation 2.0 – Public Beta 3
 
 This public V2 beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
@@ -11,7 +11,7 @@ This public V2 beta is deliberately isolated from the public 1.4 beta:
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
-- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, completion/undo.
+- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, completion/undo. Multiple sessions per day: archive completed rotations and retain XP/history, archive and start again immediately, or delete a completed session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
 - Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
 - 265 curated challenges across 41 profiles; explicit game goals, objective categories, real difficulty tiers, and clearly labelled genre/fallback ideas. Old generic tasks are upgraded in the active rotation only when unfinished and unlocked. Existing Reddit/news/Steam/Wikipedia adapters remain optional; only matching, dated measurable source titles qualify as fresh community challenges. No verified Twitch trend claims.
 - Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.

@@ -43,3 +43,4 @@ Fehlerberichte und Vorschläge bitte unter [Issues](https://github.com/mkito89/q
 Der Quellcode ist öffentlich einsehbar. Die veröffentlichte Beta ist kostenlos zur persönlichen Nutzung und zum Testen bereitgestellt. Es wird keine zusätzliche Open-Source-Lizenz erteilt.
 
 Quest Rotation ist ein unabhängiges Projekt und nicht mit Valve, Steam oder den dargestellten Spieleherstellern verbunden.
+<img width="2949" height="1358" alt="image" src="https://github.com/user-attachments/assets/bf793484-8579-458f-af40-c4eb37f3e197" />

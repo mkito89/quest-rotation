@@ -1,4 +1,17 @@
-# Quest Rotation 2.0.0-beta.3 – Session Update
+# QuestRotation – Version 2.0.0-beta.4
+
+## Deutsch
+- Einheitlicher Name **QuestRotation** in der App, im Fenstertitel und in den Windows-Programmeigenschaften. Keine „2“ im Produktnamen.
+- Die Versionsnummer bleibt in den Einstellungen und Release-Informationen verfügbar.
+- Ausschließlich Branding-Änderungen: Die Session-Funktionen, Challenges, XP, History und der bisherige V2-Spielstand bleiben unverändert.
+- ZIP vollständig entpacken und `QuestRotation2.exe` starten. Der interne EXE-Name bleibt zur Unterscheidung von der alten V1-Version erhalten.
+
+## English
+Unified **QuestRotation** branding in the app, window title and Windows product metadata, with the version shown separately in Settings and release notes. The existing V2 saves, executable filename, sessions and other features remain unchanged.
+
+[Anti-Cheat FAQ](https://mkito89.github.io/quest-rotation/#anticheat)
+
+# Previous release – 2.0.0-beta.3 – Session Update
 
 ## Deutsch
 - Beliebig viele Rotationen am selben Tag: Nach dem Abschluss stehen drei Optionen bereit.

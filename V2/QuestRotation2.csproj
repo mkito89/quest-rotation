@@ -5,9 +5,9 @@
     <UseWindowsForms>true</UseWindowsForms>
     <AssemblyName>QuestRotation2</AssemblyName>
     <ApplicationIcon>Assets\QuestRotation.ico</ApplicationIcon>
-    <Product>Quest Rotation</Product>
-    <Description>Quest Rotation Desktop</Description>
-    <Version>2.0.0-beta.3</Version>
+    <Product>QuestRotation</Product>
+    <Description>QuestRotation Desktop</Description>
+    <Version>2.0.0-beta.4</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>

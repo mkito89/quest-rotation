@@ -38,7 +38,7 @@ internal static class QuestRotation
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Run();
-        } catch(Exception e) { MessageBox.Show(e.Message,"Quest Rotation",MessageBoxButtons.OK,MessageBoxIcon.Error); }
+        } catch(Exception e) { MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error); }
     }
     static string Quote(string s) { return "\""+s.Replace("\"","\\\"")+"\""; }
     static void Touch(){Interlocked.Exchange(ref last,DateTime.UtcNow.Ticks);}
@@ -132,7 +132,7 @@ internal static class QuestRotation
             using(NetworkStream stream=client.GetStream())try {
                 Request r=Parse(stream);if(Header(r,"Host")!=Host){Text(stream,403,"Invalid host");return;}
                 if(r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Touch();Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
-                if(!Authorized(r)){Text(stream,403,"Bitte starte Quest Rotation ueber die Verknuepfung.");return;}
+                if(!Authorized(r)){Text(stream,403,"Bitte starte QuestRotation ueber die Verknuepfung.");return;}
                 if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
                 Touch();
                 if(r.Path=="/api/activate"&&r.Method=="POST"){

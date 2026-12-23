@@ -1,8 +1,8 @@
-# Quest Rotation – öffentliche Windows-Beta
+# QuestRotation – öffentliche Windows-Beta
 
 **Version 1.4.0-beta.2 · kostenloser Test · noch keine offiziell auf Steam veröffentlichte App**
 
-Weniger Auswahlstress, mehr Abwechslung: Quest Rotation erstellt kleine tägliche Challenges für deine eigenen Spiele. Du entscheidest, wie viele Spiele in deine Rotation kommen. Erfolgreich abgeschlossene Rotationen bringen virtuelle Punkte (kein Geld, keine Auszahlung). Die letzten zehn Rotationen werden in einer History dargestellt.
+Weniger Auswahlstress, mehr Abwechslung: QuestRotation erstellt kleine tägliche Challenges für deine eigenen Spiele. Du entscheidest, wie viele Spiele in deine Rotation kommen. Erfolgreich abgeschlossene Rotationen bringen virtuelle Punkte (kein Geld, keine Auszahlung). Die letzten zehn Rotationen werden in einer History dargestellt.
 
 [Offizielle Website](https://mkito89.github.io/quest-rotation/) · [Discord-Community beitreten](https://discord.gg/V7kdTdmUNq)
 
@@ -40,9 +40,9 @@ Dies ist eine frühe Beta. Windows-Build, Steam-Liveimport und Startverhalten m�
 
 Die folgenden Angaben beziehen sich auf V2.0.0-beta.3. [Online-FAQ (Deutsch/English)](https://mkito89.github.io/quest-rotation/#anticheat).
 
-### Wie sicher ist Quest Rotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
+### Wie sicher ist QuestRotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
 
-Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko als gering ein: Quest Rotation läuft als eigenständige Checklisten-App und greift nicht in laufende Spiele ein.
+Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko als gering ein: QuestRotation läuft als eigenständige Checklisten-App und greift nicht in laufende Spiele ein.
 
 **1. Was die Software technisch macht**
 
@@ -80,5 +80,5 @@ Tausch dich mit anderen Testern auf [Discord](https://discord.gg/V7kdTdmUNq) aus
 
 Der Quellcode ist öffentlich einsehbar. Die veröffentlichte Beta ist kostenlos zur persönlichen Nutzung und zum Testen bereitgestellt. Es wird keine zusätzliche Open-Source-Lizenz erteilt.
 
-Quest Rotation ist ein unabhängiges Projekt und nicht mit Valve, Steam oder den dargestellten Spieleherstellern verbunden.
+QuestRotation ist ein unabhängiges Projekt und nicht mit Valve, Steam oder den dargestellten Spieleherstellern verbunden.
 <img width="2949" height="1358" alt="image" src="https://github.com/user-attachments/assets/bf793484-8579-458f-af40-c4eb37f3e197" />

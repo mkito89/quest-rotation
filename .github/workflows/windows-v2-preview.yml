@@ -83,5 +83,5 @@ jobs:
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "Release already exists; new releases use a new V2/VERSION."
           else
-            gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "Quest Rotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
+            gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "QuestRotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
           fi

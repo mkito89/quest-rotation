@@ -18,7 +18,7 @@ internal sealed class QuestRotationWindow : Form
     {
         start = new Uri(url);
         profile = Path.Combine(data, "WebView2Profile");
-        Text = "Quest Rotation";
+        Text = "QuestRotation";
         using (Stream stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("QuestRotation.ico"))
         using (Icon icon = new Icon(stream)) Icon = (Icon)icon.Clone();
         ShowIcon = true;
@@ -58,8 +58,8 @@ internal sealed class QuestRotationWindow : Form
         } catch {
             if (IsDisposed || Disposing) return;
             BrowserFallbackRequested = MessageBox.Show(this,
-                "Das integrierte Windows-Fenster konnte nicht gestartet werden. Soll Quest Rotation vorübergehend im Browser geöffnet werden?\n\nFür das eigene Taskleisten-Symbol wird die Microsoft Edge WebView2 Runtime benötigt.",
-                "Quest Rotation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+                "Das integrierte Windows-Fenster konnte nicht gestartet werden. Soll QuestRotation vorübergehend im Browser geöffnet werden?\n\nFür das eigene Taskleisten-Symbol wird die Microsoft Edge WebView2 Runtime benötigt.",
+                "QuestRotation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
             Close();
         }
     }

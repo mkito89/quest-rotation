@@ -1,12 +1,12 @@
-# Quest Rotation 2.0 – Public Beta 3
+# QuestRotation – Windows Beta
 
-This public V2 beta is deliberately isolated from the public 1.4 beta:
+Version: `2.0.0-beta.4`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows executable: `QuestRotation2.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
 - Local port: 49165. Data: `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
-- V2 uses an independent Windows window with the official Quest Rotation icon and Microsoft Edge WebView2 Runtime. If WebView2 cannot open, the previous browser mode is available as an optional fallback. Extract the entire ZIP into one folder; do not move the EXE alone.
+- V2 uses an independent Windows window with the official QuestRotation icon and Microsoft Edge WebView2 Runtime. If WebView2 cannot open, the previous browser mode is available as an optional fallback. Extract the entire ZIP into one folder; do not move the EXE alone.
 
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
@@ -22,9 +22,9 @@ This public V2 beta is deliberately isolated from the public 1.4 beta:
 
 [Online FAQ (Deutsch/English)](https://mkito89.github.io/quest-rotation/#anticheat)
 
-### How safe is Quest Rotation with current anti-cheat systems?
+### How safe is QuestRotation with current anti-cheat systems?
 
-Based on a source-code review of V2.0.0-beta.3, we estimate a low risk of conflicts: Quest Rotation operates as a standalone checklist app without interacting with running games.
+Based on a source-code review of V2.0.0-beta.3, we estimate a low risk of conflicts: QuestRotation operates as a standalone checklist app without interacting with running games.
 
 **1. What the software does**
 
@@ -57,9 +57,9 @@ Official provider information: [Valve VAC](https://help.steampowered.com/de/faqs
 <details>
 <summary>Deutsch</summary>
 
-### Wie sicher ist Quest Rotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
+### Wie sicher ist QuestRotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
 
-Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko als gering ein: Quest Rotation läuft als eigenständige Checklisten-App und greift nicht in laufende Spiele ein.
+Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko als gering ein: QuestRotation läuft als eigenständige Checklisten-App und greift nicht in laufende Spiele ein.
 
 **1. Was die Software technisch macht**
 

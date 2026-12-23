@@ -2,8 +2,11 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuestRotation – Gaming ohne Auswahlstress</title>
-<meta name="description" content="QuestRotation: kostenlose Windows-Beta mit 271 kuratierten Challenges in 42 Spielprofilen, mehreren Sessions pro Tag, XP, Steam-Import und Streamer-Modus für Twitch mit OBS und Zuschauerwahl.">
+<title>QuestRotation – Gaming Challenges &amp; Twitch Streamer Tool</title>
+<link rel="canonical" href="https://mkito89.github.io/quest-rotation/">
+<meta name="robots" content="index,follow">
+<link rel="sitemap" type="application/xml" href="https://mkito89.github.io/quest-rotation/sitemap.xml">
+<meta name="description" content="Kostenloser Gaming Quest Tracker für Windows: tägliche Challenges, Steam-Spielebibliothek, XP, Ränge, Twitch-Zuschauerwahl und lokale OBS-Browserquelle.">
 <meta name="theme-color" content="#11161e">
 <meta property="og:title" content="QuestRotation – Mehr Abwechslung. Weniger Grind."><meta property="og:description" content="Deine Games. Deine Challenges. Kostenlose Windows-Beta für Spieler und Twitch-Streamer mit OBS und Zuschauerwahl."><meta property="og:type" content="website"><meta property="og:url" content="https://mkito89.github.io/quest-rotation/"><meta property="og:image" content="https://mkito89.github.io/quest-rotation/assets/social-preview.svg">
 <link rel="icon" href="assets/questrotation-icon.svg" type="image/svg+xml">
@@ -31,6 +34,31 @@ section.streamer-section{padding:76px 0;background:radial-gradient(ellipse at 85
 @media(max-width:800px){section.streamer-section{padding:55px 0}.stream-layout{grid-template-columns:1fr;gap:28px}.stream-preview{max-width:620px;width:100%;margin:auto}}
 @media(max-width:500px){.stream-scene{padding:12px}.stream-overlay{padding:13px}.stream-poll{padding:12px}.stream-actions .btn{width:100%}.stream-preview-top{padding:10px 12px}.stream-overlay-top{font-size:12px}}
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "QuestRotation",
+  "alternateName": "Quest Rotation",
+  "url": "https://mkito89.github.io/quest-rotation/",
+  "description": "Kostenlose Windows-Beta für tägliche Gaming-Challenges, flexible Sessions, XP, Steam-Bibliothek und einen Streamer-Modus mit lokaler OBS-Browserquelle und manueller Zuschauerwahl.",
+  "operatingSystem": "Windows 10, Windows 11",
+  "applicationCategory": "UtilitiesApplication",
+  "softwareVersion": "2.3.0-beta.1",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "EUR"
+  },
+  "downloadUrl": "https://github.com/mkito89/quest-rotation/releases",
+  "image": "https://mkito89.github.io/quest-rotation/assets/social-preview.svg",
+  "inLanguage": [
+    "de",
+    "en"
+  ],
+  "isAccessibleForFree": true
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">Zum Inhalt springen</a>
@@ -121,7 +149,7 @@ function updateDemo(){
  reset.textContent=complete?(en?"Archive & start new":"Archivieren & neu starten"):(en?"Reset":"Zurücksetzen");
  reset.classList.toggle("next-session",complete);
 }
-function setLanguage(l){language=l;document.documentElement.lang=l;translated.forEach(el=>{el.textContent=l==="en"?el.dataset.en:german.get(el)});const b=document.getElementById("language");b.textContent=l==="en"?"DE":"EN";b.setAttribute("aria-label",l==="en"?"Sprache auf Deutsch wechseln":"Switch language to English");document.title=l==="en"?"QuestRotation – More variety, less grind":"QuestRotation – Gaming ohne Auswahlstress";try{localStorage.setItem("qr-site-lang",l)}catch{}updateDemo()}
+function setLanguage(l){language=l;document.documentElement.lang=l;translated.forEach(el=>{el.textContent=l==="en"?el.dataset.en:german.get(el)});const b=document.getElementById("language");b.textContent=l==="en"?"DE":"EN";b.setAttribute("aria-label",l==="en"?"Sprache auf Deutsch wechseln":"Switch language to English");document.title=l==="en"?"QuestRotation – Daily Gaming Challenges & Twitch Streamer Tool":"QuestRotation – Gaming Challenges & Twitch Streamer Tool";try{localStorage.setItem("qr-site-lang",l)}catch{}updateDemo()}
 document.getElementById("language").addEventListener("click",()=>setLanguage(language==="de"?"en":"de"));
 checks.forEach(b=>b.addEventListener("click",()=>{const done=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",String(done));b.closest(".demo-quest").classList.toggle("done",done);updateDemo()}));
 reset.addEventListener("click",()=>{if(countDone()===3){archivedXP+=450;example=(example+1)%examples.length}checks.forEach(b=>{b.setAttribute("aria-pressed","false");b.closest(".demo-quest").classList.remove("done")});updateDemo()});setLanguage(language);

@@ -1,0 +1,183 @@
+﻿using System;
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Reflection;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Threading;
+using System.Windows.Forms;
+using System.Web.Script.Serialization;
+
+internal static class QuestRotation
+{
+    const int Port = 49164;
+    const string Host = "127.0.0.1:49164";
+    static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+    static readonly string Data = Path.Combine(Local,"Quest Rotation Beta","Data");
+    static readonly string StatePath = Path.Combine(Data,"state.json");
+    static readonly object StateLock = new object();
+    static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16*1024*1024, RecursionLimit = 100 };
+    static string token;
+    static long last;
+    static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
+    static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
+    static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
+        {"/","index.html"},{"/index.html","index.html"},{"/style.css","style.css"},{"/app.js","app.js"},{"/community.js","community.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/steam.js","steam.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+    [STAThread] static void Main(string[] args)
+    {
+        try {
+            Run();
+        } catch(Exception e) { MessageBox.Show(e.Message,"Quest Rotation",MessageBoxButtons.OK,MessageBoxIcon.Error); }
+    }
+    static string Quote(string s) { return "\""+s.Replace("\"","\\\"")+"\""; }
+    static void Touch(){Interlocked.Exchange(ref last,DateTime.UtcNow.Ticks);}
+    static void OpenApp(string url)
+    {
+        string pf=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),pfx=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
+        string[] paths={Path.Combine(pfx,"Microsoft","Edge","Application","msedge.exe"),Path.Combine(pf,"Microsoft","Edge","Application","msedge.exe"),Path.Combine(Local,"Microsoft","Edge","Application","msedge.exe"),Path.Combine(pf,"Google","Chrome","Application","chrome.exe"),Path.Combine(Local,"Google","Chrome","Application","chrome.exe"),Path.Combine(pfx,"Google","Chrome","Application","chrome.exe")};
+        foreach(string path in paths) if(File.Exists(path)) {
+            Process.Start(new ProcessStartInfo(path,"--app="+url+" --user-data-dir="+Quote(Path.Combine(Data,"BrowserProfile"))+" --no-first-run --no-default-browser-check"){UseShellExecute=false});return;
+        }
+        Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
+    }
+    static bool Existing(string instance)
+    {
+        try {
+            string existing=File.ReadAllText(instance).Trim();if(!Regex.IsMatch(existing,"^[a-f0-9]{64}$"))return false;
+            HttpWebRequest r=(HttpWebRequest)WebRequest.Create("http://"+Host+"/api/ping");r.Method="POST";r.ContentLength=0;r.Timeout=1500;r.Proxy=null;
+            r.CookieContainer=new CookieContainer();r.CookieContainer.Add(new Uri("http://"+Host),new Cookie("qr_session",existing));
+            using(HttpWebResponse response=(HttpWebResponse)r.GetResponse())if(response.StatusCode!=HttpStatusCode.NoContent)return false;
+            OpenApp("http://"+Host+"/?token="+existing);return true;
+        }catch{return false;}
+    }
+    static void Run()
+    {
+        Directory.CreateDirectory(Data);
+        string instance=Path.Combine(Data,"instance.txt");
+        TcpListener server=new TcpListener(IPAddress.Loopback,Port);
+        try {server.Start();} catch(SocketException){if(Existing(instance))return;throw new Exception("Der lokale Port "+Port+" ist bereits belegt. Bitte schliesse die andere Anwendung.");}
+        byte[] rnd=new byte[32];using(var gen=new System.Security.Cryptography.RNGCryptoServiceProvider())gen.GetBytes(rnd);
+        token=BitConverter.ToString(rnd).Replace("-","").ToLowerInvariant();File.WriteAllText(instance,token,Utf8);
+        ServicePointManager.DefaultConnectionLimit=12;
+        ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+        Touch();
+        try {
+            OpenApp("http://"+Host+"/?token="+token);
+            while(DateTime.UtcNow.Ticks-Interlocked.Read(ref last)<TimeSpan.FromMinutes(3).Ticks) {
+                if(server.Pending()) {TcpClient client=server.AcceptTcpClient();ThreadPool.QueueUserWorkItem(Handle,client);}
+                else Thread.Sleep(100);
+            }
+        }finally{server.Stop();try{File.Delete(instance);}catch{}}
+    }
+    sealed class Request { public string Method,Path,Query; public Dictionary<string,string> Headers=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);public byte[] Body; }
+    static string ReadLine(Stream s,int limit)
+    {
+        using(MemoryStream ms=new MemoryStream()) {
+            while(ms.Length<limit) {int b=s.ReadByte();if(b==-1)throw new EndOfStreamException();if(b==10)return Encoding.ASCII.GetString(ms.ToArray()).TrimEnd('\r');ms.WriteByte((byte)b);}
+        }
+        throw new IOException("Header too large");
+    }
+    static Request Parse(Stream stream)
+    {
+        string[] first=ReadLine(stream,8192).Split(' ');if(first.Length!=3||!first[1].StartsWith("/")||first[1].StartsWith("//"))throw new IOException("Invalid request");
+        Request r=new Request{Method=first[0]};int q=first[1].IndexOf('?');r.Path=q<0?first[1]:first[1].Substring(0,q);r.Query=q<0?"":first[1].Substring(q+1);
+        int headers=0;
+        while(true){string line=ReadLine(stream,8192);if(line.Length==0)break;if(++headers>80)throw new IOException("Headers");int colon=line.IndexOf(':');if(colon<1)throw new IOException("Header");r.Headers[line.Substring(0,colon).Trim()]=line.Substring(colon+1).Trim();}
+        if(r.Headers.ContainsKey("Transfer-Encoding"))throw new IOException("Transfer encoding not supported");
+        int length=0;string value;if(r.Headers.TryGetValue("Content-Length",out value)&&(!Int32.TryParse(value,out length)||length<0||length>16*1024*1024))throw new IOException("Body too large");
+        r.Body=new byte[length];int offset=0;while(offset<length){int n=stream.Read(r.Body,offset,length-offset);if(n==0)throw new EndOfStreamException();offset+=n;}
+        return r;
+    }
+    static string Header(Request r,string name) {string v;return r.Headers.TryGetValue(name,out v)?v:"";}
+    static bool Authorized(Request r){foreach(string c in Header(r,"Cookie").Split(';'))if(c.Trim()=="qr_session="+token)return true;return false;}
+    static void Reply(Stream s,int code,string type,byte[] body,string extra)
+    {
+        string reason=code==200?"OK":code==204?"No Content":code==303?"See Other":code==400?"Bad Request":code==403?"Forbidden":code==404?"Not Found":code==502?"Bad Gateway":"Internal Server Error";
+        string head="HTTP/1.1 "+code+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.steamstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"+extra+"\r\n";
+        byte[] h=Encoding.ASCII.GetBytes(head);s.Write(h,0,h.Length);if(body.Length>0)s.Write(body,0,body.Length);s.Flush();
+    }
+    static void Text(Stream s,int code,string text){Reply(s,code,"text/plain; charset=utf-8",Utf8.GetBytes(text),"");}
+    static void Handle(object item)
+    {
+        using(TcpClient client=(TcpClient)item) {
+            client.ReceiveTimeout=10000;client.SendTimeout=15000;
+            using(NetworkStream stream=client.GetStream())try {
+                Request r=Parse(stream);if(Header(r,"Host")!=Host){Text(stream,403,"Invalid host");return;}
+                if(r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Touch();Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
+                if(!Authorized(r)){Text(stream,403,"Bitte starte Quest Rotation ueber die Verknuepfung.");return;}
+                if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
+                Touch();
+                if(r.Path=="/api/ping"&&r.Method=="POST"){Reply(stream,204,"text/plain",new byte[0],"");return;}
+                if(r.Path=="/api/state"){State(stream,r);return;}
+                if(r.Path=="/api/feed"&&r.Method=="POST"){Feed(stream,r);return;}
+                if(r.Path=="/api/steam/library"&&r.Method=="GET"){SteamInstalled(stream);return;}
+                if(r.Path=="/api/steam/launch"&&r.Method=="POST"){SteamLaunch(stream,r);return;}
+                string file;if(r.Method!="GET"||!Assets.TryGetValue(r.Path,out file)){Text(stream,404,"Not found");return;}
+                using(Stream asset=Assembly.GetExecutingAssembly().GetManifestResourceStream(file)){
+                    if(asset==null){Text(stream,404,"Not found");return;}
+                    using(MemoryStream m=new MemoryStream()){asset.CopyTo(m);string type=file.EndsWith(".html")?"text/html":file.EndsWith(".css")?"text/css":"application/javascript";Reply(stream,200,type+"; charset=utf-8",m.ToArray(),"");}
+                }
+            }catch{try{Text(stream,500,"Local request failed");}catch{}}
+        }
+    }
+    static Dictionary<string,object> ParseJson(string str){lock(Json)return Json.Deserialize<Dictionary<string,object>>(str);}
+    static long SavedAt(Dictionary<string,object> data){return Convert.ToInt64(data["savedAt"]);}
+    static void State(Stream stream,Request r)
+    {
+        lock(StateLock){
+            if(r.Method=="GET"){byte[] body=File.Exists(StatePath)?File.ReadAllBytes(StatePath):Utf8.GetBytes("null");Reply(stream,200,"application/json; charset=utf-8",body,"");return;}
+            if(r.Method!="POST"){Text(stream,400,"Method");return;}
+            Dictionary<string,object> data;
+            try{data=ParseJson(Utf8.GetString(r.Body));if(SavedAt(data)<=0||!(data["data"] is Dictionary<string,object>))throw new Exception();}catch{Text(stream,400,"Invalid state");return;}
+            if(File.Exists(StatePath)){try{if(SavedAt(ParseJson(File.ReadAllText(StatePath,Utf8)))>=SavedAt(data)){Reply(stream,204,"text/plain",new byte[0],"");return;}}catch{File.Copy(StatePath,StatePath+".corrupt-"+DateTime.Now.ToString("yyyyMMddHHmmss"),true);}}
+            string temp=StatePath+".tmp";File.WriteAllBytes(temp,r.Body);
+            if(File.Exists(StatePath))File.Replace(temp,StatePath,StatePath+".bak",true);else File.Move(temp,StatePath);
+            Reply(stream,204,"text/plain",new byte[0],"");
+        }
+    }
+    static void SteamInstalled(Stream stream)
+    {
+        bool found;var games=SteamLibrary.Scan(out found);
+        string body;lock(Json)body=Json.Serialize(new {found=found,games=games});
+        Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(body),"");
+    }
+    static void SteamLaunch(Stream stream,Request r)
+    {
+        if(r.Body.Length>256){Text(stream,400,"Invalid request");return;}
+        string id;try{id=Convert.ToString(ParseJson(Utf8.GetString(r.Body))["appid"]);}catch{Text(stream,400,"Invalid app ID");return;}
+        if(!SteamLibrary.ValidId(id)){Text(stream,400,"Invalid app ID");return;}
+        bool found;var games=SteamLibrary.Scan(out found);
+        if(!games.Exists(g=>g.appid==id)){Text(stream,404,"Nicht lokal installiert");return;}
+        try {Process.Start(new ProcessStartInfo("steam://rungameid/"+id){UseShellExecute=true});Reply(stream,204,"text/plain",new byte[0],"");}
+        catch{Text(stream,502,"Steam konnte nicht gestartet werden");}
+    }
+    static bool Allowed(Uri u)
+    {
+        if(u==null||u.Scheme!="https"||!u.IsDefaultPort||u.UserInfo!=""||u.Fragment!="")return false;
+        if(u.Host=="www.reddit.com")return RedditPath.IsMatch(u.AbsolutePath);
+        if(u.Host=="news.google.com")return u.AbsolutePath=="/rss/search";
+        if(u.Host=="store.steampowered.com")return u.AbsolutePath=="/api/storesearch/"||u.AbsolutePath=="/api/appdetails/"||u.AbsolutePath=="/api/featuredcategories"||u.AbsolutePath=="/api/featuredcategories/"||u.AbsolutePath=="/charts/mostplayed";
+        if(u.Host=="api.steampowered.com")return u.AbsolutePath=="/ISteamChartsService/GetGamesByConcurrentPlayers/v1/";
+        if(u.Host=="steamcommunity.com")return Regex.IsMatch(u.AbsolutePath,@"^/app/[0-9]{1,10}/guides/?$");
+        if(u.Host=="en.wikipedia.org")return u.AbsolutePath=="/w/api.php";
+        return false;
+    }
+    static void Feed(Stream stream,Request r)
+    {
+        if(r.Body.Length>8192){Text(stream,400,"Invalid request");return;}
+        Uri uri;try{string url=Convert.ToString(ParseJson(Utf8.GetString(r.Body))["url"]);if(url.Length>4096||!Uri.TryCreate(url,UriKind.Absolute,out uri)||!Allowed(uri))throw new Exception();}catch{Text(stream,400,"Quelle nicht erlaubt");return;}
+        try {
+            HttpWebRequest request=(HttpWebRequest)WebRequest.Create(uri);request.Method="GET";request.AllowAutoRedirect=false;request.Timeout=8500;request.ReadWriteTimeout=8500;request.UserAgent="QuestRotationDesktop/1.4 (community challenge research)";request.Accept="application/json, application/rss+xml, application/atom+xml, text/html, text/xml;q=0.9";request.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
+            using(HttpWebResponse res=(HttpWebResponse)request.GetResponse()){
+                if(res.StatusCode!=HttpStatusCode.OK)throw new IOException("Source unavailable");
+                using(Stream input=res.GetResponseStream())using(MemoryStream output=new MemoryStream()){
+                    byte[] buffer=new byte[8192];int count;while((count=input.Read(buffer,0,buffer.Length))>0){if(output.Length+count>2*1024*1024)throw new IOException("Source too large");output.Write(buffer,0,count);}
+                    Reply(stream,200,"text/plain; charset=utf-8",output.ToArray(),"");
+                }
+            }
+        }catch{Text(stream,502,"Quelle nicht erreichbar");}
+    }
+}

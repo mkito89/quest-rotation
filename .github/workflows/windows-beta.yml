@@ -1,0 +1,69 @@
+name: Windows Beta
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate frontend
+        shell: pwsh
+        run: |
+          Get-ChildItem Source/web/*.js | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node tests/frontend.cjs
+      - name: Test Steam manifest parser
+        shell: cmd
+        run: Test.cmd
+      - name: Compile Windows application
+        shell: cmd
+        run: Build.cmd
+      - name: Package
+        shell: pwsh
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim()
+          if ($v -notmatch '^\d+\.\d+\.\d+-beta\.\d+$') { throw 'Invalid version' }
+          New-Item -ItemType Directory -Force package | Out-Null
+          Copy-Item dist/QuestRotation.exe, README.md, CHANGELOG.md -Destination package
+          Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
+          $hash = (Get-FileHash "QuestRotation-Windows-$v.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  QuestRotation-Windows-$v.zip" | Set-Content "QuestRotation-Windows-$v.zip.sha256" -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-beta
+          path: |
+            QuestRotation-Windows-*.zip
+            QuestRotation-Windows-*.sha256
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-beta
+      - name: Publish new prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          v="$(tr -d '\r\n' < VERSION)"
+          tag="v$v"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; new releases use a new VERSION."
+          else
+            gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --title "Quest Rotation $v – Windows Beta" --notes-file CHANGELOG.md
+          fi

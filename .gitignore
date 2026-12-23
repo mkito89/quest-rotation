@@ -1,0 +1,10 @@
+/dist/
+*.zip
+*.exe
+*.user
+*.suo
+.env
+.env.*
+state.json*
+instance.txt
+BrowserProfile/

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0-beta.2 – Community-Update
+
+- Discord-Community direkt aus der App, Website und README erreichbar.
+- Der Discord-Link öffnet sich separat; keine automatische Discord-Verbindung oder Anmeldung.
+
 ## 1.4.0-beta.1 – erste öffentliche Beta
 
 - Eigenständige portable Windows-Beta mit separatem Datenspeicher.

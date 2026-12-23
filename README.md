@@ -1,8 +1,10 @@
 # Quest Rotation – öffentliche Windows-Beta
 
-**Version 1.4.0-beta.1 · kostenloser Test · noch keine offiziell auf Steam veröffentlichte App**
+**Version 1.4.0-beta.2 · kostenloser Test · noch keine offiziell auf Steam veröffentlichte App**
 
 Weniger Auswahlstress, mehr Abwechslung: Quest Rotation erstellt kleine tägliche Challenges für deine eigenen Spiele. Du entscheidest, wie viele Spiele in deine Rotation kommen. Erfolgreich abgeschlossene Rotationen bringen virtuelle Punkte (kein Geld, keine Auszahlung). Die letzten zehn Rotationen werden in einer History dargestellt.
+
+[Offizielle Website](https://mkito89.github.io/quest-rotation/) · [Discord-Community beitreten](https://discord.gg/V7kdTdmUNq)
 
 ## Download
 
@@ -36,7 +38,7 @@ Dies ist eine frühe Beta. Windows-Build, Steam-Liveimport und Startverhalten m�
 
 ## Feedback
 
-Fehlerberichte und Vorschläge bitte unter [Issues](https://github.com/mkito89/quest-rotation/issues) einreichen. Beschreibe Windows-Version, verwendete Beta-Version und Reproduktionsschritte, aber keine privaten Daten.
+Tausch dich mit anderen Testern auf [Discord](https://discord.gg/V7kdTdmUNq) aus oder teile deine Ideen. Fehlerberichte und Vorschläge bitte unter [Issues](https://github.com/mkito89/quest-rotation/issues) einreichen. Beschreibe Windows-Version, verwendete Beta-Version und Reproduktionsschritte, aber keine privaten Daten.
 
 ## Quellcode und Nutzungsrechte
 

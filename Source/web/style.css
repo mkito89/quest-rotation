@@ -32,3 +32,6 @@
 .steam-import-text{display:grid;min-width:0;gap:2px}.steam-import-text strong{font-size:14px;overflow-wrap:anywhere}.steam-import-text small{color:var(--muted);font-size:11px}
 .steam-import-empty{padding:18px;font-size:14px}
 @media(max-width:700px){.gamebar{align-items:flex-start;flex-direction:column}.gamebar-actions{justify-content:flex-start}.quest .steam-launch{font-size:11px;padding:6px}}
+
+/* External community link; no background requests. */
+.discord-community{display:flex;align-items:center;gap:12px;padding:10px 13px;margin:6px 0;color:#c7cbff;text-decoration:none;font-size:14px;font-weight:650;border:1px solid #444d80;border-radius:9px;background:#232841;white-space:nowrap}.discord-community:hover{background:#333b68;color:#fff}.discord-community span{font-size:18px;line-height:1}.discord-community:focus-visible{outline:2px solid var(--accent);outline-offset:3px}@media(max-width:760px){.discord-community{align-self:flex-start;margin:5px 0;padding:6px 10px;font-size:12px}}

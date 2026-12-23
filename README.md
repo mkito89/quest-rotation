@@ -36,6 +36,42 @@ Windows 10/11 mit .NET Framework 4.x und einem aktuellen Edge oder Chrome (anson
 
 Dies ist eine frühe Beta. Windows-Build, Steam-Liveimport und Startverhalten müssen auf realen Windows-Systemen getestet werden. Einige öffentliche Quellen können sich ändern; nicht verfügbare Daten werden entsprechend gekennzeichnet. Die VDF-Erkennung kann bei abweichenden Steam-Installationen scheitern; manuelles Hinzufügen ist weiterhin möglich.
 
+## FAQ – Anti-Cheat
+
+Die folgenden Angaben beziehen sich auf die aktuelle **V2.0.0-beta.3**. Informationen zur V2-Beta: [V2-Dokumentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2). [Online-FAQ (Deutsch/English)](https://mkito89.github.io/quest-rotation/#anticheat).
+
+### Wie sicher ist Quest Rotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
+
+Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko als gering ein: Quest Rotation läuft als eigenständige Checklisten-App und greift nicht in laufende Spiele ein.
+
+**1. Was die Software technisch macht**
+
+| Funktion | Vorhanden |
+|---|---|
+| Auslesen des Spiel-Arbeitsspeichers | Nein |
+| DLL-Injection | Nein |
+| Manipulation von Spieldateien | Nein |
+| Automatisierte Tastatur- oder Mauseingaben | Nein |
+| Ingame-Overlay | Nein |
+| Eigene Kernel-Treiber | Nein |
+| Lesen lokaler Steam-Bibliotheksinformationen | Ja |
+| Spielstart über das Steam-Protokoll | Ja |
+| Manuelles Bestätigen von Challenges | Ja |
+
+**2. Einschätzung der Anti-Cheat-Systeme**
+
+| Anti-Cheat | Geschätztes Konfliktrisiko |
+|---|---|
+| Valve Anti-Cheat (VAC) | Gering |
+| Easy Anti-Cheat (EAC) | Gering |
+| BattlEye | Gering |
+| Riot Vanguard | Gering, ungetestet |
+| EA Javelin Anti-Cheat | Gering, ungetestet |
+
+Alle Angaben sind technische Einschätzungen, keine praktischen Kompatibilitätstests oder Herstellerfreigaben. Fehlerkennungen, Startprobleme oder Sanktionen lassen sich nicht ausschließen. Bei einer Anti-Cheat-Warnung die App schließen und den Spiele-Support kontaktieren; keine Schutzfunktionen deaktivieren. Besonders vorsichtige Nutzer können die App während eines Matches schließen und danach ihre Challenge manuell bestätigen.
+
+Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/view/571a-97da-70e9-ff74) · [Easy Anti-Cheat](https://www.easy.ac/support/articles) · [BattlEye FAQ](https://www.battleye.com/support/faq/) · [EA Javelin](https://help.ea.com/de/articles/platforms/pc-ea-anticheat/).
+
 ## Feedback
 
 Tausch dich mit anderen Testern auf [Discord](https://discord.gg/V7kdTdmUNq) aus oder teile deine Ideen. Fehlerberichte und Vorschläge bitte unter [Issues](https://github.com/mkito89/quest-rotation/issues) einreichen. Beschreibe Windows-Version, verwendete Beta-Version und Reproduktionsschritte, aber keine privaten Daten.

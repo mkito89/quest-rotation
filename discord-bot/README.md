@@ -1,5 +1,7 @@
 # Quest Rotation Discord Community Bot
 
+**Neu: [Cloudflare Bot 2.0 – Slash-Befehle und Release-Ankündigungen ohne laufenden PC](cloud/README.md).**
+
 Kostenloses Setup-Tool für den bestehenden Quest-Rotation-Discord. Python 3.10+ (keine Zusatzpakete). Nutzt ausschließlich die offizielle Discord REST API für einen **Bot-Account**, niemals ein normales Discord-Benutzerkonto.
 
 ## 1. Bot anlegen (einmalig in Discord)
@@ -36,7 +38,7 @@ Die von Discord verwalteten AutoMod-Regeln bleiben auch aktiv, wenn dein PC aus 
 
 Nach erfolgreichem Setup kannst du dem Bot die Setup-Rechte (Rollen/Kanäle/Server verwalten, Voice, Threadrechte) in der Discord-Rolle wieder entziehen. Für den Watcher genügen Kanal sehen, Nachrichten schreiben und Nachrichtenverlauf lesen im Ankündigungskanal. Für erneutes Setup müssten die Setup-Rechte vorübergehend wieder erteilt werden. Die Regeln bleiben nach Entzug der Rechte erhalten.
 
-Ein dauerhaft gehosteter Release-Watcher (etwa mit einem getrennten Discord-Webhook und GitHub Actions) ist nicht enthalten. Damit gäbe es später auch Release-Meldungen bei ausgeschaltetem PC, ohne den Bot-Token in GitHub abzulegen.
+Der optionale [Cloudflare-Worker](cloud/README.md) ermöglicht Release-Meldungen auch bei ausgeschaltetem PC, mit einem getrennten Discord-Webhook und ohne Bot-Token in der Cloud. Nach dessen Einrichtung den lokalen Watcher beenden, um doppelte Meldungen zu vermeiden.
 
 ## Befehle
 

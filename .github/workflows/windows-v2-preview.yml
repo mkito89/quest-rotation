@@ -31,6 +31,9 @@ jobs:
       - name: Test Steam parser
         shell: cmd
         run: Test.cmd
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
       - name: Build V2
         shell: cmd
         run: V2\Build.cmd
@@ -40,7 +43,15 @@ jobs:
           $v = (Get-Content V2/VERSION -Raw).Trim()
           if ($v -notmatch '^2\.\d+\.\d+-beta\.\d+$') { throw 'Invalid version' }
           New-Item -ItemType Directory -Force package | Out-Null
-          Copy-Item V2/dist/QuestRotation2.exe,V2/README.md,V2/CHANGELOG.md -Destination package
+          if (-not (Test-Path V2/dist/QuestRotation2.exe)) { throw 'Missing executable' }
+          if (-not (Test-Path V2/dist/Microsoft.Web.WebView2.WinForms.dll)) { throw 'Missing WebView2 host' }
+          if (-not (Get-ChildItem V2/dist -Recurse -Filter WebView2Loader.dll)) { throw 'Missing WebView2 loader' }
+          Add-Type -AssemblyName System.Drawing
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path V2/dist/QuestRotation2.exe).Path)
+          if ($null -eq $icon) { throw 'Missing executable icon' }
+          $icon.Dispose()
+          Copy-Item V2/dist/* -Recurse -Destination package
+          Copy-Item V2/README.md,V2/CHANGELOG.md -Destination package
           Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
           $hash = (Get-FileHash "QuestRotation-Windows-$v.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  QuestRotation-Windows-$v.zip" | Set-Content "QuestRotation-Windows-$v.zip.sha256" -Encoding ascii

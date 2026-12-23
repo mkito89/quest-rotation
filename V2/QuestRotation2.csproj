@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>QuestRotation2</AssemblyName>
+    <ApplicationIcon>Assets\QuestRotation.ico</ApplicationIcon>
+    <Product>Quest Rotation</Product>
+    <Description>Quest Rotation Desktop</Description>
+    <Version>2.0.0-beta.2</Version>
+    <DefaultItemExcludes>$(DefaultItemExcludes);dist/**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Web.Extensions" />
+    <Compile Include="..\Source\SteamLibrary.cs" Link="SteamLibrary.cs" />
+    <EmbeddedResource Include="web\*.html;web\*.css;web\*.js;web\icon.png" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Assets\QuestRotation.ico" LogicalName="QuestRotation.ico" />
+  </ItemGroup>
+</Project>

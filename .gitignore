@@ -8,3 +8,7 @@
 state.json*
 instance.txt
 BrowserProfile/
+/V2/dist/
+/V2/bin/
+/V2/obj/
+WebView2Profile/

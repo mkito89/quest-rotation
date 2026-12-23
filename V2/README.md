@@ -1,4 +1,4 @@
-# Quest Rotation 2.0 – Public Beta 1
+# Quest Rotation 2.0 – Public Beta 2
 
 This public V2 beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
@@ -6,7 +6,7 @@ This public V2 beta is deliberately isolated from the public 1.4 beta:
 - Local port: 49165. Data: `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
-- The initial preview uses the existing Windows launcher and isolated browser profile; it is not the final standalone native window or installer.
+- V2 uses an independent Windows window with the official Quest Rotation icon and Microsoft Edge WebView2 Runtime. If WebView2 cannot open, the previous browser mode is available as an optional fallback. Extract the entire ZIP into one folder; do not move the EXE alone.
 
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
@@ -20,13 +20,13 @@ This public V2 beta is deliberately isolated from the public 1.4 beta:
 
 ## Build / test
 - `node V2/tests/engine.cjs` from the repo root.
-- `V2\Build.cmd` on Windows with .NET Framework compiler.
+- `V2\Build.cmd` on Windows with .NET 8 SDK and NuGet access.
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
 - Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
 ## Roadmap / acceptance gates
 1. Preview validation: Windows start, Steam scan/launch, live research, data migration on a real beta dataset, keyboard accessibility and window resizing.
-2. Native desktop shell and transactional SQLite storage; preserve history and provide tested migrations and crash recovery.
+2. Transactional SQLite storage; preserve history and provide tested migrations and crash recovery.
 3. Research quality: exact Steam app ID resolution, multilingual challenge templates, stronger genre/progression filters, source freshness and true optional Twitch integration using official authorization; never label generated ideas as live trends. Cover caching.
 4. Progression: cosmetic unlocks, more accessible original sound pack, optional actual playtime measurement, explicit Discord share and optional rich presence. No account requirement.
 5. Installer and safe verified update flow, signed Windows builds where feasible, beta release after acceptance; evaluate Steamworks and additional launchers. V1 stays available as a separate download. V2 prereleases use their own workflow and version file.

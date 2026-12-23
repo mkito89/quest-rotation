@@ -8,6 +8,7 @@ using System.Reflection;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Threading;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using System.Web.Script.Serialization;
 
@@ -22,13 +23,20 @@ internal static class QuestRotation
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16*1024*1024, RecursionLimit = 100 };
     static string token;
     static long last;
+    static volatile QuestRotationWindow activeWindow;
+    static volatile bool browserFallback;
+    [DllImport("shell32.dll", CharSet=CharSet.Unicode)]
+    static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
     static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
-        {"/","index.html"},{"/index.html","index.html"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
     [STAThread] static void Main(string[] args)
     {
         try {
+            SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop.V2");
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
             Run();
         } catch(Exception e) { MessageBox.Show(e.Message,"Quest Rotation",MessageBoxButtons.OK,MessageBoxIcon.Error); }
     }
@@ -47,10 +55,10 @@ internal static class QuestRotation
     {
         try {
             string existing=File.ReadAllText(instance).Trim();if(!Regex.IsMatch(existing,"^[a-f0-9]{64}$"))return false;
-            HttpWebRequest r=(HttpWebRequest)WebRequest.Create("http://"+Host+"/api/ping");r.Method="POST";r.ContentLength=0;r.Timeout=1500;r.Proxy=null;
+            HttpWebRequest r=(HttpWebRequest)WebRequest.Create("http://"+Host+"/api/activate");r.Method="POST";r.ContentLength=0;r.Timeout=1500;r.Proxy=null;
             r.CookieContainer=new CookieContainer();r.CookieContainer.Add(new Uri("http://"+Host),new Cookie("qr_session",existing));
             using(HttpWebResponse response=(HttpWebResponse)r.GetResponse())if(response.StatusCode!=HttpStatusCode.NoContent)return false;
-            OpenApp("http://"+Host+"/?token="+existing);return true;
+            return true;
         }catch{return false;}
     }
     static void Run()
@@ -65,10 +73,27 @@ internal static class QuestRotation
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         Touch();
         try {
-            OpenApp("http://"+Host+"/?token="+token);
-            while(DateTime.UtcNow.Ticks-Interlocked.Read(ref last)<TimeSpan.FromMinutes(3).Ticks) {
-                if(server.Pending()) {TcpClient client=server.AcceptTcpClient();ThreadPool.QueueUserWorkItem(Handle,client);}
-                else Thread.Sleep(100);
+            var listener = new Thread(() => {
+                try {
+                    while(true) {
+                        TcpClient client = server.AcceptTcpClient();
+                        ThreadPool.QueueUserWorkItem(Handle,client);
+                    }
+                } catch(SocketException) {} catch(ObjectDisposedException) {}
+            }) { IsBackground = true };
+            listener.Start();
+            string url = "http://"+Host+"/?token="+token;
+            using(var window = new QuestRotationWindow(url, Data)) {
+                activeWindow = window;
+                Application.Run(window);
+                browserFallback = window.BrowserFallbackRequested;
+                activeWindow = null;
+            }
+            if(browserFallback) {
+                Touch();
+                OpenApp(url);
+                while(DateTime.UtcNow.Ticks-Interlocked.Read(ref last)<TimeSpan.FromMinutes(3).Ticks)
+                    Thread.Sleep(100);
             }
         }finally{server.Stop();try{File.Delete(instance);}catch{}}
     }
@@ -110,6 +135,12 @@ internal static class QuestRotation
                 if(!Authorized(r)){Text(stream,403,"Bitte starte Quest Rotation ueber die Verknuepfung.");return;}
                 if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
                 Touch();
+                if(r.Path=="/api/activate"&&r.Method=="POST"){
+                    var window=activeWindow;
+                    if(window!=null)window.BringToFrontFromServer();
+                    else if(browserFallback)OpenApp("http://"+Host+"/?token="+token);
+                    Reply(stream,204,"text/plain",new byte[0],"");return;
+                }
                 if(r.Path=="/api/ping"&&r.Method=="POST"){Reply(stream,204,"text/plain",new byte[0],"");return;}
                 if(r.Path=="/api/legacy"&&r.Method=="GET"){Legacy(stream);return;}
                 if(r.Path=="/api/state"){State(stream,r);return;}
@@ -119,7 +150,7 @@ internal static class QuestRotation
                 string file;if(r.Method!="GET"||!Assets.TryGetValue(r.Path,out file)){Text(stream,404,"Not found");return;}
                 using(Stream asset=Assembly.GetExecutingAssembly().GetManifestResourceStream(file)){
                     if(asset==null){Text(stream,404,"Not found");return;}
-                    using(MemoryStream m=new MemoryStream()){asset.CopyTo(m);string type=file.EndsWith(".html")?"text/html":file.EndsWith(".css")?"text/css":"application/javascript";Reply(stream,200,type+"; charset=utf-8",m.ToArray(),"");}
+                    using(MemoryStream m=new MemoryStream()){asset.CopyTo(m);string type=file.EndsWith(".png")?"image/png":file.EndsWith(".html")?"text/html":file.EndsWith(".css")?"text/css":"application/javascript";Reply(stream,200,type=="image/png"?type:type+"; charset=utf-8",m.ToArray(),"");}
                 }
             }catch{try{Text(stream,500,"Local request failed");}catch{}}
         }

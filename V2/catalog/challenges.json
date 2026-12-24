@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 2026122401,
+  "revision": 2026122402,
   "profiles": [
     {
       "names": [
@@ -18,7 +18,7 @@
           "title": "König von Spa",
           "description": "Erreiche eine neue persönliche Bestzeit auf Spa-Francorchamps mit demselben Auto und Layout wie deine Referenz.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -36,7 +36,7 @@
           "title": "Eau Rouge Rhythmus",
           "description": "Fahre drei gültige Runden in Spa ohne Neustart und ohne die Strecke zu verlassen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -54,7 +54,7 @@
           "title": "Spa-Konstanz",
           "description": "Fahre fünf gültige Runden in Spa; schnellste und langsamste Runde liegen höchstens eine Sekunde auseinander.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -72,7 +72,7 @@
           "title": "Bus-Stop-Training",
           "description": "Fahre in Spa drei gültige Runden; bremse die letzte Schikane jeweils kontrolliert an und vermeide einen Dreher.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -90,7 +90,7 @@
           "title": "COTA-Duell",
           "description": "Fahre je eine gültige Runde auf dem Circuit of the Americas mit zwei unterschiedlichen Autos und vergleiche die Zeiten.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/ac-evo-cota-lap-guide-with-pro-sim-racer-nils-naujoks/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -108,7 +108,7 @@
           "title": "Esses-Rhythmus",
           "description": "Fahre drei gültige COTA-Runden ohne Abflug oder Neustart.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/ac-evo-cota-lap-guide-with-pro-sim-racer-nils-naujoks/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -126,7 +126,7 @@
           "title": "COTA-Bestzeit",
           "description": "Verbessere deine eigene gültige COTA-Bestzeit mit identischem Auto und Layout.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/ac-evo-cota-lap-guide-with-pro-sim-racer-nils-naujoks/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -144,7 +144,7 @@
           "title": "Setup-Labor Spa",
           "description": "Fahre eine Referenzrunde in Spa, ändere genau einen zulässigen Setup-Wert und fahre eine gültige Vergleichsrunde.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -162,7 +162,7 @@
           "title": "Spa-Aufholjagd",
           "description": "Beende ein kurzes KI-Rennen in Spa mindestens zwei Plätze vor deiner Startposition.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -180,7 +180,7 @@
           "title": "Podium in den Ardennen",
           "description": "Erreiche ein Podium in einem kurzen KI-Rennen in Spa ohne Neustart.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -198,7 +198,7 @@
           "title": "Negative Split",
           "description": "Fahre drei aufeinanderfolgende gültige Runden in Spa, jede schneller als die vorherige.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -216,7 +216,7 @@
           "title": "Entdecker am Ring",
           "description": "Erreiche in Free Roam einen bisher unbesuchten erreichbaren Aussichtspunkt oder Ort in der Nürburgring-Region.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-early-access-010-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -234,7 +234,7 @@
           "title": "Tankstopp am Ring",
           "description": "Fahre in Free Roam zu einer Tankstelle, tanke und setze deine Fahrt fort.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-early-access-010-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -252,7 +252,7 @@
           "title": "Fünf-Runden-Stint",
           "description": "Absolviere fünf gültige Runden in Spa am Stück, ohne die Box anzufahren oder neu zu starten.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -270,7 +270,7 @@
           "title": "Garagenstopp",
           "description": "Besuche eine Garage in Free Roam, passe einen verfügbaren Setup-Wert an und fahre eine kurze Probefahrt.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-early-access-010-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -288,7 +288,7 @@
           "title": "Sektorvergleich",
           "description": "Vergleiche die Sektorzeiten zweier gültiger Spa-Runden und verbessere mindestens einen Sektor.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -306,7 +306,7 @@
           "title": "GPS-Entdecker",
           "description": "Setze ein erreichbares GPS-Ziel im Free Roam und erreiche es ohne Neustart.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-early-access-010-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -324,7 +324,7 @@
           "title": "Sauberes Rennen Spa",
           "description": "Beende ein kurzes KI-Rennen in Spa ohne Kontakt und ohne Neustart.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -342,7 +342,7 @@
           "title": "Cockpit COTA",
           "description": "Fahre zwei gültige COTA-Runden ausschließlich in Cockpit-Perspektive.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/ac-evo-cota-lap-guide-with-pro-sim-racer-nils-naujoks/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -360,7 +360,7 @@
           "title": "Die letzte Zehntel",
           "description": "Verbessere deine Referenzzeit in Spa mit identischem Auto und Layout um mindestens 0,1 Sekunden. Maximal ein Stint.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://assettocorsa.gg/assetto-corsa-evo-release-0-3-out-now/",
             "title": "Assetto Corsa EVO – Spielmechanik",
@@ -389,7 +389,7 @@
           "title": "GT3-Bestzeit Spa",
           "description": "Verbessere deine persönliche GT3-Bestzeit in Spa mit identischem Fahrzeug und Streckenlayout.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -407,7 +407,7 @@
           "title": "Brands Hatch sauber",
           "description": "Fahre drei gültige gezeitete Runden in Brands Hatch ohne Dreher.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -425,7 +425,7 @@
           "title": "Monza Bremspunkte",
           "description": "Fahre drei gültige Runden in Monza und vermeide Kontakt mit der Streckenbegrenzung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -443,7 +443,7 @@
           "title": "GT3-Konstanz Spa",
           "description": "Fahre fünf gültige Runden in Spa mit maximal einer Sekunde Differenz.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -461,7 +461,7 @@
           "title": "Brands Hatch Aufholjagd",
           "description": "Beende ein kurzes KI-Rennen in Brands Hatch mindestens zwei Plätze vor dem Startplatz.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -479,7 +479,7 @@
           "title": "Monza Podium",
           "description": "Erreiche in einem kurzen GT3-KI-Rennen in Monza Platz drei oder besser ohne Neustart.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -497,7 +497,7 @@
           "title": "GT3-Wechsel",
           "description": "Fahre je zwei gültige Runden in Brands Hatch mit zwei verschiedenen GT3-Autos.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -515,7 +515,7 @@
           "title": "Monza ohne Abkürzung",
           "description": "Absolviere fünf gültige Runden in Monza ohne Track-Limit-Verstoß.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -533,7 +533,7 @@
           "title": "Boxenlabor",
           "description": "Fahre eine gültige Runde in Monza, ändere einen Setup-Wert und fahre eine Vergleichsrunde.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -551,7 +551,7 @@
           "title": "Ardennen Warm-up",
           "description": "Fahre eine Aufwärmrunde und zwei gültige Zeitrunden in Spa am Stück.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -569,7 +569,7 @@
           "title": "Boxenprofi",
           "description": "Fahre in Spa von der Strecke in die Boxengasse, halte das Tempolimit ein und kehre ohne Strafe zurück.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -587,7 +587,7 @@
           "title": "Safety First",
           "description": "Beende ein GT3-KI-Rennen in Monza ohne Kontakt oder Strafe.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -605,7 +605,7 @@
           "title": "Regen-Training",
           "description": "Fahre zwei gültige Runden in Brands Hatch bei nassen Bedingungen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -623,7 +623,7 @@
           "title": "Drei schnellere Runden",
           "description": "Fahre in Brands Hatch drei gültige Runden nacheinander, jede schneller als die vorige.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -641,7 +641,7 @@
           "title": "Cockpit Monza",
           "description": "Fahre zwei gültige Monza-Runden ausschließlich in Cockpitansicht.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -659,7 +659,7 @@
           "title": "Monza Konstanz",
           "description": "Fahre fünf gültige Runden in Monza innerhalb einer Sekunde Zeitspanne.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -677,7 +677,7 @@
           "title": "Traktionskontroll-Test",
           "description": "Fahre in Spa je eine gültige Runde mit zwei verschiedenen zulässigen TC-Einstellungen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -695,7 +695,7 @@
           "title": "Sektorjäger",
           "description": "Verbessere in zwei gültigen Spa-Runden mindestens einen deiner drei Sektoren.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -713,7 +713,7 @@
           "title": "Ardennen Verfolgung",
           "description": "Beende ein kurzes Rennen in Spa vor mindestens einem Fahrer, der vor dir gestartet ist.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -731,7 +731,7 @@
           "title": "Brands Hatch PB",
           "description": "Verbessere deine bisherige Bestzeit in Brands Hatch mit identischem GT3-Fahrzeug und Layout.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://505games.com/assetto-corsa-competizione-console-community-faq-guide",
             "title": "Assetto Corsa Competizione – Spielmechanik",
@@ -760,7 +760,7 @@
           "title": "Der Lebensretter",
           "description": "Spiele eine Partie lang als Medic; bleibe in der Nähe deines Teams und unterstütze Verbündete, sofern sie Hilfe benötigen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -778,7 +778,7 @@
           "title": "Der Chauffeur",
           "description": "Spiele eine Partie lang als Driver; priorisiere sichere Transporte deiner Teammitglieder.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -796,7 +796,7 @@
           "title": "Luftunterstützung",
           "description": "Übernimm eine Partie lang die Rolle des Piloten und unterstütze dein Team mit dem verfügbaren Fluggerät.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -814,7 +814,7 @@
           "title": "Sanitäter im Einsatz",
           "description": "Hilf als Medic mindestens einem verletzten Teammitglied und bleibe danach beim Team.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -832,7 +832,7 @@
           "title": "Medizinische Versorgung",
           "description": "Unterstütze als Medic drei unterschiedliche Teammitglieder in einer Partie, soweit Hilfe benötigt wird.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -850,7 +850,7 @@
           "title": "Abholservice",
           "description": "Transportiere mindestens einen freiwillig mitfahrenden Teamkollegen mit einem Bodenfahrzeug zu seinem Ziel.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -868,7 +868,7 @@
           "title": "Shuttle-Service",
           "description": "Führe in einer Partie zwei erfolgreiche Teamtransporte als Driver durch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -886,7 +886,7 @@
           "title": "Fahrzeug erhalten",
           "description": "Beende einen Teamtransport in WARDOGS, ohne das eingesetzte Fahrzeug zu verlieren.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -904,7 +904,7 @@
           "title": "Rückkehr zur Basis",
           "description": "Starte und lande ein Fluggerät in einem geeigneten Spielbereich ohne es zu verlieren.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -922,7 +922,7 @@
           "title": "Zonenhelfer",
           "description": "Halte dich gemeinsam mit mindestens einem Verbündeten insgesamt zwei Minuten in der aktiven Kontrollzone auf.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -940,7 +940,7 @@
           "title": "Gemeinsam zur Zone",
           "description": "Erreiche die aktive Kontrollzone gemeinsam mit mindestens einem Teammitglied.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -958,7 +958,7 @@
           "title": "Teamanker",
           "description": "Bleibe für drei Minuten bei deinem Team innerhalb oder unmittelbar an der Kontrollzone, solange sie zugänglich ist.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -976,7 +976,7 @@
           "title": "Lebenslinie",
           "description": "Nutze deine nächste Partie als Medic und priorisiere Unterstützung statt der üblichen Rolle.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -994,7 +994,7 @@
           "title": "Fahrzeugwechsel",
           "description": "Führe mit zwei verschiedenen verfügbaren Bodenfahrzeugen je einen sicheren Teamtransport durch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1012,7 +1012,7 @@
           "title": "Pilot für das Team",
           "description": "Fliege einen vollständigen Unterstützungsflug auf Wunsch deines Teams und kehre danach sicher zurück.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1030,7 +1030,7 @@
           "title": "Dreier-Team",
           "description": "Schließe dich mindestens zwei Verbündeten an und erreiche gemeinsam die aktive Kontrollzone.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1048,7 +1048,7 @@
           "title": "Medic-Ausdauer",
           "description": "Spiele einen vollständigen Einsatzabschnitt als Medic ohne freiwilligen Rollenwechsel und hilf einem Verbündeten.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1066,7 +1066,7 @@
           "title": "Fahrdienst zur Zone",
           "description": "Setze mindestens einen freiwilligen Mitfahrer an einem sicheren Punkt nahe der Kontrollzone ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1084,7 +1084,7 @@
           "title": "Zonenwechsel",
           "description": "Folge deinem Team bei einem Wechsel der aktiven Kontrollzone und erreiche sie gemeinsam.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1102,7 +1102,7 @@
           "title": "Rollentausch",
           "description": "Wähle eine der drei Unterstützungsrollen, die du zuletzt nicht gespielt hast, und erledige einen vollständigen Team-Unterstützungseinsatz.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://steamcommunity.com/app/1867240/discussions/0/762932533852726673/",
             "title": "WARDOGS – Spielmechanik",
@@ -1130,7 +1130,7 @@
           "title": "Luftpost",
           "description": "Liefere eine Fracht mit deinem selbstgebauten Flugzeug am Ziel-Flughafen ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1148,7 +1148,7 @@
           "title": "Leichtbau",
           "description": "Entferne ein nicht notwendiges Bauteil und lande mit dem leichteren Flugzeug sicher.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1166,7 +1166,7 @@
           "title": "Sparflug",
           "description": "Liefere eine Fracht ab und lande mit mindestens einem Viertel deiner anfänglichen Treibstoffmenge.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1184,7 +1184,7 @@
           "title": "Mehr Auftrieb",
           "description": "Ändere die Tragflächen deines Flugzeugs und absolviere eine sichere Landung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1202,7 +1202,7 @@
           "title": "Neuer Landeplatz",
           "description": "Lande an einem Flughafen, den du bisher nicht besucht hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1220,7 +1220,7 @@
           "title": "Doppellieferung",
           "description": "Schließe zwei Frachtaufträge mit derselben Flugzeugkonstruktion ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1238,7 +1238,7 @@
           "title": "Jungfernflug",
           "description": "Starte mit einem neu gebauten oder modifizierten Flugzeug und lande ohne Beschädigung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1256,7 +1256,7 @@
           "title": "Motorenvergleich",
           "description": "Fliege mit zwei verschiedenen verfügbaren Motorkonfigurationen je eine kurze Strecke und vergleiche Verbrauch oder Flugverhalten.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1274,7 +1274,7 @@
           "title": "Sanfte Landung",
           "description": "Liefere Fracht ab, ohne sie durch eine missglückte Landung zu verlieren.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1292,7 +1292,7 @@
           "title": "Inselversorgung",
           "description": "Fliege einen verfügbaren Frachtauftrag zu einem anderen erreichbaren Flughafen auf einer Insel.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1310,7 +1310,7 @@
           "title": "Stabilitätstest",
           "description": "Ändere die Position eines Bauteils und fliege eine Runde mit sicherer Landung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1328,7 +1328,7 @@
           "title": "Reserve im Tank",
           "description": "Plane einen Hin- und Rückflug zwischen zwei nahen Flughäfen und lande an beiden ohne Treibstoffmangel.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1346,7 +1346,7 @@
           "title": "Inselhüpfer",
           "description": "Besuche eine bislang unbesuchte erreichbare Insel und lande dort.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1364,7 +1364,7 @@
           "title": "Auftragswahl",
           "description": "Wähle eine Frachtart, die du zuletzt nicht transportiert hast, und liefere sie ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1382,7 +1382,7 @@
           "title": "Frachtoptimierung",
           "description": "Baue dein Flugzeug für eine verfügbare Fracht um und führe den Auftrag erfolgreich aus.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1400,7 +1400,7 @@
           "title": "Drei Landungen",
           "description": "Absolviere drei sichere Landungen ohne Flugzeugverlust oder Neustart.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1418,7 +1418,7 @@
           "title": "Minimalist",
           "description": "Baue ein einfacheres Flugzeug als dein bisheriges und absolviere einen erfolgreichen Rundflug.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1436,7 +1436,7 @@
           "title": "Verdientes Upgrade",
           "description": "Schließe eine Lieferung ab und nutze, sofern bezahlbar, den Ertrag für ein verfügbares Flugzeug-Upgrade.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1454,7 +1454,7 @@
           "title": "Effizienzduell",
           "description": "Wiederhole eine bekannte kurze Flugroute und lande mit mehr Resttreibstoff als beim ersten Versuch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1472,7 +1472,7 @@
           "title": "Flugnetz",
           "description": "Lande in einer Session an drei unterschiedlichen erreichbaren Flughäfen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/2660460/Aviassembly/",
             "title": "Aviassembly – Spielmechanik",
@@ -1500,7 +1500,7 @@
           "title": "Achter-Kugel",
           "description": "Gewinne eine reguläre 8-Ball-Partie.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1518,7 +1518,7 @@
           "title": "Neuner-Finale",
           "description": "Gewinne eine 9-Ball-Partie.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1536,7 +1536,7 @@
           "title": "Saubere Serie",
           "description": "Versenke in 8-Ball drei deiner Kugeln in einem einzigen Besuch am Tisch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1554,7 +1554,7 @@
           "title": "Reihenfolge-Profi",
           "description": "Versenke in 9-Ball drei aufeinanderfolgende Zielkugeln ohne Foul.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1572,7 +1572,7 @@
           "title": "Blitz-Duell",
           "description": "Gewinne eine Partie im Blitz-Modus.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1590,7 +1590,7 @@
           "title": "Blitz-Serie",
           "description": "Versenke in einer Blitz-Partie mindestens fünf Kugeln.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1608,7 +1608,7 @@
           "title": "Disziplinwechsel",
           "description": "Spiele je eine vollständige Partie 8-Ball und 9-Ball.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1626,7 +1626,7 @@
           "title": "Schwarz zum Schluss",
           "description": "Gewinne in 8-Ball ohne die schwarze Kugel vorzeitig zu versenken.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1644,7 +1644,7 @@
           "title": "Anstoß-Erfolg",
           "description": "Versenke beim Break einer 8-Ball-Partie mindestens eine Kugel ohne Foul.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1662,7 +1662,7 @@
           "title": "Foulfrei",
           "description": "Beende eine 9-Ball-Partie ohne eigenes Foul.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1680,7 +1680,7 @@
           "title": "Weiße bleibt oben",
           "description": "Beende eine 8-Ball-Partie, ohne die weiße Kugel zu versenken.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1698,7 +1698,7 @@
           "title": "Zwei Siege",
           "description": "Gewinne bis zu zwei 8-Ball-Partien nacheinander; bei einer Niederlage darfst du tauschen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1716,7 +1716,7 @@
           "title": "Tempo statt Taktik",
           "description": "Spiele nach einer klassischen Partie eine Blitz-Partie vollständig aus.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1734,7 +1734,7 @@
           "title": "Bandenstoß",
           "description": "Versenke in einer 8-Ball-Partie eine legale eigene Kugel über eine Bande.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1752,7 +1752,7 @@
           "title": "Position halten",
           "description": "Versenke zwei aufeinanderfolgende Zielkugeln in 9-Ball in einem Besuch am Tisch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1770,7 +1770,7 @@
           "title": "Zwei Taschen",
           "description": "Versenke in einer Partie zwei eigene Kugeln in unterschiedlichen Taschen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1788,7 +1788,7 @@
           "title": "Erste Turnierrunde",
           "description": "Gewinne dein erstes Match in einem verfügbaren Pool-Blitz-Turnier.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1806,7 +1806,7 @@
           "title": "Vierer-Serie",
           "description": "Versenke vier eigene Kugeln in einem Besuch am Tisch ohne Foul.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1824,7 +1824,7 @@
           "title": "Comeback Neun",
           "description": "Gewinne eine Partie 9-Ball, nachdem der Gegner zuerst eine Kugel versenkt hat.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1842,7 +1842,7 @@
           "title": "Blitz unter Druck",
           "description": "Versenke in einer Blitz-Partie mindestens drei Kugeln nacheinander ohne Fehlstoß.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3942580/Pool_Blitz/",
             "title": "Pool Blitz – Spielmechanik",
@@ -1871,7 +1871,7 @@
           "title": "Deagle-Training",
           "description": "Erziele im Deathmatch fünf Headshot-Eliminierungen mit der Desert Eagle.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1889,7 +1889,7 @@
           "title": "Desert Eagle Mastery",
           "description": "Erziele im Deathmatch zehn Headshot-Eliminierungen mit der Desert Eagle.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1907,7 +1907,7 @@
           "title": "AK-Kontrolle",
           "description": "Erziele fünf Headshot-Eliminierungen mit der AK-47 im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1925,7 +1925,7 @@
           "title": "M4-Präzision",
           "description": "Erziele zehn Eliminierungen mit einer M4 im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1943,7 +1943,7 @@
           "title": "Mirage Spezialist",
           "description": "Gewinne ein reguläres Competitive-Match auf Mirage.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1961,7 +1961,7 @@
           "title": "Premier-Punkt",
           "description": "Gewinne ein vollständiges Premier-Match; ein Versuch genügt.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1979,7 +1979,7 @@
           "title": "Flash-Teamplayer",
           "description": "Erziele innerhalb eines Competitive-Matches mindestens drei Flash-Assists.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -1997,7 +1997,7 @@
           "title": "Zwei für eine Runde",
           "description": "Gewinne eine Competitive-Runde, in der du mindestens zwei Eliminierungen erzielt hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2015,7 +2015,7 @@
           "title": "Clutch-Moment",
           "description": "Gewinne eine 1v2-Runde in einem Competitive-Match, falls die Situation entsteht.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2033,7 +2033,7 @@
           "title": "USP-Kontrolle",
           "description": "Erziele fünf Eliminierungen mit der USP-S im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2051,7 +2051,7 @@
           "title": "Glock-Training",
           "description": "Erziele fünf Eliminierungen mit der Glock-18 im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2069,7 +2069,7 @@
           "title": "AWP-Zieltraining",
           "description": "Erziele acht Eliminierungen mit der AWP im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2087,7 +2087,7 @@
           "title": "Scout-Spezialist",
           "description": "Erziele fünf Eliminierungen mit der SSG 08 im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2105,7 +2105,7 @@
           "title": "Utility-Support",
           "description": "Erziele zwei Flash-Assists in einer regulären Partie.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2123,7 +2123,7 @@
           "title": "Dust II Rückkehr",
           "description": "Gewinne ein Competitive-Match auf Dust II.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2141,7 +2141,7 @@
           "title": "Inferno Teamplay",
           "description": "Gewinne ein Competitive-Match auf Inferno.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2159,7 +2159,7 @@
           "title": "SMG-Training",
           "description": "Erziele fünf Eliminierungen mit einer MP9 oder MAC-10 im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2177,7 +2177,7 @@
           "title": "Positive Bilanz",
           "description": "Beende ein Competitive-Match mit mindestens zehn Eliminierungen und nicht mehr Toden als Eliminierungen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2195,7 +2195,7 @@
           "title": "P250-Runde",
           "description": "Erziele acht Eliminierungen mit der P250 im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2213,7 +2213,7 @@
           "title": "Zwei Waffentypen",
           "description": "Erziele fünf Eliminierungen mit einem Gewehr und fünf mit einer Pistole im Deathmatch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/730/Counter_Strike_2/",
             "title": "Counter-Strike 2 – Spielmechanik",
@@ -2242,7 +2242,7 @@
           "title": "Gokus Kapitel",
           "description": "Gewinne einen noch nicht abgeschlossenen Kampf in Gokus Episode Battle.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2260,7 +2260,7 @@
           "title": "Prinz der Saiyajins",
           "description": "Gewinne einen erreichbaren Kampf in Vegetas Episode Battle.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2278,7 +2278,7 @@
           "title": "Was wäre wenn?",
           "description": "Erfülle in einem verfügbaren Episode Battle eine angezeigte alternative Siegbedingung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2296,7 +2296,7 @@
           "title": "Bonus-Kampf",
           "description": "Gewinne eine Extra Battle mit ihrer vorgegebenen Siegbedingung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2314,7 +2314,7 @@
           "title": "Dein Szenario",
           "description": "Erstelle im Edit Mode einen kurzen Kampf mit zwei verfügbaren Charakteren und spiele ihn einmal aus.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2332,7 +2332,7 @@
           "title": "Saiyajin-Training",
           "description": "Gewinne einen Offline-Kampf als Goku gegen die KI auf einer passenden Schwierigkeit.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2350,7 +2350,7 @@
           "title": "Vegeta-Revanche",
           "description": "Gewinne einen Offline-Kampf als Vegeta gegen einen Gegner, gegen den du zuletzt verloren hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2368,7 +2368,7 @@
           "title": "Rollenwechsel",
           "description": "Spiele einen Custom Battle mit einem bisher selten gewählten verfügbaren Charakter.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2386,7 +2386,7 @@
           "title": "Sparking-Finale",
           "description": "Gewinne einen Offline-Kampf und nutze darin mindestens einmal den Sparking Mode.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2404,7 +2404,7 @@
           "title": "Ki-Kontrolle",
           "description": "Beende einen KI-Kampf, in dem du mindestens drei Ki-basierte Spezialangriffe getroffen hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2422,7 +2422,7 @@
           "title": "Neue Form",
           "description": "Gewinne einen KI-Kampf, in dem du während des Kampfes eine verfügbare Transformation genutzt hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2440,7 +2440,7 @@
           "title": "Abwehrtraining",
           "description": "Übe im Training fünf erfolgreiche Abwehraktionen gegen den Trainingsgegner.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2458,7 +2458,7 @@
           "title": "Kontertraining",
           "description": "Führe im Training fünf erfolgreiche Konter aus und teste danach eine davon in einem KI-Kampf.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2476,7 +2476,7 @@
           "title": "Ohne Ultimate",
           "description": "Gewinne einen KI-Kampf, ohne einen Ultimate-Angriff einzusetzen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2494,7 +2494,7 @@
           "title": "Episode-Replay",
           "description": "Wiederhole einen abgeschlossenen Episode-Battle-Kampf und gewinne erneut.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2512,7 +2512,7 @@
           "title": "Extra-Ziel erreicht",
           "description": "Wähle eine noch nicht gewonnene Extra Battle und erfülle deren Siegbedingung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2530,7 +2530,7 @@
           "title": "Zweite Version",
           "description": "Ändere die Charakterauswahl in einer eigenen Custom Battle und gewinne die neue Version.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2548,7 +2548,7 @@
           "title": "Energie-Finale",
           "description": "Gewinne einen Offline-Kampf mit einem erfolgreichen verfügbaren Ki-Spezialangriff als letzter Aktion.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2566,7 +2566,7 @@
           "title": "Doppelter Sieg",
           "description": "Gewinne je einen kurzen KI-Kampf mit zwei verschiedenen verfügbaren Charakteren.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2584,7 +2584,7 @@
           "title": "Unversehrter Sieg",
           "description": "Gewinne einen KI-Kampf, ohne eine vollständige Lebensleiste durch Schaden zu verlieren.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://en.dragon-ball-official.com/news/01_2705.html",
             "title": "DRAGON BALL: Sparking! ZERO – Spielmechanik",
@@ -2612,7 +2612,7 @@
           "title": "Derbysieg",
           "description": "Gewinne im Anstoß ein Spiel zwischen zwei Rivalen deiner Wahl gegen die KI.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2630,7 +2630,7 @@
           "title": "Kurzpass-König",
           "description": "Beende ein Anstoß-Match mit mindestens 85 Prozent Passgenauigkeit.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2648,7 +2648,7 @@
           "title": "Der Joker",
           "description": "Erziele in einem Anstoß-Match ein Tor mit einem eingewechselten Spieler.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2666,7 +2666,7 @@
           "title": "Weiße Weste",
           "description": "Gewinne ein vollständiges Anstoß-Match ohne Gegentor.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2684,7 +2684,7 @@
           "title": "Freistoßschule",
           "description": "Absolviere drei Freistoßübungen im Training Centre.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2702,7 +2702,7 @@
           "title": "Elfmeter-Profi",
           "description": "Verwandle im Training Centre fünf Elfmeter.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2720,7 +2720,7 @@
           "title": "Squad-Battles-Sieg",
           "description": "Gewinne ein Squad-Battles-Spiel auf einer für dich passenden Schwierigkeit.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2738,7 +2738,7 @@
           "title": "Moment-Sammler",
           "description": "Schließe zwei noch verfügbare Moments-Aufgaben erfolgreich ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2756,7 +2756,7 @@
           "title": "Rush-Teamplayer",
           "description": "Gewinne ein Rush-Match und spiele mindestens eine Torvorlage, sofern im Match angezeigt.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2774,7 +2774,7 @@
           "title": "Außenseiter",
           "description": "Spiele Anstoß mit einem Team, das mindestens einen Bewertungsstern schwächer ist als der Gegner, und erziele ein Tor.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2792,7 +2792,7 @@
           "title": "Flanken-Finale",
           "description": "Erziele im Anstoß ein Tor nach einer Flanke.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2810,7 +2810,7 @@
           "title": "Karriere-Dreier",
           "description": "Gewinne das nächste selbst gespielte Ligamatch deiner Managementkarriere.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2828,7 +2828,7 @@
           "title": "Jugendförderer",
           "description": "Setze einen verfügbaren Jugendakademie-Spieler in einem selbst gespielten Karrierematch ein.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2846,7 +2846,7 @@
           "title": "Startelf-Kandidat",
           "description": "Absolviere in der Profikarriere ein selbst gespieltes Match mit mindestens einer Torbeteiligung als offensiver Spieler.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2864,7 +2864,7 @@
           "title": "Straßenfußball",
           "description": "Absolviere ein 1-gegen-1-Match in The Grounds.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2882,7 +2882,7 @@
           "title": "Club-Teamplay",
           "description": "Beende ein Clubs-Match mit mindestens einer Torbeteiligung.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2900,7 +2900,7 @@
           "title": "Comeback",
           "description": "Erziele im Anstoß nach einem Rückstand mindestens den Ausgleich und beende das Match.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2918,7 +2918,7 @@
           "title": "Super-Save-Schule",
           "description": "Absolviere eine verfügbare Torwartübung im Training Centre erfolgreich.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2936,7 +2936,7 @@
           "title": "Squad-Battles-Aufstieg",
           "description": "Gewinne ein Squad-Battles-Match eine Schwierigkeitsstufe über deiner üblichen, falls verfügbar.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2954,7 +2954,7 @@
           "title": "Drei Torschützen",
           "description": "Erziele in einem Anstoß-Match Tore mit drei verschiedenen Spielern.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.ea.com/games/ea-sports-fc/fc-27/news/which-fc27-mode-is-right-for-you",
             "title": "EA SPORTS FC 27 – Spielmechanik",
@@ -2984,7 +2984,7 @@
           "title": "Der seltene Fund",
           "description": "Werte ein günstiges, selbst gefundenes magisches Item mit einem Regal Orb zu einem seltenen Item auf.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Regal_Orb",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3002,7 +3002,7 @@
           "title": "Regal-Werkstatt",
           "description": "Wähle ein günstiges magisches Item mit einem guten vorhandenen Affix und füge per Regal Orb einen weiteren Modifier hinzu.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Regal_Orb",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3020,7 +3020,7 @@
           "title": "Support-Gem-Labor",
           "description": "Tausche bei einem aktiven Skill einen kompatiblen Support Gem aus und besiege damit zehn Gegner.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Skill_gem",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3038,7 +3038,7 @@
           "title": "Skill-Wechsel",
           "description": "Besiege eine seltene Gegnergruppe mit einem Skill Gem, den du in der letzten Session selten genutzt hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Skill_gem",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3056,7 +3056,7 @@
           "title": "Atlas-Expedition",
           "description": "Öffne eine für deinen Build passende Waystone-Map und schließe sie ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Waystone",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3074,7 +3074,7 @@
           "title": "Atlas ohne Tod",
           "description": "Schließe eine für dich erreichbare Waystone-Map ohne Tod ab.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Waystone",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3092,7 +3092,7 @@
           "title": "Solo Self-Found",
           "description": "Schließe eine passende Waystone-Map nur mit selbst gefundener Ausrüstung ab; nur wenn die Ausrüstung vorhanden ist.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Waystone",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3110,7 +3110,7 @@
           "title": "Waystone-Vorrat",
           "description": "Finde in einem erreichbaren Endgame-Gebiet mindestens eine Waystone und nimm sie mit.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Waystone",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3128,7 +3128,7 @@
           "title": "Bossjäger",
           "description": "Besiege einen bekannten erreichbaren Kampagnenboss ohne Einsatz einer Heilflasche. Nur bei sicherem Schwierigkeitsgrad.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3146,7 +3146,7 @@
           "title": "Support-Synergie",
           "description": "Nutze einen neu eingesetzten kompatiblen Support Gem, um einen seltenen Gegner zu besiegen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Skill_gem",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3164,7 +3164,7 @@
           "title": "Gem-Fortschritt",
           "description": "Verbessere einen Skill Gem, sofern du bereits die erforderliche Ressource besitzt, und besiege fünf Gegner damit.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Skill_gem",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3182,7 +3182,7 @@
           "title": "Rare-Fund",
           "description": "Finde mindestens ein seltenes Item in einem passenden Gebiet und prüfe seine Modifier für deinen Build.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3200,7 +3200,7 @@
           "title": "Rare-Trio",
           "description": "Besiege in einem passenden Gebiet drei seltene Gegner ohne Tod.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3218,7 +3218,7 @@
           "title": "Skill-Kombination",
           "description": "Besiege einen seltenen Gegner unter Einsatz von zwei verschiedenen aktiven Skills.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Skill_gem",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3236,7 +3236,7 @@
           "title": "Wegpunkt-Entdecker",
           "description": "Entdecke in der Kampagne einen bisher nicht aktivierten erreichbaren Wegpunkt.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3254,7 +3254,7 @@
           "title": "Boss-Revanche",
           "description": "Besiege einen bekannten erreichbaren Kampagnenboss mit deiner aktuellen Skill-Gem-Konfiguration.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3272,7 +3272,7 @@
           "title": "Affix-Check",
           "description": "Prüfe drei selbst gefundene seltene Items auf je einen für deinen Build nützlichen Modifier.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3290,7 +3290,7 @@
           "title": "Boss-Labor",
           "description": "Nutze eine neue kompatible Support-Kombination bei einem erreichbaren bekannten Boss und besiege ihn.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Skill_gem",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3308,7 +3308,7 @@
           "title": "Atlas-Variante",
           "description": "Schließe mit einer Waystone eine Map ab, deren Layout du in deiner letzten Session nicht gespielt hast.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Waystone",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3326,7 +3326,7 @@
           "title": "Fehlerfreier Boss",
           "description": "Besiege einen erreichbaren bekannten Kampagnenboss ohne Tod; maximal zwei Versuche.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://www.poe2wiki.net/wiki/Guide:PoE2_overview_for_PoE1_players",
             "title": "Path of Exile 2 – Spielmechanik",
@@ -3355,7 +3355,7 @@
           "title": "Erste Rate",
           "description": "Begleiche die erste fällige Spiel-Schuldenrate in einem CloverPit-Run.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3373,7 +3373,7 @@
           "title": "Drei Raten",
           "description": "Begleiche drei aufeinanderfolgende Spiel-Schuldenraten in einem Run.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3391,7 +3391,7 @@
           "title": "Talisman-Test",
           "description": "Nutze einen verfügbaren Charm erstmals in einem Run.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3409,7 +3409,7 @@
           "title": "Synergie-Labor",
           "description": "Aktiviere in einem Run eine erkennbare Synergie zwischen zwei Charms.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3427,7 +3427,7 @@
           "title": "Andere Strategie",
           "description": "Wähle einen verfügbaren Charm, den du im letzten Run nicht genutzt hast, und begleiche die nächste Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3445,7 +3445,7 @@
           "title": "Rate mit Reserve",
           "description": "Begleiche eine fällige Spiel-Schuldenrate und behalte danach mindestens eine Spielmünze.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3463,7 +3463,7 @@
           "title": "Kettenreaktion",
           "description": "Löse in einer Runde zwei erkennbare Charm-Effekte aus und begleiche die nächste Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3481,7 +3481,7 @@
           "title": "Gesäte Herausforderung",
           "description": "Spiele einen verfügbaren Seeded Run bis zur ersten erfolgreich beglichenen Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3499,7 +3499,7 @@
           "title": "ATM-Disziplin",
           "description": "Nutze den ATM, um deine erste fällige Spiel-Schuldenrate zu begleichen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3517,7 +3517,7 @@
           "title": "Regelbrecher",
           "description": "Starte mit einem freigeschalteten Run Modifier und begleiche die erste Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3535,7 +3535,7 @@
           "title": "Drei Talismane",
           "description": "Nutze in einem Run drei unterschiedliche Charms und begleiche die nächste Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3553,7 +3553,7 @@
           "title": "Endless-Runde",
           "description": "Begleiche eine fällige Rate im Endless Mode.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3571,7 +3571,7 @@
           "title": "Endless-Bestwert",
           "description": "Übertriff deinen bisherigen Endless-Punktestand in einem Versuch.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3589,7 +3589,7 @@
           "title": "Neue Kombination",
           "description": "Wähle zwei Charms, die du zuvor nicht gemeinsam genutzt hast, und begleiche eine Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3607,7 +3607,7 @@
           "title": "Schuldenstaffel",
           "description": "Begleiche zwei Raten nacheinander, ohne einen neuen Run zu beginnen.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3625,7 +3625,7 @@
           "title": "Seed-Wiederholung",
           "description": "Wiederhole einen bekannten Seed und erreiche mindestens die erste Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3643,7 +3643,7 @@
           "title": "Seed-Revanche",
           "description": "Übertriff deinen vorherigen Fortschritt in einem bekannten Seeded Run.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3661,7 +3661,7 @@
           "title": "Effekt entdeckt",
           "description": "Löse den Effekt eines neu gewählten Charms mindestens einmal aus.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3679,7 +3679,7 @@
           "title": "Modifier-Wechsel",
           "description": "Nutze einen anderen verfügbaren Run Modifier als zuletzt und begleiche eine Rate.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
@@ -3697,11 +3697,381 @@
           "title": "Rettung in letzter Runde",
           "description": "Begleiche eine fällige Spiel-Schuldenrate, auch wenn du vorher keine Reserve hattest; keine Wiederholungspflicht.",
           "quality": "game",
-          "revision": 2026122401,
+          "revision": 2026122402,
           "source": {
             "url": "https://store.steampowered.com/app/3314790/_CLOVERPIT/",
             "title": "CloverPit – Spielmechanik",
             "provider": "Steam / Entwickler",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        }
+      ]
+    },
+    {
+      "names": [
+        "Megabonk"
+      ],
+      "ids": [
+        "3405340"
+      ],
+      "quests": [
+        {
+          "type": "progress",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "XP & Levelaufstieg",
+          "requirement": "Ein laufender Run",
+          "title": "XP-Sammler",
+          "description": "Sammle XP von besiegten Gegnern und steige dreimal im Level auf.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "Waffen-Upgrades",
+          "requirement": "Ein Waffen-Upgrade wird angeboten",
+          "title": "Waffen-Upgrade",
+          "description": "Wähle bei einem Levelaufstieg ein Upgrade für eine bereits ausgerüstete Waffe.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Waffen-Auswahl",
+          "requirement": "Eine andere Waffe ist verfügbar",
+          "title": "Neue Waffe",
+          "description": "Wähle eine Waffe, die du sonst selten nutzt, und spiele damit mindestens zwei Minuten weiter.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "progress",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "Levelaufstieg",
+          "requirement": "Ein frischer Run",
+          "title": "Level-Fünf",
+          "description": "Erreiche in einem neuen Run Charakterlevel 5.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "progress",
+          "difficulty": "normal",
+          "minutes": 15,
+          "anchor": "Levelaufstieg",
+          "requirement": "Ein frischer Run",
+          "title": "Level-Zehn",
+          "description": "Erreiche Charakterlevel 10 in einem Run.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "skill",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "Überlebenszeit",
+          "requirement": "Ein frischer Run",
+          "title": "Drei Minuten Bonk",
+          "description": "Überlebe mindestens drei Minuten auf einer Karte deiner Wahl.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "skill",
+          "difficulty": "normal",
+          "minutes": 15,
+          "anchor": "Überlebenszeit",
+          "requirement": "Ein frischer Run",
+          "title": "Fünf Minuten Bonk",
+          "description": "Überlebe mindestens fünf Minuten auf einer dir vertrauten Karte.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "discovery",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "Beute auf der Karte",
+          "requirement": "Erreichbare Beute",
+          "title": "Loot-Spaziergang",
+          "description": "Sammle während eines Runs drei herumliegende Beutestücke ein; XP allein zählt nicht.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Charaktere",
+          "requirement": "Mindestens zwei freigeschaltete Charaktere",
+          "title": "Charakterwechsel",
+          "description": "Starte einen Run mit einem anderen Charakter als zuletzt und erreiche Level 5.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Charaktere & Fähigkeiten",
+          "requirement": "Ein verfügbarer Charakter",
+          "title": "Lieblingscharakter",
+          "description": "Starte mit einem Charakter, dessen Fähigkeit dir gefällt, und überlebe drei Minuten.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "skill",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "Gegnerwellen",
+          "requirement": "Ein laufender Run",
+          "title": "In Bewegung",
+          "description": "Bleibe eine Minute in Bewegung und weiche den Gegnergruppen aus, ohne absichtlich stehen zu bleiben.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "discovery",
+          "difficulty": "easy",
+          "minutes": 10,
+          "anchor": "Zufällig erzeugte Karten",
+          "requirement": "Ein laufender Run",
+          "title": "Kartenrunde",
+          "description": "Erkunde zwei unterschiedliche Bereiche der Karte und sammle in beiden XP ein.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Zufällige Upgrade-Angebote",
+          "requirement": "Mehrere passende Upgrade-Angebote",
+          "title": "Upgrade-Mix",
+          "description": "Wähle in einem Run Upgrades für zwei unterschiedliche ausgerüstete Waffen.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "normal",
+          "minutes": 15,
+          "anchor": "Waffen-Upgrades",
+          "requirement": "Passende Upgrade-Angebote",
+          "title": "Build-Fokus",
+          "description": "Verbessere dieselbe Waffe zweimal während eines Runs, wenn sie dir angeboten wird.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "progress",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Upgrade-Seltenheit",
+          "requirement": "Ein selteneres Upgrade wird angeboten",
+          "title": "Seltene Gelegenheit",
+          "description": "Wähle ein nützliches Upgrade mit höherer Seltenheit als ein anderes Angebot derselben Auswahl.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "win",
+          "difficulty": "normal",
+          "minutes": 25,
+          "anchor": "Bosse",
+          "requirement": "Ein erreichbarer Boss",
+          "title": "Boss-Begegnung",
+          "description": "Besiege einen Boss, der in deinem Run erreichbar ist. Ein Versuch reicht.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "discovery",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Zufällig erzeugte Karten",
+          "requirement": "Ein frischer Run",
+          "title": "Neue Route",
+          "description": "Wähle zu Beginn bewusst eine andere Erkundungsrichtung als im letzten Run und sammle unterwegs XP.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "experiment",
+          "difficulty": "easy",
+          "minutes": 15,
+          "anchor": "Items & Synergien",
+          "requirement": "Zwei passende Items sind verfügbar",
+          "title": "Item-Synergie",
+          "description": "Sammle zwei Items ein, deren Effekte sich für deinen aktuellen Build sinnvoll ergänzen.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "progress",
+          "difficulty": "easy",
+          "minutes": 20,
+          "anchor": "In-game Quests & Freischaltungen",
+          "requirement": "Eine erreichbare offene Spielquest",
+          "title": "Freischaltziel",
+          "description": "Wähle eine kleine offene Quest im Spiel und erfülle deren Ziel innerhalb eines Runs.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
+            "kind": "mechanic",
+            "date": "2026-12-24"
+          }
+        },
+        {
+          "type": "skill",
+          "difficulty": "normal",
+          "minutes": 20,
+          "anchor": "Überlebenszeit",
+          "requirement": "Du kennst die Dauer eines vorherigen Runs",
+          "title": "Dein eigener Rekord",
+          "description": "Übertriff die Überlebenszeit deines letzten Runs um 30 Sekunden, mit einem beliebigen verfügbaren Charakter.",
+          "quality": "game",
+          "revision": 2026122402,
+          "source": {
+            "url": "https://store.steampowered.com/app/3405340/Megabonk/",
+            "title": "Megabonk – offizielle Steam-Spielbeschreibung",
+            "provider": "vedinad / Dani (Steam)",
             "kind": "mechanic",
             "date": "2026-12-24"
           }

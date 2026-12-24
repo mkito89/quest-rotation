@@ -1,3 +1,10 @@
+# QuestRotation – 2.4.0-beta.9 · Challenges für alle Games
+
+- **Customized Challenges** für Spiele mit einem passenden Spielprofil; **Generic Challenges** für alle anderen Titel. Beide sind direkt in der Bibliothek und in der Rotation gekennzeichnet und nutzen dieselbe XP-Logik.
+- 20 neue, an der offiziellen Spielbeschreibung orientierte Megabonk-Challenges. Insgesamt 220 kuratierte Ideen in 11 aktualisierten Spielprofilen sowie 38 bisherige Profile.
+- Neue und bestehende Spiele ohne Profil können offline an Rotationen teilnehmen. Individuelle Profile ersetzen allgemeine Ideen automatisch; begonnene, fixierte und beantwortete Challenges bleiben erhalten. Keine automatische Ableitung von Aufgaben aus News.
+- English: Customized and Generic Challenges, offline support for unprofiled titles, 20 new Megabonk ideas, preserved progress and equal XP rules.
+
 # QuestRotation – 2.4.0-beta.8 · Gaming-Buddy Usability
 
 - „Spiel starten“ ersetzt die bisherige Steam-Beschriftung auf Challenge-Karten und in der Bibliothek. Der Start erfolgt weiterhin über Steam.

@@ -361,8 +361,18 @@ const genrePools={
  simulation:[generic('progress','easy',20,'Projekt abschließen','Schließe ein verfügbares Szenario, einen Auftrag oder eine Mission vollständig ab.'),generic('skill','normal',20,'Persönliche Bestleistung','Wiederhole einen abgeschlossenen Auftrag und verbessere mindestens einen messbaren Ergebniswert.')],
  platform:[generic('win','normal',20,'Level Clear','Schließe ein bisher nicht abgeschlossenes verfügbares Level ab.'),generic('skill','hard',20,'Fehlerfreie Runde','Schließe ein bekanntes Level ohne Neustart ab.')],
 };
-const localChallenges=[generic('progress','easy',20,'Ein erreichbares Spielziel','Schließe eine im Spiel angezeigte kurze Aufgabe, Mission oder ein verfügbares Level ab. Wenn keines verfügbar ist, tausche die Challenge.','fallback'),generic('experiment','normal',15,'Anderer Ansatz','Erreiche ein selbst gewähltes kleines Spielziel mit einer verfügbaren Alternative zu deiner üblichen Spielweise.','fallback'),generic('discovery','easy',15,'Neues entdecken','Entdecke einen bisher ungenutzten Modus, ein Gebiet oder eine Mechanik, sofern verfügbar.','fallback'),generic('skill','normal',20,'Persönliche Bestleistung','Wiederhole eine geeignete Aufgabe und verbessere einen sichtbaren Ergebniswert, sofern verfügbar.','fallback')];
-function ideas(name,genre,appid){const p=find(name,appid);return (p?p.quests:[]).map(q=>({...q}))}
+// Generic ideas deliberately make no assumptions about a game's mechanics.
+const localChallenges=[
+ generic("progress","easy",10,"Kleine Spielrunde","Spiele etwa zehn Minuten und beende, wenn es passt, deine aktuelle Spielrunde oder einen natürlichen Abschnitt.",'fallback'),
+ generic("experiment","easy",15,"Mal anders spielen","Probiere fünf Minuten lang eine verfügbare Spielweise, Einstellung oder Herangehensweise aus, die du sonst selten nutzt.",'fallback'),
+ generic("discovery","easy",10,"Neugier-Runde","Sieh dir einen Bereich, Modus oder eine Funktion an, die du bisher selten genutzt hast, sofern verfügbar.",'fallback'),
+ generic("progress","easy",15,"Ein kleines Ziel","Wähle ein erreichbares Ziel im aktuellen Spielabschnitt und mache einen konkreten Schritt darauf zu.",'fallback'),
+ generic("skill","normal",15,"Übung macht Spaß","Wiederhole eine vertraute Aktion dreimal und achte darauf, ob sie dir beim letzten Versuch leichter fällt.",'fallback'),
+ generic("experiment","easy",10,"Zurück zum Lieblingsmoment","Widme dich zehn Minuten lang einem Teil des Spiels, der dir besonders viel Spaß macht.",'fallback'),
+ generic("discovery","easy",10,"Details entdecken","Spiele eine kurze Runde oder einen Abschnitt und achte auf ein Detail, das du bisher kaum wahrgenommen hast.",'fallback'),
+ generic("progress","easy",15,"Dein Tempo","Spiele einen selbst gewählten Abschnitt oder etwa 15 Minuten in deinem eigenen Tempo, ohne zusätzliche Vorgaben.",'fallback')
+];
+function ideas(name,genre,appid){const p=find(name,appid);return (p?p.quests:localChallenges).map(q=>({...q}))}
 function enrich(g){return ideas(g.name,g.genre,g.steamAppId)}
 const gameplayCatalog=profiles.map(p=>({names:p.names,quests:p.quests}));
 return {profiles,find,ideas,enrich,genrePools,normalize,gameplayCatalog,definitions:[],localChallenges,validSnapshot,install,get revision(){return revision}};

@@ -16,9 +16,9 @@
 
 QuestRotation ist dein persönlicher Gaming-Challenge-Tracker. Du wählst deine Lieblingsspiele und die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt abgeschlossene Rotationen mit virtuellen XP. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
 
-![Beispielansicht einer Rotation mit Teilfortschritt](docs/assets/readme/rotation.jpg)
+![QuestRotation – aktuelle Rotation mit vier Challenges, Gaming-Profil, XP, Steam-Top-5 und History](docs/assets/readme/rotation.webp)
 
-*Illustration aus der aktuellen Produktdemo mit Beispieldaten, keine Live-Aufnahme.*
+*Original-Screenshot der Windows-Beta: vier Challenges, 700 XP und ein Multiplikator von 1,75×. Die Steam-Spielerzahlen zeigen den Stand zum Aufnahmezeitpunkt.*
 
 ## Was QuestRotation kann
 
@@ -33,16 +33,21 @@ QuestRotation ist dein persönlicher Gaming-Challenge-Tracker. Du wählst deine 
 - **Offline nutzbar:** Deine Bibliothek, Rotationen und dein Fortschritt bleiben lokal verfügbar. Mit Internetverbindung sind zusätzliche Recherche, Charts, Cover und Update-Prüfungen möglich.
 - **Optional für Creator:** Zuschauerwahl für Twitch/Discord mit manueller Übernahme, lokale OBS-Browserquelle und PNG-Ergebnisgrafik zum Teilen. Keine Twitch-Live-API oder automatische Discord-Veröffentlichung.
 
-## Einblick in die App
+## Einblick in die App / Screenshots
 
-| Meine Spiele / Game library | Rotation abgeschlossen / Session complete |
-| :---: | :---: |
-| ![Spielebibliothek – illustriertes Beispiel](docs/assets/readme/library.jpg) | ![Abgeschlossene Rotation – illustriertes Beispiel](docs/assets/readme/completion.jpg) |
-| Spiele verwalten und Challenges entdecken. | XP erhalten, archivieren und erneut starten. |
+### Meine Spiele / Game library
 
-![History – illustriertes Beispiel mit mehreren Sessions](docs/assets/readme/history.jpg)
+![QuestRotation – echte Spielebibliothek mit zehn Spielen, Steam-Covern, Favoriten, Import und Verwaltung](docs/assets/readme/library.webp)
 
-*Die Ansichten stammen aus der illustrierten V2.3-Produktdemo; die tatsächliche Oberfläche und Daten können abweichen.*
+Spiele hinzufügen und entfernen, installierte Steam-Titel importieren, Cover aktualisieren und den persönlichen Challenge-Pool verwalten.
+
+### Optional: Streamer-Modus / Streamer mode
+
+![QuestRotation – OBS-Browserquelle, Zuschauerwahl für Twitch und Discord sowie Ergebnisexport](docs/assets/readme/streamer.webp)
+
+Für Creator: lokale OBS-Browserquelle, manuelle Übernahme der Zuschauerwahl und freiwilliges Teilen der Ergebnisse. Alle Funktionen bleiben optional.
+
+*Alle drei Screenshots zeigen die echte Windows-Beta. Die Produktdemo ist separat als illustrierte Einführung verfügbar.*
 
 [▶ Vollständige Produktdemo ansehen](https://quest-rotation.pages.dev/#demo) · [Gaming-Challenge-Ideen](https://quest-rotation.pages.dev/challenges/) · [English challenge guide](https://quest-rotation.pages.dev/en/challenges/)
 

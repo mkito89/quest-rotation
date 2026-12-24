@@ -4,13 +4,13 @@
 
 Weniger Auswahlstress, mehr Abwechslung: QuestRotation erstellt kleine tägliche Challenges für deine eigenen Spiele. Du entscheidest, wie viele Spiele in deine Rotation kommen. Erfolgreich abgeschlossene Rotationen bringen virtuelle Punkte (kein Geld, keine Auszahlung). Die letzten zehn Rotationen werden in einer History dargestellt.
 
-[Offizielle Website](https://mkito89.github.io/quest-rotation/) · [Discord-Community beitreten](https://discord.gg/V7kdTdmUNq)
+[Offizielle Website](https://quest-rotation.pages.dev/) · [Gaming-Challenge-Ideen](https://quest-rotation.pages.dev/challenges/) · [English challenge guide](https://quest-rotation.pages.dev/en/challenges/) · [Discord-Community beitreten](https://discord.gg/V7kdTdmUNq)
 
 ## Von Gamern. Für Menschen.
 
 QuestRotation ist ein unabhängiges, gründergeführtes Projekt. Marco behält die Entscheidungshoheit über die Grundidee. Wir entwickeln für Spieler und Creator, nicht für Unternehmensinteressen. Die Kernfunktionen sollen kostenlos bleiben; Gaming ist Freizeit, keine Verpflichtung.
 
-[Unsere vollständige Philosophie (DE/EN)](PHILOSOPHY.md) · [Website](https://mkito89.github.io/quest-rotation/#philosophie)
+[Unsere vollständige Philosophie (DE/EN)](PHILOSOPHY.md) · [Website](https://quest-rotation.pages.dev/#philosophie)
 
 ## Download
 
@@ -44,7 +44,7 @@ Dies ist eine frühe Beta. Windows-Build, Steam-Liveimport und Startverhalten m�
 
 ## FAQ – Anti-Cheat
 
-Die folgenden Angaben beziehen sich auf die aktuelle **V2.0.0-beta.3**. Informationen zur V2-Beta: [V2-Dokumentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2). [Online-FAQ (Deutsch/English)](https://mkito89.github.io/quest-rotation/#anticheat).
+Die folgenden Angaben beziehen sich auf die aktuelle **V2.0.0-beta.3**. Informationen zur V2-Beta: [V2-Dokumentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2). [Online-FAQ (Deutsch/English)](https://quest-rotation.pages.dev/#anticheat).
 
 ### Wie sicher ist QuestRotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
 

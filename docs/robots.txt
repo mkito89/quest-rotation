@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://quest-rotation.pages.dev/sitemap.xml

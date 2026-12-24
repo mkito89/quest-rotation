@@ -2,14 +2,16 @@
 <html lang="de">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>QuestRotation – Gaming Challenges &amp; Twitch Streamer Tool</title>
-<link rel="canonical" href="https://mkito89.github.io/quest-rotation/">
+<title>QuestRotation – Gaming Challenges &amp; Quest Tracker für Windows</title>
+<link rel="canonical" href="https://quest-rotation.pages.dev/">
 <meta name="robots" content="index,follow">
-<link rel="sitemap" type="application/xml" href="https://mkito89.github.io/quest-rotation/sitemap.xml">
-<meta name="description" content="Kostenloser Gaming Quest Tracker für Windows: tägliche Challenges, Steam-Spielebibliothek, XP, Ränge, Twitch-Zuschauerwahl und lokale OBS-Browserquelle.">
+<link rel="sitemap" type="application/xml" href="https://quest-rotation.pages.dev/sitemap.xml">
+<meta name="description" content="Kostenloser Gaming Quest Tracker für Windows: entdecke tägliche Challenges für deine Lieblingsspiele, sammle XP und bring Abwechslung in deine Gaming-Rotation.">
 <meta name="theme-color" content="#11161e">
-<meta property="og:title" content="QuestRotation – Mehr Abwechslung. Weniger Grind."><meta property="og:description" content="Deine Games. Deine Challenges. Kostenlose Windows-Beta für Spieler und Twitch-Streamer mit OBS und Zuschauerwahl."><meta property="og:type" content="website"><meta property="og:url" content="https://mkito89.github.io/quest-rotation/"><meta property="og:image" content="https://mkito89.github.io/quest-rotation/assets/social-preview.svg">
+<meta property="og:title" content="QuestRotation – Mehr Abwechslung. Weniger Grind."><meta property="og:description" content="Deine Games. Deine Challenges. Kostenlose Windows-App für mehr Abwechslung, spielspezifische Aufgaben und XP – ohne Konto."><meta property="og:type" content="website"><meta property="og:url" content="https://quest-rotation.pages.dev/"><meta property="og:image" content="https://quest-rotation.pages.dev/assets/social-preview.png">
 <link rel="icon" href="assets/questrotation-icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/questrotation-icon-512.png" type="image/png" sizes="512x512">
+<meta property="og:site_name" content="QuestRotation"><meta property="og:locale" content="de_DE"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="QuestRotation – Mehr Abwechslung. Weniger Grind."><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="QuestRotation – Gaming Challenges für Windows"><meta name="twitter:description" content="Kostenlose Gaming-Rotation mit spielspezifischen Challenges, XP und History."><meta name="twitter:image" content="https://quest-rotation.pages.dev/assets/social-preview.png">
 <style>
 :root{color-scheme:dark;--bg:#10151b;--base:#0c1116;--panel:#172127;--card:#1b2926;--line:#2c3b39;--ink:#f2f5ef;--muted:#aab8b2;--lime:#b5ed83;--green:#25392b;--max:1180px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;line-height:1.55}button,a{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--lime);outline-offset:4px}button:disabled{opacity:.5;cursor:default}img{max-width:100%;display:block}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12;letter-spacing:-.043em}p{color:var(--muted)}h2{font-size:clamp(34px,4.5vw,51px)}h3{font-size:22px}
@@ -46,9 +48,10 @@ section.philosophy{padding:80px 0;background:radial-gradient(ellipse at 9% 36%,#
 {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
+  "@id": "https://quest-rotation.pages.dev/#app",
   "name": "QuestRotation",
   "alternateName": "Quest Rotation",
-  "url": "https://mkito89.github.io/quest-rotation/",
+  "url": "https://quest-rotation.pages.dev/",
   "description": "Kostenlose Windows-Beta für tägliche Gaming-Challenges, flexible Sessions, XP, Steam-Bibliothek und einen Streamer-Modus mit lokaler OBS-Browserquelle und manueller Zuschauerwahl.",
   "operatingSystem": "Windows 10, Windows 11",
   "applicationCategory": "UtilitiesApplication",
@@ -59,7 +62,7 @@ section.philosophy{padding:80px 0;background:radial-gradient(ellipse at 9% 36%,#
     "priceCurrency": "EUR"
   },
   "downloadUrl": "https://github.com/mkito89/quest-rotation/releases",
-  "image": "https://mkito89.github.io/quest-rotation/assets/social-preview.svg",
+  "image": "https://quest-rotation.pages.dev/assets/social-preview.png",
   "inLanguage": [
     "de",
     "en"
@@ -67,6 +70,7 @@ section.philosophy{padding:80px 0;background:radial-gradient(ellipse at 9% 36%,#
   "isAccessibleForFree": true
 }
 </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","@id":"https://quest-rotation.pages.dev/#website","url":"https://quest-rotation.pages.dev/","name":"QuestRotation","alternateName":"Quest Rotation","inLanguage":["de","en"]}</script>
 </head>
 <body>
 <a class="skip" href="#main" data-en="Skip to content">Zum Inhalt springen</a>
@@ -80,9 +84,9 @@ section.philosophy{padding:80px 0;background:radial-gradient(ellipse at 9% 36%,#
 <div>
 <div class="eyebrow" data-en="QuestRotation · Free Windows beta">QuestRotation · Kostenlose Windows-Beta</div>
 <h1><span data-en="More variety.">Mehr Abwechslung.</span><br><span class="accent" data-en="Less grind.">Weniger Grind.</span></h1>
-<p class="hero-intro" data-en="Your favourite games, fresh goals. QuestRotation gives you game-specific challenges, flexible sessions and XP progression – without pressure or an account.">Deine Lieblingsspiele, neue Ziele. QuestRotation bietet spielspezifische Challenges, flexible Sessions und XP-Fortschritt – ohne Druck und ohne Konto.</p>
+<p class="hero-intro" data-en="Your favourite games, fresh goals. QuestRotation is a free gaming quest tracker for Windows with game-specific challenges, flexible sessions and XP progression – without pressure or an account.">Deine Lieblingsspiele, neue Ziele. QuestRotation ist ein kostenloser Gaming Quest Tracker für Windows mit spielspezifischen Challenges, flexiblen Sessions und XP-Fortschritt – ohne Druck und ohne Konto.</p>
 <div class="hero-actions"><a class="btn primary release-link" href="https://github.com/mkito89/quest-rotation/releases/download/v2.3.0-beta.1/QuestRotation-Windows-2.3.0-beta.1.zip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span data-en="Download for Windows">Für Windows herunterladen</span></a><a class="btn discord-btn" href="https://discord.gg/V7kdTdmUNq" target="_blank" rel="noopener noreferrer" data-en="Join Discord">Discord beitreten</a></div>
-<a class="stream-hero-link" href="#streamer" data-en="Streaming on Twitch? Get your viewers involved.">Du streamst auf Twitch? Lass deinen Chat mitentscheiden. →</a><a class="demo-video-hero-link" href="#demo" data-en="▶ Watch demo">▶ Demo ansehen</a><div class="versionline"><i class="release-version">v2.3.0-beta.1</i><span>•</span><span>Windows 10 / 11</span><span>•</span><span data-en="No account required">Kein Konto nötig</span></div><p class="versionline"><a class="textlink release-notes" href="https://github.com/mkito89/quest-rotation/releases/tag/v2.3.0-beta.1" data-en="What’s new">Was ist neu?</a><span>·</span><a class="textlink legacy-link" href="https://github.com/mkito89/quest-rotation/releases/download/v1.4.0-beta.2/QuestRotation-Windows-1.4.0-beta.2.zip"><span data-en="Previous V1 beta">Bisherige V1-Beta</span> (<span class="legacy-version">v1.4.0-beta.2</span>)</a></p>
+<a class="stream-hero-link" href="#streamer" data-en="Streaming on Twitch? Get your viewers involved.">Du streamst auf Twitch? Lass deinen Chat mitentscheiden. →</a><a class="demo-video-hero-link" href="#demo" data-en="▶ Watch demo">▶ Demo ansehen</a> <a class="demo-video-hero-link" href="challenges/" data-en="Gaming challenge ideas">Gaming-Challenge-Ideen</a><div class="versionline"><i class="release-version">v2.3.0-beta.1</i><span>•</span><span>Windows 10 / 11</span><span>•</span><span data-en="No account required">Kein Konto nötig</span></div><p class="versionline"><a class="textlink release-notes" href="https://github.com/mkito89/quest-rotation/releases/tag/v2.3.0-beta.1" data-en="What’s new">Was ist neu?</a><span>·</span><a class="textlink legacy-link" href="https://github.com/mkito89/quest-rotation/releases/download/v1.4.0-beta.2/QuestRotation-Windows-1.4.0-beta.2.zip"><span data-en="Previous V1 beta">Bisherige V1-Beta</span> (<span class="legacy-version">v1.4.0-beta.2</span>)</a></p>
 </div>
 <div class="preview-wrap"><span class="orbit"></span><span class="orbit second"></span>
 <div class="preview"><div class="preview-bar"><img src="assets/questrotation-icon.svg" alt=""><span>Quest<span class="accent">Rotation</span></span><span class="demo-label" data-en="Interactive preview">Interaktive Vorschau</span></div>

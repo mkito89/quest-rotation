@@ -18,7 +18,7 @@ Diese Leitplanken beschreiben die Produktphilosophie; sie ändern weder die Lize
 
 ## Community
 
-[Website – Unsere Haltung](https://mkito89.github.io/quest-rotation/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq) · [Feedback auf GitHub](https://github.com/mkito89/quest-rotation/issues)
+[Website – Unsere Haltung](https://quest-rotation.pages.dev/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq) · [Feedback auf GitHub](https://github.com/mkito89/quest-rotation/issues)
 
 ---
 
@@ -36,4 +36,4 @@ QuestRotation began with a simple wish: to enjoy games again instead of feeling 
 
 This is a product philosophy, not a change to the source license or existing terms of use.
 
-[Website](https://mkito89.github.io/quest-rotation/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq)
+[Website](https://quest-rotation.pages.dev/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq)

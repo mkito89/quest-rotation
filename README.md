@@ -20,6 +20,10 @@ QuestRotation ist dein persönlicher Gaming-Buddy. Du wählst deine Lieblingsspi
 
 *Original-Screenshot einer früheren Windows-Beta: vier Challenges, 700 XP und ein Multiplikator von 1,75×. Die Steam-Spielerzahlen zeigen den Stand zum Aufnahmezeitpunkt.*
 
+## Unser nächster Schritt
+
+**Beta 11 – unser Fundament für die Zukunft (24.12.2026).** Diese Programmversion bleibt vorerst unsere Basis. In der nächsten Phase erweitern wir vor allem die Customized Challenges: gemeinsam entworfene, konkrete Aufgaben, die zu den Mechaniken und dem Spielgefühl eines Titels passen – auch für entspanntes Zocken. Wie bei Assetto Corsa entwickeln wir die Ideen Spiel für Spiel. Generic Challenges bleiben überall verfügbar. Neue Inhalte kommen über den Challenge-Katalog, ohne dass ein neues Programm-Update nötig ist. Notwendige Fehlerkorrekturen und Verbesserungen der Bedienbarkeit bleiben möglich. Kein Pflichtgrind, kein Druck – „Erledigt“ oder „Nächstes Mal“.
+
 ## Was QuestRotation kann
 
 - **Deine Spiele:** Installierte Steam-Spiele lokal importieren sowie Spiele suchen, hinzufügen und entfernen.
@@ -126,6 +130,10 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 ## English
 
 **QuestRotation is your free Windows gaming buddy that brings variety to your favourite games.** Pick the number of games for a session, get specific challenges, track progress and earn virtual XP at your own pace. No account or real-money rewards.
+
+### Our next step
+
+**Beta 11 – our foundation for the future (24 December 2026).** This is our base version for the time being. Our next focus is Customized Challenges: carefully designed, game-specific goals that suit each title’s mechanics and feel, including relaxed gaming. Just as with Assetto Corsa, we will develop ideas game by game. Generic Challenges remain available for other titles. New content arrives through catalog updates without requiring a new app version. Necessary bug fixes and usability improvements remain possible. No mandatory grind or pressure – Done or Next time.
 
 - Local Steam library import, manual game management and 220 curated challenges across eleven games, including Megabonk, plus 38 existing game profiles; clearly labeled Generic Challenges for all other games, with identical XP rules.
 - Done or Next time without pressure. Launch your Steam game directly; swaps, lock, progress and optional feedback are grouped under More options. Existing XP and history are retained.

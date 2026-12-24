@@ -18,7 +18,7 @@ Diese Leitplanken beschreiben die Produktphilosophie; sie ändern weder die Lize
 
 ## Unser Gaming-Buddy
 
-QuestRotation ist kein Spiel im Spiel. Challenges sind zugängliche, unterhaltsame Vorschläge. Jedes Spiel kann Teil der Rotation sein: mit individuellen Customized Challenges, sofern ein passendes Profil vorhanden ist, oder allgemeinen Generic Challenges. Wir entwickeln die individuellen Ideen nach und nach anhand konkreter Spielmechaniken weiter. **Erledigt** oder **Nächstes Mal** – ohne Strafe, Rechtfertigung oder verpflichtende Wiederholung. Bereits verdiente XP bleiben erhalten. Unser Fokus in der nahen Zukunft: Challenge-Qualität, Bedienbarkeit, Stabilität und Performance der bestehenden App.
+QuestRotation ist kein Spiel im Spiel. Challenges sind zugängliche, unterhaltsame Vorschläge. Jedes Spiel kann Teil der Rotation sein: mit individuellen Customized Challenges, sofern ein passendes Profil vorhanden ist, oder allgemeinen Generic Challenges. Wir entwickeln die individuellen Ideen nach und nach anhand konkreter Spielmechaniken weiter. **Erledigt** oder **Nächstes Mal** – ohne Strafe, Rechtfertigung oder verpflichtende Wiederholung. Bereits verdiente XP bleiben erhalten. Beta 11 bildet vorerst unser Fundament. Unser nächster Schwerpunkt ist der Ausbau individueller, gemeinsam entworfener Customized Challenges für konkrete Spielmechaniken und entspanntes Zocken, Spiel für Spiel. Allgemeine Ideen bleiben verfügbar; neue Kataloginhalte erfordern keine neue Programmversion. Bedienbarkeit, Stabilität und notwendige Fehlerkorrekturen bleiben wichtig.
 
 ## Community
 
@@ -38,7 +38,7 @@ QuestRotation began with a simple wish: to enjoy games again instead of feeling 
 - **Community, not exploitation:** Feedback matters. No manipulative engagement, hidden sponsorships or paid priority for challenges.
 - **Protect the original idea:** New features and partnerships must respect these principles. Costs and changes should be communicated openly.
 
-QuestRotation is your gaming buddy, not a game within a game. Every game can enter a rotation: with Customized Challenges for matched game profiles, or accessible Generic Challenges until a profile is available. **Done** or **Next time** – no penalty, forced retry or obligation. Previously earned XP remain intact. Our near-term focus is challenge quality, usability, stability and performance of existing features.
+QuestRotation is your gaming buddy, not a game within a game. Every game can enter a rotation: with Customized Challenges for matched game profiles, or accessible Generic Challenges until a profile is available. **Done** or **Next time** – no penalty, forced retry or obligation. Previously earned XP remain intact. Beta 11 is our foundation for the time being. Our near-term focus is designing game-specific Customized Challenges together, one game at a time, including relaxed play. Generic ideas remain available; new catalog content needs no app update. Usability, stability and necessary fixes remain important.
 
 This is a product philosophy, not a change to the source license or existing terms of use.
 

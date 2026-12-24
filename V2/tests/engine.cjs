@@ -64,3 +64,36 @@ assert(E.startNext(buddy));assert(bp.archived);assert(!E.undoNextTime(bp,1));ass
 let onlyLater=E.current(buddy);onlyLater.quests.forEach((q,i)=>assert(E.nextTime(onlyLater,i)));assert(E.resolved(onlyLater));assert(onlyLater.endedAt);assert.equal(onlyLater.reward,0);assert(E.history(buddy).includes(onlyLater));assert(E.closeSession(buddy,onlyLater));
 buddy=E.restore(JSON.parse(JSON.stringify(buddy)));assert.equal(E.balance(buddy),priorXp+100);assert.equal(E.current(buddy),null);assert.equal(E.autoGenerate(buddy),null);
 console.log('PASS: Next time, locked/started/paused tasks, persistent status, undo, no penalties or auto-rating, partial XP, all deferred, archive and next session');
+
+// Structural UI regression: everyday actions stay visible; optional controls are collapsed.
+{
+ const fs=require('node:fs'),vm=require('node:vm');
+ const src=fs.readFileSync(require('node:path').join(__dirname,'../web/app.js'),'utf8');
+ class Element {
+  constructor(tag,cls='',str=''){this.tag=tag;this.className=cls;this.textContent=str;this.children=[];this.dataset={};this.style={};this.attrs={};this.open=false;this.classList={add:c=>{this.className+=' '+c}}}
+  append(...xs){this.children.push(...xs)}
+  replaceChildren(...xs){this.children=xs}
+  setAttribute(k,v){this.attrs[k]=v}
+  querySelectorAll(){return this.walk().filter(x=>x.tag==='details'&&x.className==='quest-options'&&x.open)}
+  walk(){return this.children.flatMap(x=>[x,...x.walk()])}
+ }
+ const ui=E.defaultState();ui.settings.target=1;
+ E.addGame(ui,{name:'Example',steamAppId:'730',quests:[{title:'Explore',description:'Test'}]});
+ let p=E.generate(ui);const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)};
+ let redraw,notices=[],textDrawn=[];
+ const env={E,s:ui,plan:()=>p,$,t:(de,en)=>ui.settings.language==='en'?en:de,nf:String,
+  el:(...args)=>new Element(...args),button:(label,cls,fn,disabled=false)=>Object.assign(new Element('button',cls,label),{onclick:fn,disabled}),
+  typeLabel:()=>'',difficulty:()=>'',sourceLink:()=>new Element('span'),cover:()=>new Element('div'),
+  empty:()=>new Element('div'),save:()=>{},render:()=>redraw(),sound:()=>{},notify:m=>notices.push(m),swap:()=>{},
+  document:{createElement:()=>({getContext:()=>({fillRect(){},fillText(v){textDrawn.push(v)},measureText(v){return {width:v.length}}}),toBlob:fn=>fn({})})},download:()=>{}};
+ vm.createContext(env);vm.runInContext(src.slice(src.indexOf('function renderToday(){'),src.indexOf('function swap(p,i,kind)'))+'\n'+src.slice(src.indexOf('function share(p){'),src.indexOf('function lastComplete()'))+'\nthis.redraw=renderToday;this.shareTest=share;',env);redraw=env.redraw;
+ redraw();let tree=$('quests').walk(),main=tree.find(x=>x.className==='quest-main'),options=tree.find(x=>x.className==='quest-options');
+ assert.equal(options.open,false);assert.equal(main.children[0].dataset.steamLaunch,'730');
+ assert.deepEqual(main.children[1].children.map(x=>x.textContent),['✓ Erledigt','Nächstes Mal']);
+ assert(options.walk().some(x=>x.textContent==='Fixieren'));assert(options.walk().some(x=>x.textContent==='Spiel tauschen'));assert(options.walk().some(x=>x.tag==='select'));
+ options.open=true;options.walk().find(x=>x.textContent==='Fixieren').onclick();tree=$('quests').walk();options=tree.find(x=>x.className==='quest-options');assert(options.open);assert(p.quests[0].locked);
+ tree.find(x=>x.textContent==='Nächstes Mal'&&x.tag==='button').onclick();assert(E.resolved(p));assert(notices.some(x=>x.includes('Beim nächsten Mal')));
+ env.shareTest(p);assert(textDrawn.some(x=>x.includes('https://quest-rotation.pages.dev')));assert(!textDrawn.some(x=>x.includes('mkito89.github.io')));
+ ui.settings.language='en';redraw();assert($('quests').walk().some(x=>x.textContent==='Next time'));assert($('quests').walk().some(x=>x.textContent==='More options'));
+ console.log('PASS: collapsed optional controls, primary outcomes, Steam launch, expansion continuity, localized labels and current result-image URL');
+}

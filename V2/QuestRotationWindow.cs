@@ -22,6 +22,10 @@ internal sealed class QuestRotationWindow : Form
         try {
             if (!String.IsNullOrWhiteSpace(CoreWebView2Environment.GetAvailableBrowserVersionString())) return true;
         } catch (WebView2RuntimeNotFoundException) { }
+        catch (BadImageFormatException) {
+            MessageBox.Show("Eine WebView2-Datei hat die falsche Prozessorarchitektur. Bitte lade die aktuelle Windows-x64-ZIP vollständig neu herunter und entpacke sie in einen neuen Ordner. Deine Spielstände wurden nicht verändert.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            return false;
+        }
         catch (Exception e) {
             MessageBox.Show("QuestRotation konnte die WebView2 Runtime nicht prüfen. Entpacke die ZIP vollständig und prüfe die Runtime.\n\n"+e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error);
             return false;
@@ -31,6 +35,46 @@ internal sealed class QuestRotationWindow : Form
     }
     bool closeRequested, closeAccepted;
     bool IsClosing { get { return closeRequested || closeAccepted || IsDisposed || Disposing; } }
+
+    // Runs from the extracted release ZIP on the Windows runner, without touching user data.
+    internal static int WebViewSmokeTest()
+    {
+        if (!Environment.Is64BitProcess) return 10;
+        string folder = Path.Combine(Path.GetTempPath(), "QuestRotation-WebView-test-" + Guid.NewGuid().ToString("N"));
+        int result = 11;
+        try {
+            if (String.IsNullOrWhiteSpace(CoreWebView2Environment.GetAvailableBrowserVersionString())) return 12;
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            using (var form = new Form { Text = "QuestRotation startup test", Size = new Size(400, 250), ShowInTaskbar = false })
+            using (var control = new WebView2 { Dock = DockStyle.Fill })
+            using (var timeout = new System.Windows.Forms.Timer { Interval = 30000 }) {
+                form.Controls.Add(control);
+                timeout.Tick += (sender, args) => { timeout.Stop(); result = 13; form.Close(); };
+                form.Shown += async (sender, args) => {
+                    try {
+                        var environment = await CoreWebView2Environment.CreateAsync(null, folder);
+                        await control.EnsureCoreWebView2Async(environment);
+                        var navigation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                        control.CoreWebView2.NavigationCompleted += (s, n) => navigation.TrySetResult(n.IsSuccess);
+                        control.NavigateToString("<html><body>QuestRotation smoke test</body></html>");
+                        if (!await navigation.Task) { result = 14; return; }
+                        string rendered = await control.CoreWebView2.ExecuteScriptAsync("document.body.innerText");
+                        result = rendered == "\"QuestRotation smoke test\"" ? 0 : 15;
+                    } catch (Exception ex) {
+                        System.Diagnostics.Trace.WriteLine(ex.ToString());
+                        result = 16;
+                    } finally {
+                        if (!form.IsDisposed) { timeout.Stop(); form.Close(); }
+                    }
+                };
+                timeout.Start();
+                Application.Run(form);
+            }
+            return result;
+        } catch { return 17; }
+        finally { try { Directory.Delete(folder, true); } catch { } }
+    }
 
     internal QuestRotationWindow(string url, string data)
     {

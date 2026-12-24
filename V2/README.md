@@ -1,7 +1,8 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.3`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.4`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
+- Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
 - Local port: 49165. Data: `%LOCALAPPDATA%\QuestRotation\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.

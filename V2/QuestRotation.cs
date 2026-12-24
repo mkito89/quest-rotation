@@ -37,6 +37,7 @@ internal static partial class QuestRotation
     [STAThread] static void Main(string[] args)
     {
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
+        if(args.Length==1&&args[0]=="--self-test-webview2"){Environment.Exit(QuestRotationWindow.WebViewSmokeTest());return;}
         if(args.Length==1&&args[0]=="--self-test-shutdown"){Environment.Exit(ShutdownSelfTest());return;}
         try {
             SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop");

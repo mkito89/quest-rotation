@@ -1,3 +1,12 @@
+# QuestRotation – 2.4.0-beta.4 · Windows Startup Hotfix
+
+- Behebt die in Beta.3 nachgewiesene Architektur-Inkompatibilität: Die AnyCPU-EXE konnte auf 64-Bit-Windows einen ausschließlich x86-kompilierten WebView2-Loader laden (HRESULT 0x8007000B).
+- EXE und nativer Loader sind jetzt ausdrücklich auf Windows x64 (Intel/AMD) ausgerichtet. Keine Neuinstallation von Windows, kein Browser-Fallback. Dieses Paket unterstützt kein 32-Bit-Windows.
+- Der Release-Build prüft die Architektur im entpackten ZIP und startet dort ein echtes WebView2-Testfenster mit temporärem Profil und lokaler HTML-Seite. Erst nach erfolgreichem Test darf veröffentlicht werden.
+- Alte App schließen, neue ZIP vollständig in einen **neuen Ordner** entpacken und QuestRotation.exe starten. Der vorhandene Spielstand bleibt im lokalen Profil. Vorher JSON-Backup empfohlen.
+
+English: fixes the verified x86 loader / AnyCPU mismatch on x64 Windows. Build and packaging enforce x64, then test WebView2 from the extracted release archive. No browser fallback.
+
 # QuestRotation – 2.4.0-beta.3 · Native Desktop
 
 - Einheitlicher Name in EXE, Windows-Dateieigenschaften, Taskleiste, Backup und Paket. Versionsnummern bleiben nur Versionsinformationen.

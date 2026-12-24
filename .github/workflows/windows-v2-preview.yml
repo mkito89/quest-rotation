@@ -67,6 +67,33 @@ jobs:
           Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
           $hash = (Get-FileHash "QuestRotation-Windows-$v.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  QuestRotation-Windows-$v.zip" | Set-Content "QuestRotation-Windows-$v.zip.sha256" -Encoding ascii
+      - name: Verify extracted Windows ZIP and real WebView2 startup
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $v = (Get-Content V2/VERSION -Raw).Trim()
+          $testDir = Join-Path $env:RUNNER_TEMP "QuestRotation-extracted-$v"
+          Expand-Archive "QuestRotation-Windows-$v.zip" -DestinationPath $testDir -Force
+          function Get-PEMachine($path) {
+            $bytes = [System.IO.File]::ReadAllBytes($path)
+            $offset = [BitConverter]::ToInt32($bytes, 0x3c)
+            if ([BitConverter]::ToUInt32($bytes, $offset) -ne 0x00004550) { throw "Invalid PE: $path" }
+            return [BitConverter]::ToUInt16($bytes, $offset + 4)
+          }
+          $exe = Join-Path $testDir "QuestRotation.exe"
+          if ((Get-PEMachine $exe) -ne 0x8664) { throw "QuestRotation.exe is not x64" }
+          $loader = Join-Path $testDir "WebView2Loader.dll"
+          if (Test-Path $loader) {
+            if ((Get-PEMachine $loader) -ne 0x8664) { throw "Root WebView2Loader.dll is not x64" }
+          } else {
+            $loader = Join-Path $testDir "runtimes/win-x64/native/WebView2Loader.dll"
+            if (-not (Test-Path $loader) -or (Get-PEMachine $loader) -ne 0x8664) { throw "Missing x64 WebView2Loader.dll" }
+          }
+          $p = Start-Process -FilePath $exe -WorkingDirectory $testDir -ArgumentList "--self-test-webview2" -PassThru
+          if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force; throw "WebView2 smoke test timed out" }
+          if ($p.ExitCode -ne 0) { throw "WebView2 smoke test failed: $($p.ExitCode)" }
+          Write-Host "Verified x64 EXE, x64 loader and actual WebView2 rendering from extracted ZIP."
+
       - uses: actions/upload-artifact@v4
         with:
           name: QuestRotation-Beta

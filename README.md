@@ -5,14 +5,14 @@
 <h1 align="center">QuestRotation</h1>
 <p align="center"><strong>Mehr Abwechslung. Weniger Grind. / More variety. Less grind.</strong></p>
 <p align="center">
-  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.3"><strong>⬇ Windows-Beta 2.4 herunterladen</strong></a> ·
+  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.4"><strong>⬇ Windows-Beta 2.4 herunterladen</strong></a> ·
   <a href="https://quest-rotation.pages.dev/">Website</a> ·
   <a href="https://quest-rotation.pages.dev/#demo">Demo ansehen</a> ·
   <a href="https://discord.gg/V7kdTdmUNq">Discord</a> ·
   <a href="#english">English</a>
 </p>
 
-**Aktuell: 2.4.0-beta.3 · Windows 10/11 · Kostenlos · Kein Konto erforderlich**
+**Aktuell: 2.4.0-beta.4 · Windows 10/11 (x64) · Kostenlos · Kein Konto erforderlich**
 
 QuestRotation ist dein persönlicher Gaming-Challenge-Tracker. Du wählst deine Lieblingsspiele und die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt abgeschlossene Rotationen mit virtuellen XP. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
 
@@ -53,12 +53,12 @@ Für Creator: lokale OBS-Browserquelle, manuelle Übernahme der Zuschauerwahl un
 
 ## Download & Start
 
-1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.3](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.3) herunter.
+1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.4](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.4) herunter.
 2. Entpacke die **gesamte ZIP** in einen eigenen Ordner.
-3. Starte `QuestRotation.exe`.
+3. Starte `QuestRotation.exe` (Windows x64, Intel/AMD).
 4. Füge deine Spiele hinzu oder importiere die installierten Steam-Titel und starte eine Rotation.
 
-Das eigene Windows-Fenster benötigt Microsoft Edge WebView2 Runtime. Falls sie fehlt, bietet die App den offiziellen Microsoft-Download an. Es gibt keinen Browser-Ersatzmodus. Die Beta ist noch unsigniert. Sicherheitsfunktionen nicht deaktivieren. Die App prüft bei Internetverbindung beim Start auf Updates; die neue Version wird weiterhin manuell heruntergeladen und entpackt. Vor einem Update empfehlen wir ein JSON-Backup.
+Das eigene Windows-Fenster benötigt Microsoft Edge WebView2 Runtime. Falls sie fehlt, bietet die App den offiziellen Microsoft-Download an. Es gibt keinen Browser-Ersatzmodus. Beta.4 behebt den Startfehler 0x8007000B durch einen passenden x64-WebView2-Loader. Die Beta ist noch unsigniert. Sicherheitsfunktionen nicht deaktivieren. Die App prüft bei Internetverbindung beim Start auf Updates; die neue Version wird weiterhin manuell heruntergeladen und entpackt. Vor einem Update empfehlen wir ein JSON-Backup.
 
 [Alle Releases, inklusive V1.4](https://github.com/mkito89/quest-rotation/releases) · [Aktuelle V2-Änderungen](https://github.com/mkito89/quest-rotation/blob/develop/v2/V2/CHANGELOG.md)
 
@@ -130,7 +130,7 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 - Local saves, offline functionality, optional online research, Steam player counts and manual update downloads.
 - Optional creator tools: copyable viewer-vote choices, local OBS browser source and shareable PNG results. No live Twitch API or in-game overlay.
 
-[Download the Windows 2.4 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.3) · [Watch the demo](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
+[Download the Windows 2.4 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.4) · [Watch the demo](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
 
 Extract the complete ZIP and run `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. Existing desktop profiles migrate to the new data directory when no new profile exists. Export a JSON backup before updating. Builds are unsigned; do not disable security protections. See [V2 documentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2) for setup, limitations, and the anti-cheat FAQ. V1 remains available separately.
 

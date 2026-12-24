@@ -16,6 +16,12 @@ QuestRotation entstand aus einem ganz persönlichen Wunsch: wieder aus Freude sp
 
 Diese Leitplanken beschreiben die Produktphilosophie; sie ändern weder die Lizenzierung des Quellcodes noch bestehende Nutzungsbedingungen.
 
+## Unser Gaming-Buddy
+
+QuestRotation ist kein Spiel im Spiel. Wir schlagen Spiele und zugängliche, unterhaltsame Challenges vor. Die Entscheidung bleibt immer bei dir: **Erledigt** oder **Nächstes Mal**. Kein Rechtfertigungsdialog, keine Strafe, keine erzwungene Wiederholung und keine negative Bewertung. Bereits verdiente XP bleiben erhalten. Manchmal hat man einfach Lust auf etwas anderes – das ist völlig in Ordnung.
+
+**Entwicklungsfokus:** In der nahen Zukunft konzentrieren wir uns auf bessere Challenges, Bedienbarkeit, Barrierefreiheit und Stabilität der bestehenden App statt auf neue Funktionen.
+
 ## Community
 
 [Website – Unsere Haltung](https://mkito89.github.io/quest-rotation/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq) · [Feedback auf GitHub](https://github.com/mkito89/quest-rotation/issues)
@@ -34,6 +40,11 @@ QuestRotation began with a simple wish: to enjoy games again instead of feeling 
 - **Community, not exploitation:** Feedback matters. No manipulative engagement, hidden sponsorships or paid priority for challenges.
 - **Protect the original idea:** New features and partnerships must respect these principles. Costs and changes should be communicated openly.
 
+QuestRotation is your gaming buddy, not a game within a game. Challenges are accessible suggestions: **Done** or **Next time**. No penalties, forced retries, explanations or negative ratings. Previously earned XP remain intact. Play what you feel like playing.
+
+**Near-term development focus:** improve challenge quality, usability, accessibility and reliability of existing features instead of adding new features.
+
 This is a product philosophy, not a change to the source license or existing terms of use.
 
 [Website](https://mkito89.github.io/quest-rotation/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq)
+

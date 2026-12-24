@@ -121,7 +121,7 @@ internal static partial class QuestRotation
                 if(!Convert.ToBoolean(data["enabled"])){obsPage=null;Reply(stream,204,"text/plain",new byte[0],"");return;}
                 var b=new StringBuilder("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta http-equiv=refresh content=4><title>QuestRotation OBS</title><style>body{margin:0;background:transparent;color:#e9eeed;font:18px Segoe UI,sans-serif}.card{background:#121c19ed;border:1px solid #456551;border-radius:14px;padding:18px}h1{font-size:20px;margin:0;color:#b6f578}p{margin:8px 0;color:#b6f578;font-weight:600}.row{display:flex;gap:12px;padding:8px 0;border-top:1px solid #35443b}.done{color:#b6f578}small{color:#aab8b2}</style><main class=card><h1>QuestRotation</h1><p>");
                 b.Append(SafeObsText(data["summary"],100)).Append("</p>");
-                var rows=data["rows"] as object[];if(rows!=null)foreach(var row in rows.Take(10)){var x=row as Dictionary<string,object>;if(x==null)continue;b.Append("<div class=row><b>").Append(Convert.ToBoolean(x["done"])?"✓":"○").Append("</b><div>").Append(SafeObsText(x["game"],100)).Append("<br><small>").Append(SafeObsText(x["title"],160)).Append("</small></div></div>");}
+                var rows=data["rows"] as object[];if(rows!=null)foreach(var row in rows.Take(10)){var x=row as Dictionary<string,object>;if(x==null)continue;b.Append("<div class=row><b>").Append(Convert.ToBoolean(x["done"])?"✓":(x.ContainsKey("nextTime")&&Convert.ToBoolean(x["nextTime"]))?"↗":"○").Append("</b><div>").Append(SafeObsText(x["game"],100)).Append("<br><small>").Append(SafeObsText(x["title"],160));if(x.ContainsKey("nextTime")&&Convert.ToBoolean(x["nextTime"])&&x.ContainsKey("nextTimeLabel"))b.Append(" · ").Append(SafeObsText(x["nextTimeLabel"],40));b.Append("</small></div></div>");}
                 b.Append("</main>");obsPage=b.ToString();var url="http://"+Host+"/obs/"+ObsToken();
                 string json;lock(Json)json=Json.Serialize(new{url=url});Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
             }
@@ -142,3 +142,4 @@ internal static partial class QuestRotation
         lock(ObsLock){if(r.Method!="GET"||obsPage==null||obsKey==null||r.Path!="/obs/"+obsKey){Text(stream,404,"OBS source disabled");return true;}Reply(stream,200,"text/html; charset=utf-8",Utf8.GetBytes(obsPage),"");return true;}
     }
 }
+

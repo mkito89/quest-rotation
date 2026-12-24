@@ -1,3 +1,12 @@
+# QuestRotation – 2.4.0-beta.6 · Gaming-Buddy
+
+- **Nächstes Mal** beendet eine Challenge ohne Strafe, verpflichtende Wiederholung oder automatische Bewertung.
+- Die Rotation kann auch dann beendet werden, wenn nicht alle Challenges erledigt wurden. XP werden für erledigte Spiele nach dem bestehenden Multiplikator vergeben; vorhandene XP bleiben erhalten.
+- Verlauf, Backup, CSV, Ergebnisbild und OBS unterscheiden erledigte Challenges von „Nächstes Mal“.
+- Entwicklungsfokus: Qualität der Challenges und Bedienbarkeit der bestehenden App.
+
+English: Done or Next time. Finish a rotation at your own pace, keep earned XP, and move on without penalties.
+
 # QuestRotation – 2.4.0-beta.5 · Privacy Update
 
 - Neue deutsch- und englischsprachige [Datenschutzrichtlinie](https://quest-rotation.pages.dev/privacy.html) direkt in den Einstellungen verlinkt.
@@ -95,3 +104,4 @@ Unified **QuestRotation** branding in the app, window title and Windows product 
 
 ## English
 Start multiple rotations on the same day. Archive completed sessions to retain points and history, archive and immediately start another, or confirm deletion to remove that session and its XP. A manually closed session remains closed across restarts. History shows session times; CSV includes session identifiers and timestamps. Previous V2 saves remain compatible.
+

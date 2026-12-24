@@ -17,20 +17,17 @@ internal static partial class QuestRotation
     const int Port = 49165;
     const string Host = "127.0.0.1:49165";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-    static readonly string Data = Path.Combine(Local,"Quest Rotation 2 Preview","Data");
+    static readonly string Data = Path.Combine(Local,"QuestRotation","Data");
+    // Compatibility lookup only; no new files are written to the previous product path.
+    static readonly string PreviousData = Path.Combine(Local,"Quest Rotation 2 Preview","Data");
     static readonly string StatePath = Path.Combine(Data,"state.json");
     static readonly object StateLock = new object();
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16*1024*1024, RecursionLimit = 100 };
     static string token;
-    static long last;
-    static long browserCloseAt;
     static TcpListener shutdownServer;
     static string shutdownInstance;
     static volatile bool shuttingDown;
-    const int BrowserIdleSeconds = 90;
-    const int BrowserCloseGraceSeconds = 5;
     static volatile QuestRotationWindow activeWindow;
-    static volatile bool browserFallback;
     [DllImport("shell32.dll", CharSet=CharSet.Unicode)]
     static extern int SetCurrentProcessExplicitAppUserModelID(string appId);
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
@@ -42,18 +39,23 @@ internal static partial class QuestRotation
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
         if(args.Length==1&&args[0]=="--self-test-shutdown"){Environment.Exit(ShutdownSelfTest());return;}
         try {
-            SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop.V2");
+            SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Run();
             Environment.Exit(0);
         } catch(Exception e) { MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error); Environment.Exit(1); }
     }
-    static string Quote(string s) { return "\""+s.Replace("\"","\\\"")+"\""; }
-    static void Touch(){Interlocked.Exchange(ref last,DateTime.UtcNow.Ticks);Interlocked.Exchange(ref browserCloseAt,0);}
-    static bool BrowserShouldExit(long now,long touched,long closing)
+    // Move the entire profile on the same volume, including state, backups and WebView2 storage.
+    // Called only while owning the local port, so an older running version cannot write during migration.
+    static void MigrateProfile(string previous,string destination)
     {
-        return (closing>0&&now-closing>=TimeSpan.FromSeconds(BrowserCloseGraceSeconds).Ticks)||now-touched>=TimeSpan.FromSeconds(BrowserIdleSeconds).Ticks;
+        if(Directory.Exists(destination))return;
+        if(!Directory.Exists(previous)){Directory.CreateDirectory(destination);return;}
+        Directory.CreateDirectory(Path.GetDirectoryName(destination));
+        Directory.Move(previous,destination);
+        // Only remove the now-empty parent; never remove other legacy data.
+        try{Directory.Delete(Path.GetDirectoryName(previous),false);}catch{}
     }
     static void ReleaseServer()
     {
@@ -77,15 +79,6 @@ internal static partial class QuestRotation
         activeWindow=null;
         // Keep the port reserved until disposal completes; a new instance cannot race pending disk writes.
     }
-    static void OpenApp(string url)
-    {
-        string pf=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),pfx=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
-        string[] paths={Path.Combine(pfx,"Microsoft","Edge","Application","msedge.exe"),Path.Combine(pf,"Microsoft","Edge","Application","msedge.exe"),Path.Combine(Local,"Microsoft","Edge","Application","msedge.exe"),Path.Combine(pf,"Google","Chrome","Application","chrome.exe"),Path.Combine(Local,"Google","Chrome","Application","chrome.exe"),Path.Combine(pfx,"Google","Chrome","Application","chrome.exe")};
-        foreach(string path in paths) if(File.Exists(path)) {
-            Process.Start(new ProcessStartInfo(path,"--app="+url+" --user-data-dir="+Quote(Path.Combine(Data,"BrowserProfile"))+" --no-first-run --no-default-browser-check"){UseShellExecute=false});return;
-        }
-        Process.Start(new ProcessStartInfo(url){UseShellExecute=true});
-    }
     static bool Existing(string instance)
     {
         try {
@@ -98,17 +91,18 @@ internal static partial class QuestRotation
     }
     static void Run()
     {
-        Directory.CreateDirectory(Data);
         string instance=Path.Combine(Data,"instance.txt");
         TcpListener server=new TcpListener(IPAddress.Loopback,Port);
-        try {server.Start();} catch(SocketException){if(Existing(instance))return;throw new Exception("Der lokale Port "+Port+" ist bereits belegt. Bitte schliesse die andere Anwendung.");}
-        shutdownServer=server;shutdownInstance=instance;
+        try {server.Start();} catch(SocketException){if(Existing(instance))return;throw new Exception("QuestRotation kann nicht starten, da der lokale Port "+Port+" belegt ist. Bitte schließe die bisherige QuestRotation-Version oder die andere Anwendung.");}
+        shutdownServer=server;
         try {
+        if(!QuestRotationWindow.CheckRuntime())return;
+        try{MigrateProfile(PreviousData,Data);}catch(Exception e){throw new IOException("Der bisherige Spielstand konnte nicht verschoben werden. Bitte schließe alle älteren QuestRotation-Fenster und starte erneut. Deine Daten werden nicht überschrieben.\n"+e.Message,e);}
+        shutdownInstance=instance;
         byte[] rnd=new byte[32];using(var gen=new System.Security.Cryptography.RNGCryptoServiceProvider())gen.GetBytes(rnd);
         token=BitConverter.ToString(rnd).Replace("-","").ToLowerInvariant();File.WriteAllText(instance,token,Utf8);
         ServicePointManager.DefaultConnectionLimit=12;
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-        Touch();
             var listener = new Thread(() => {
                 try {
                     while(true) {
@@ -122,14 +116,7 @@ internal static partial class QuestRotation
             using(var window = new QuestRotationWindow(url, Data)) {
                 activeWindow = window;
                 Application.Run(window);
-                browserFallback = window.BrowserFallbackRequested;
                 activeWindow = null;
-            }
-            if(browserFallback) {
-                Touch();
-                OpenApp(url);
-                while(!BrowserShouldExit(DateTime.UtcNow.Ticks,Interlocked.Read(ref last),Interlocked.Read(ref browserCloseAt)))
-                    Thread.Sleep(100);
             }
         }finally{ReleaseServer();}
     }
@@ -156,7 +143,7 @@ internal static partial class QuestRotation
     static bool Authorized(Request r){foreach(string c in Header(r,"Cookie").Split(';'))if(c.Trim()=="qr_session="+token)return true;return false;}
     static void Reply(Stream s,int code,string type,byte[] body,string extra)
     {
-        string reason=code==200?"OK":code==204?"No Content":code==303?"See Other":code==400?"Bad Request":code==403?"Forbidden":code==404?"Not Found":code==502?"Bad Gateway":"Internal Server Error";
+        string reason=code==200?"OK":code==204?"No Content":code==303?"See Other":code==400?"Bad Request":code==403?"Forbidden":code==404?"Not Found":code==502?"Bad Gateway":code==503?"Service Unavailable":"Internal Server Error";
         string head="HTTP/1.1 "+code+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.steamstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"+extra+"\r\n";
         byte[] h=Encoding.ASCII.GetBytes(head);s.Write(h,0,h.Length);if(body.Length>0)s.Write(body,0,body.Length);s.Flush();
     }
@@ -167,21 +154,14 @@ internal static partial class QuestRotation
             client.ReceiveTimeout=10000;client.SendTimeout=15000;
             using(NetworkStream stream=client.GetStream())try {
                 Request r=Parse(stream);if(Header(r,"Host")!=Host){Text(stream,403,"Invalid host");return;}
-                if(r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Touch();Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
+                if(r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
                 if(ObsRead(stream,r))return;
                 if(!Authorized(r)){Text(stream,403,"Bitte starte QuestRotation ueber die Verknuepfung.");return;}
                 if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
                 if(shuttingDown){Text(stream,503,"QuestRotation is closing");return;}
-                Touch();
                 if(r.Path=="/api/activate"&&r.Method=="POST"){
                     var window=activeWindow;
                     if(window!=null)window.BringToFrontFromServer();
-                    else if(browserFallback)OpenApp("http://"+Host+"/?token="+token);
-                    Reply(stream,204,"text/plain",new byte[0],"");return;
-                }
-                if(r.Path=="/api/ping"&&r.Method=="POST"){Reply(stream,204,"text/plain",new byte[0],"");return;}
-                if(r.Path=="/api/browser-close"&&r.Method=="POST"){
-                    if(browserFallback)Interlocked.Exchange(ref browserCloseAt,DateTime.UtcNow.Ticks);
                     Reply(stream,204,"text/plain",new byte[0],"");return;
                 }
                 if(r.Path=="/api/legacy"&&r.Method=="GET"){Legacy(stream);return;}
@@ -251,8 +231,16 @@ internal static partial class QuestRotation
             if(!PersistStateEnvelope(path,first)||!PersistStateEnvelope(path,final)||!PersistStateEnvelope(path,first))return 1;
             if(File.ReadAllText(path,Utf8)!=Utf8.GetString(final)||File.ReadAllText(path+".bak",Utf8)!=Utf8.GetString(first))return 2;
             if(PersistStateEnvelope(path,Utf8.GetBytes("{}"))||File.ReadAllText(path,Utf8)!=Utf8.GetString(final))return 3;
-            long now=DateTime.UtcNow.Ticks;
-            if(BrowserShouldExit(now,now,0)||BrowserShouldExit(now,now,now-TimeSpan.FromSeconds(4).Ticks)||!BrowserShouldExit(now,now,now-TimeSpan.FromSeconds(5).Ticks)||!BrowserShouldExit(now,now-TimeSpan.FromSeconds(90).Ticks,0))return 4;
+            string old=Path.Combine(dir,"previous","Data"),next=Path.Combine(dir,"QuestRotation","Data");
+            Directory.CreateDirectory(old);File.Copy(path,Path.Combine(old,"state.json"));
+            Directory.CreateDirectory(Path.Combine(old,"WebView2Profile"));File.WriteAllText(Path.Combine(old,"WebView2Profile","test"),"backup");
+            MigrateProfile(old,next);
+            if(Directory.Exists(old)||File.ReadAllText(Path.Combine(next,"state.json"),Utf8)!=Utf8.GetString(final)||!File.Exists(Path.Combine(next,"WebView2Profile","test")))return 4;
+            Directory.CreateDirectory(old);File.WriteAllText(Path.Combine(old,"state.json"),"older version");
+            MigrateProfile(old,next);
+            if(!Directory.Exists(old)||File.ReadAllText(Path.Combine(next,"state.json"),Utf8)!=Utf8.GetString(final))return 6;
+            string fresh=Path.Combine(dir,"fresh","Data");MigrateProfile(Path.Combine(dir,"missing"),fresh);
+            if(!Directory.Exists(fresh))return 7;
             return 0;
         }catch{return 5;}finally{try{Directory.Delete(dir,true);}catch{}}
     }

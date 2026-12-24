@@ -1,3 +1,12 @@
+# QuestRotation – 2.4.0-beta.3 · Native Desktop
+
+- Einheitlicher Name in EXE, Windows-Dateieigenschaften, Taskleiste, Backup und Paket. Versionsnummern bleiben nur Versionsinformationen.
+- Automatischer einmaliger Umzug des bisherigen lokalen Profils einschließlich Spielstand, Backup und WebView2-Speicher in `%LOCALAPPDATA%\QuestRotation\Data`. Vorhandene neue Profile werden nicht überschrieben; bei gesperrten Dateien bricht der Start verständlich ab.
+- Kein Browser-Ersatzmodus mehr. WebView2 wird vor dem Start geprüft, das native Fenster zeigt einen Startstatus und hat ein Zeitlimit für die Initialisierung. Bei fehlender Runtime kann der Nutzer ausdrücklich die offizielle Microsoft-Downloadseite öffnen.
+- Vor dem Update alte Version schließen, JSON-Backup exportieren, ZIP vollständig in einen neuen Ordner entpacken und `QuestRotation.exe` starten. Native Windows-Praxisprüfung steht noch aus.
+
+English: unified product identity, non-overwriting profile migration, native startup with bounded initialization and official runtime download only on explicit request. No browser fallback.
+
 # QuestRotation – 2.4.0-beta.2 · Shutdown & Reliability
 
 - Beim Schließen des nativen Fensters letzten lokalen Spielstand sichern, WebView2 explizit freigeben, lokalen Server beenden und Prozess verlassen. Falls der Schreibvorgang nicht bestätigt werden kann, fragt die App nach; die vorhandene lokale Sicherung bleibt bestehen.

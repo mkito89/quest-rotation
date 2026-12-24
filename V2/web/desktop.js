@@ -7,7 +7,7 @@ try{
  if(!localOnly){const r=await fetch('/api/state',{cache:'no-store'});if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Storage unavailable');loaded=await r.json()}
  let backup;try{backup=JSON.parse(localStorage.getItem(backupKey)||'null')}catch{}
  if(backup?.savedAt>(loaded?.savedAt||0))loaded=backup;
-}catch{error.classList.remove('hidden');error.textContent='Lokaler Datenspeicher nicht erreichbar. Starte QuestRotation2.exe neu. Keine Daten wurden überschrieben.';return}
+}catch{error.classList.remove('hidden');error.textContent='Lokaler Datenspeicher nicht erreichbar. Starte QuestRotation.exe neu. Keine Daten wurden überschrieben.';return}
 window.questDesktop={
  load:()=>loaded?.data||null,
  save:(data)=>{
@@ -24,13 +24,10 @@ window.questDesktop={
 function online(){status.textContent=navigator.onLine?'Online · lokal':'Offline · lokal'}
 online();window.addEventListener('online',online);window.addEventListener('offline',online);
 if(!localOnly){
- const beat=()=>{if(!closing)fetch('/api/ping',{method:'POST',keepalive:true}).catch(()=>{})};beat();setInterval(beat,15000);
- window.addEventListener('pageshow',beat);
  window.addEventListener('pagehide',event=>{
   if(event.persisted||closing)return;
-  // Browser fallback: a closing hint, not a command to kill a browser. The server allows a reload grace period.
+  // Best-effort last snapshot if the page reloads. Native closure saves explicitly.
   try{const raw=JSON.stringify(loaded);if(loaded&&new Blob([raw]).size<55000)navigator.sendBeacon('/api/state',new Blob([raw],{type:'application/json'}))}catch{}
-  try{if(!navigator.sendBeacon('/api/browser-close',''))fetch('/api/browser-close',{method:'POST',keepalive:true}).catch(()=>{})}catch{}
  });
 }
 const script=document.createElement('script');script.src='app.js';document.head.appendChild(script)

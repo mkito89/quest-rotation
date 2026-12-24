@@ -154,7 +154,7 @@ $('game-filter').oninput=renderGames;$('history-filter').oninput=renderHistory;$
 $('refresh-all').onclick=()=>refresh(true);
 $('sound').onclick=()=>{s.settings.sound=!s.settings.sound;save();sound('check');renderSettings()};
 for(const [id,key] of [['language','language'],['mode','mode'],['volume','volume'],['sound-setting','sound'],['online-setting','online']])$(id).onchange=e=>{const a=e.target;s.settings[key]=a.type==='checkbox'?a.checked:a.type==='range'?Number(a.value):a.value;save();render();if(key==='online'&&a.checked){syncCatalog();refresh();$('chartsRefresh').click()}};
-$('export').onclick=()=>download('QuestRotation2-backup-'+E.day()+'.json',JSON.stringify(s,null,2),'application/json');
+$('export').onclick=()=>download('QuestRotation-backup-'+E.day()+'.json',JSON.stringify(s,null,2),'application/json');
 $('import-backup').onclick=()=>$('backup-file').click();
 $('backup-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;if(f.size>16*1024*1024)throw Error();importData(JSON.parse(await f.text()))}catch{notify(t('Ungültiges Backup.','Invalid backup.'))}finally{e.target.value=''}};
 $('migrate').onclick=async()=>{try{if(s.games.length||s.plans.length)return;const r=await fetch('/api/legacy');if(!r.ok)throw Error();const raw=await r.json();if(!raw?.data){notify(t('Keine Beta-Daten gefunden.','No beta data found.'));return}importData(raw)}catch{notify(t('Beta-Import nicht möglich.','Beta import failed.'))}};

@@ -1,4 +1,4 @@
-name: Windows V2 Beta
+name: QuestRotation Windows Beta
 on:
   push:
     branches: [develop/v2]
@@ -42,9 +42,9 @@ jobs:
       - name: Test native V2.3 features
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation2.exe).Path -ArgumentList "--self-test23" -Wait -PassThru
+          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test23" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Native test failed: $($p.ExitCode)" }
-          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation2.exe).Path -ArgumentList "--self-test-shutdown" -Wait -PassThru
+          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test-shutdown" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Shutdown test failed: $($p.ExitCode)" }
       - name: Package V2
         shell: pwsh
@@ -52,13 +52,16 @@ jobs:
           $v = (Get-Content V2/VERSION -Raw).Trim()
           if ($v -notmatch '^2\.\d+\.\d+-beta\.\d+$') { throw 'Invalid version' }
           New-Item -ItemType Directory -Force package | Out-Null
-          if (-not (Test-Path V2/dist/QuestRotation2.exe)) { throw 'Missing executable' }
+          if (Test-Path V2/dist/QuestRotation2.exe) { throw "Legacy executable in package" }
+          if (-not (Test-Path V2/dist/QuestRotation.exe)) { throw 'Missing executable' }
           if (-not (Test-Path V2/dist/Microsoft.Web.WebView2.WinForms.dll)) { throw 'Missing WebView2 host' }
           if (-not (Get-ChildItem V2/dist -Recurse -Filter WebView2Loader.dll)) { throw 'Missing WebView2 loader' }
           Add-Type -AssemblyName System.Drawing
-          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path V2/dist/QuestRotation2.exe).Path)
+          $icon = [System.Drawing.Icon]::ExtractAssociatedIcon((Resolve-Path V2/dist/QuestRotation.exe).Path)
           if ($null -eq $icon) { throw 'Missing executable icon' }
           $icon.Dispose()
+          $info = (Get-Item V2/dist/QuestRotation.exe).VersionInfo
+          if ($info.ProductName -ne "QuestRotation" -or $info.OriginalFilename -ne "QuestRotation.exe") { throw "Unexpected executable identity" }
           Copy-Item V2/dist/* -Recurse -Destination package
           Copy-Item V2/README.md,V2/CHANGELOG.md -Destination package
           Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
@@ -66,7 +69,7 @@ jobs:
           "$hash  QuestRotation-Windows-$v.zip" | Set-Content "QuestRotation-Windows-$v.zip.sha256" -Encoding ascii
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestRotation2-Beta
+          name: QuestRotation-Beta
           path: |
             QuestRotation-Windows-*.zip
             QuestRotation-Windows-*.sha256
@@ -80,7 +83,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
-          name: QuestRotation2-Beta
+          name: QuestRotation-Beta
       - name: Publish new public V2 prerelease
         env:
           GH_TOKEN: ${{ github.token }}

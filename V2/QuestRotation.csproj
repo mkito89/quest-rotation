@@ -3,11 +3,11 @@
     <TargetFramework>net48</TargetFramework>
     <OutputType>WinExe</OutputType>
     <UseWindowsForms>true</UseWindowsForms>
-    <AssemblyName>QuestRotation2</AssemblyName>
+    <AssemblyName>QuestRotation</AssemblyName>
     <ApplicationIcon>Assets\QuestRotation.ico</ApplicationIcon>
     <Product>QuestRotation</Product>
     <Description>QuestRotation Desktop</Description>
-    <Version>2.4.0-beta.2</Version>
+    <Version>2.4.0-beta.3</Version>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>

@@ -13,7 +13,22 @@ internal sealed class QuestRotationWindow : Form
     readonly WebView2 web = new WebView2();
     readonly Uri start;
     readonly string profile;
-    public bool BrowserFallbackRequested { get; private set; }
+    readonly Label startup = new Label();
+    bool uiReady;
+    const string RuntimeUrl = "https://developer.microsoft.com/en-us/microsoft-edge/webview2/";
+
+    internal static bool CheckRuntime()
+    {
+        try {
+            if (!String.IsNullOrWhiteSpace(CoreWebView2Environment.GetAvailableBrowserVersionString())) return true;
+        } catch (WebView2RuntimeNotFoundException) { }
+        catch (Exception e) {
+            MessageBox.Show("QuestRotation konnte die WebView2 Runtime nicht prüfen. Entpacke die ZIP vollständig und prüfe die Runtime.\n\n"+e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            return false;
+        }
+        if (MessageBox.Show("Zum Starten von QuestRotation wird die Microsoft Edge WebView2 Runtime benötigt. Sie ist kostenlos.\n\nMöchtest du die offizielle Microsoft-Downloadseite öffnen? Starte QuestRotation nach der Installation erneut.","QuestRotation",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)==DialogResult.Yes) OpenExternal(RuntimeUrl);
+        return false;
+    }
     bool closeRequested, closeAccepted;
     bool IsClosing { get { return closeRequested || closeAccepted || IsDisposed || Disposing; } }
 
@@ -34,15 +49,28 @@ internal sealed class QuestRotationWindow : Form
         web.DefaultBackgroundColor = BackColor;
         web.Dock = DockStyle.Fill;
         Controls.Add(web);
+        startup.Text = "QuestRotation wird gestartet …";
+        startup.TextAlign = ContentAlignment.MiddleCenter;
+        startup.Font = new Font(Font.FontFamily, 15, FontStyle.Bold);
+        startup.ForeColor = Color.FromArgb(180, 242, 118);
+        startup.BackColor = BackColor;
+        startup.Dock = DockStyle.Fill;
+        Controls.Add(startup);
+        startup.BringToFront();
         Shown += Initialize;
     }
 
     async void Initialize(object sender, EventArgs e)
     {
         try {
-            var environment = await CoreWebView2Environment.CreateAsync(null, profile);
+            var deadline = Task.Delay(20000);
+            var create = CoreWebView2Environment.CreateAsync(null, profile);
+            if (await Task.WhenAny(create, deadline) != create) throw new TimeoutException("Die WebView2-Initialisierung hat zu lange gedauert.");
+            var environment = await create;
             if (IsClosing) return;
-            await web.EnsureCoreWebView2Async(environment);
+            var ensure = web.EnsureCoreWebView2Async(environment);
+            if (await Task.WhenAny(ensure, deadline) != ensure) throw new TimeoutException("Das Windows-Fenster konnte nicht rechtzeitig initialisiert werden.");
+            await ensure;
             if (IsClosing) return;
             var core = web.CoreWebView2;
             core.Settings.AreHostObjectsAllowed = false;
@@ -57,19 +85,27 @@ internal sealed class QuestRotationWindow : Form
                 args.Handled = true;
                 if (args.IsUserInitiated) OpenExternal(args.Uri);
             };
+            var navigation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            core.NavigationCompleted += (s, args) => { if (!uiReady) navigation.TrySetResult(args.IsSuccess); };
             core.Navigate(start.AbsoluteUri);
-        } catch {
+            if (await Task.WhenAny(navigation.Task, deadline) != navigation.Task || !await navigation.Task)
+                throw new IOException("Die lokale Oberfläche konnte nicht geladen werden.");
             if (IsClosing) return;
-            BrowserFallbackRequested = MessageBox.Show(this,
-                "Das integrierte Windows-Fenster konnte nicht gestartet werden. Soll QuestRotation vorübergehend im Browser geöffnet werden?\n\nFür das eigene Taskleisten-Symbol wird die Microsoft Edge WebView2 Runtime benötigt.",
-                "QuestRotation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
+            uiReady = true;
+            startup.Visible = false;
+            web.BringToFront();
+        } catch (Exception e) {
+            if (IsClosing) return;
+            MessageBox.Show(this,
+                "QuestRotation konnte nicht gestartet werden. Bitte prüfe, ob die ZIP vollständig entpackt ist und die Microsoft Edge WebView2 Runtime installiert bzw. aktuell ist. Starte die App anschließend erneut.\n\n"+e.Message,
+                "QuestRotation", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
-        if (!closeAccepted && !BrowserFallbackRequested && e.CloseReason == CloseReason.UserClosing) {
+        if (!closeAccepted && e.CloseReason == CloseReason.UserClosing) {
             e.Cancel = true;
             if (!closeRequested) {
                 closeRequested = true;
@@ -81,10 +117,10 @@ internal sealed class QuestRotationWindow : Form
 
     async void CloseGracefully()
     {
-        bool saved = false;
+        bool saved = !uiReady;
         try {
             web.Enabled = false;
-            var core = web.CoreWebView2;
+            var core = uiReady ? web.CoreWebView2 : null;
             if (core == null || !IsLocal(core.Source)) saved = true;
             else {
                 // Synchronous JSON snapshot from our own page, not an unresolved Promise.

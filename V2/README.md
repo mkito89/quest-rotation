@@ -1,17 +1,17 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.2`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.3`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
-- Windows executable: `QuestRotation2.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
-- Local port: 49165. Data: `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
+- Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
+- Local port: 49165. Data: `%LOCALAPPDATA%\QuestRotation\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
-- V2 uses an independent Windows window with the official QuestRotation icon and Microsoft Edge WebView2 Runtime. If WebView2 cannot open, the previous browser mode is available as an optional fallback. Extract the entire ZIP into one folder; do not move the EXE alone.
+- QuestRotation uses a native Windows window with its own icon and Microsoft Edge WebView2 Runtime. No browser fallback. If the runtime is missing, the app offers the official Microsoft download page; startup failures produce an explicit error and exit. Extract the entire ZIP before starting.
 
 ## Closing / Shutdown
 - Closing the native window captures the latest local state and saves it atomically (with timestamp protection), then explicitly disposes WebView2 and exits the local server. If persistence cannot be confirmed, choose to retry or explicitly accept closing. A shutdown-only six-second watchdog after the save/confirmation terminates only the QuestRotation host if teardown stalls; it never terminates Edge, Chrome, games or shared WebView2 processes.
-- Browser fallback provides a closing hint with a five-second reload grace period; if the hint is lost, the server exits after 90 seconds without authenticated activity. No browser process is killed. WebView2 profile caches are not deleted.
-- The real Windows window/file-lock scenario still needs a practical test. A dedicated automated native test validates atomic state writes and fallback timing; browser-level tests validate final snapshot and closing hints.
+- The previous desktop profile is moved once into the new neutral data directory (including backups and WebView2 storage). Existing new profiles are never overwritten. Close older versions and export a JSON backup before updating.
+- The real Windows window/file-lock scenario still needs a practical test. A dedicated automated native test validates atomic state writes and profile migration; frontend tests validate the final snapshot.
 
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.

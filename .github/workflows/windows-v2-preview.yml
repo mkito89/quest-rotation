@@ -62,6 +62,7 @@ jobs:
           $icon.Dispose()
           $info = (Get-Item V2/dist/QuestRotation.exe).VersionInfo
           if ($info.ProductName -ne "QuestRotation" -or $info.OriginalFilename -ne "QuestRotation.exe") { throw "Unexpected executable identity" }
+          if ($info.ProductVersion -ne $v) { throw "Executable product version $($info.ProductVersion) does not match VERSION $v" }
           Copy-Item V2/dist/* -Recurse -Destination package
           Copy-Item V2/README.md,V2/CHANGELOG.md -Destination package
           Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
@@ -89,10 +90,12 @@ jobs:
             $loader = Join-Path $testDir "runtimes/win-x64/native/WebView2Loader.dll"
             if (-not (Test-Path $loader) -or (Get-PEMachine $loader) -ne 0x8664) { throw "Missing x64 WebView2Loader.dll" }
           }
+          $p = Start-Process -FilePath $exe -WorkingDirectory $testDir -ArgumentList @("--self-test-version", $v) -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Packaged version/update/display self-test failed: $($p.ExitCode)" }
           $p = Start-Process -FilePath $exe -WorkingDirectory $testDir -ArgumentList "--self-test-webview2" -PassThru
           if (-not $p.WaitForExit(60000)) { Stop-Process -Id $p.Id -Force; throw "WebView2 smoke test timed out" }
           if ($p.ExitCode -ne 0) { throw "WebView2 smoke test failed: $($p.ExitCode)" }
-          Write-Host "Verified x64 EXE, x64 loader and actual WebView2 rendering from extracted ZIP."
+          Write-Host "Verified x64 EXE, x64 loader, version metadata, update comparison and rendered version in WebView2 from extracted ZIP."
 
       - uses: actions/upload-artifact@v4
         with:

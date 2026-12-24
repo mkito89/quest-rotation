@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.9`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.10`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -109,7 +109,7 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 - `node V2/tests/engine.cjs` from the repo root.
 - `V2\Build.cmd` on Windows with .NET 8 SDK and NuGet access.
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
-- Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
+- Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V2/VERSION also drives executable metadata, UI and update comparison; the extracted ZIP is tested against that version before publication. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
 ## Near-term roadmap / acceptance gates
 

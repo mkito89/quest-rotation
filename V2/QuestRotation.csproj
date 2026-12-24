@@ -11,7 +11,9 @@
     <ApplicationIcon>Assets\QuestRotation.ico</ApplicationIcon>
     <Product>QuestRotation</Product>
     <Description>QuestRotation Desktop</Description>
-    <Version>2.4.0-beta.5</Version>
+    <!-- Single source of truth for release tag, product metadata and runtime display. -->
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/VERSION').Trim())</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <DefaultItemExcludes>$(DefaultItemExcludes);dist/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>

@@ -34,8 +34,31 @@ internal static partial class QuestRotation
     static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
     static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
         {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+    internal static string CurrentVersion {
+        get {
+            var info=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(),typeof(AssemblyInformationalVersionAttribute));
+            if(info==null||ReleaseOrder("v"+info.InformationalVersion)<0)throw new InvalidOperationException("Invalid build version");
+            return info.InformationalVersion;
+        }
+    }
+    internal static string ReadIndexHtml()
+    {
+        using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html"),Utf8))
+            return reader.ReadToEnd().Replace("__QR_APP_VERSION__",CurrentVersion);
+    }
+    static int VersionSelfTest(string expected)
+    {
+        if(CurrentVersion!=expected)return 31;
+        if(FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location).ProductVersion!=expected)return 32;
+        var html=ReadIndexHtml();
+        if(!html.Contains("id=\"app-version\">Version "+expected+"</")||html.Contains("__QR_APP_VERSION__"))return 33;
+        if(ShouldOfferUpdate("v"+expected)||ShouldOfferUpdate("invalid")||ShouldOfferUpdate("v1.0.0"))return 34;
+        if(!ShouldOfferUpdate("v9999.0.0"))return 35;
+        return 0;
+    }
     [STAThread] static void Main(string[] args)
     {
+        if(args.Length==2&&args[0]=="--self-test-version"){Environment.Exit(VersionSelfTest(args[1]));return;}
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
         if(args.Length==1&&args[0]=="--self-test-webview2"){Environment.Exit(QuestRotationWindow.WebViewSmokeTest());return;}
         if(args.Length==1&&args[0]=="--self-test-shutdown"){Environment.Exit(ShutdownSelfTest());return;}
@@ -176,6 +199,7 @@ internal static partial class QuestRotation
                 if(r.Path=="/api/steam/library"&&r.Method=="GET"){SteamInstalled(stream);return;}
                 if(r.Path=="/api/steam/launch"&&r.Method=="POST"){SteamLaunch(stream,r);return;}
                 string file;if(r.Method!="GET"||!Assets.TryGetValue(r.Path,out file)){Text(stream,404,"Not found");return;}
+                if(file=="index.html"){Reply(stream,200,"text/html; charset=utf-8",Utf8.GetBytes(ReadIndexHtml()),"");return;}
                 using(Stream asset=Assembly.GetExecutingAssembly().GetManifestResourceStream(file)){
                     if(asset==null){Text(stream,404,"Not found");return;}
                     using(MemoryStream m=new MemoryStream()){asset.CopyTo(m);string type=file.EndsWith(".png")?"image/png":file.EndsWith(".html")?"text/html":file.EndsWith(".css")?"text/css":"application/javascript";Reply(stream,200,type=="image/png"?type:type+"; charset=utf-8",m.ToArray(),"");}

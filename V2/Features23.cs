@@ -81,6 +81,7 @@ internal static partial class QuestRotation
         var m=ReleaseTag.Match(tag??"");if(!m.Success)return -1;
         return long.Parse(m.Groups[1].Value)*1000000000000L+long.Parse(m.Groups[2].Value)*100000000L+long.Parse(m.Groups[3].Value)*10000L+(m.Groups[4].Success?long.Parse(m.Groups[4].Value):9999L);
     }
+    static bool ShouldOfferUpdate(string tag){return ReleaseOrder(tag)>ReleaseOrder("v"+CurrentVersion);}
     static void UpdateCheck(Stream stream)
     {
         var bytes=FetchBytes("https://api.github.com/repos/mkito89/quest-rotation/releases?per_page=20",2*1024*1024,6000);
@@ -94,7 +95,7 @@ internal static partial class QuestRotation
                 best=order;latest=tag;
             }
             if(latest==null){Text(stream,502,"No releases");return;}
-            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=best>ReleaseOrder("v2.4.0-beta.5")});
+            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=ShouldOfferUpdate(latest),current=CurrentVersion});
             Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
         }catch{Text(stream,502,"Invalid release data");}
     }
@@ -133,6 +134,7 @@ internal static partial class QuestRotation
         if(CoverUrl("https://cdn.cloudflare.steamstatic.com/steam/apps/731/header.jpg","730")||CoverUrl("https://example.com/steam/apps/730/header.jpg","730"))return 2;
         if(ImageType(new byte[12])!=null||ImageType(new byte[]{255,216,255,0,0,0,0,0,0,0,0,0})!="image/jpeg")return 3;
         if(ReleaseOrder("v2.3.0-beta.1")<=ReleaseOrder("v2.0.0-beta.4")||ReleaseOrder("v2.3.0")<=ReleaseOrder("v2.3.0-beta.1")||ReleaseOrder("invalid")!=-1)return 4;
+        if(ReleaseOrder("v2.4.0-beta.10")<=ReleaseOrder("v2.4.0-beta.9"))return 6;
         if(SafeObsText("<script>",100)!="&lt;script&gt;")return 5;
         return 0;
     }

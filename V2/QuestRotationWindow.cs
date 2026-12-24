@@ -57,10 +57,11 @@ internal sealed class QuestRotationWindow : Form
                         await control.EnsureCoreWebView2Async(environment);
                         var navigation = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
                         control.CoreWebView2.NavigationCompleted += (s, n) => navigation.TrySetResult(n.IsSuccess);
-                        control.NavigateToString("<html><body>QuestRotation smoke test</body></html>");
+                        // Render the same embedded HTML and version substitution as the actual app.
+                        control.NavigateToString(QuestRotation.ReadIndexHtml());
                         if (!await navigation.Task) { result = 14; return; }
-                        string rendered = await control.CoreWebView2.ExecuteScriptAsync("document.body.innerText");
-                        result = rendered == "\"QuestRotation smoke test\"" ? 0 : 15;
+                        string rendered = await control.CoreWebView2.ExecuteScriptAsync("document.getElementById(\'app-version\').textContent");
+                        result = rendered == "\"Version "+QuestRotation.CurrentVersion+"\"" ? 0 : 15;
                     } catch (Exception ex) {
                         System.Diagnostics.Trace.WriteLine(ex.ToString());
                         result = 16;

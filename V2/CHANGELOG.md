@@ -1,3 +1,10 @@
+# QuestRotation – 2.4.0-beta.10 · Versions-Hotfix
+
+- Korrigiert die veraltete Beta-5-Versionsanzeige und den fälschlichen Update-Hinweis in den letzten Betas.
+- Versionsanzeige, Update-Vergleich, Windows-EXE-Metadaten und Release-Paket nutzen automatisch dieselbe Versionsnummer aus `V2/VERSION`.
+- Der Release-Build prüft die Versionsnummer in der entpackten EXE, die Update-Logik und die gerenderte Oberfläche. Alle Challenges und Spielstände bleiben unverändert.
+- English: fixes stale beta.5 version display and repeated update notice; a single build version drives metadata, UI and updater, verified in the extracted ZIP.
+
 # QuestRotation – 2.4.0-beta.9 · Challenges für alle Games
 
 - **Customized Challenges** für Spiele mit einem passenden Spielprofil; **Generic Challenges** für alle anderen Titel. Beide sind direkt in der Bibliothek und in der Rotation gekennzeichnet und nutzen dieselbe XP-Logik.

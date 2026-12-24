@@ -143,7 +143,7 @@ function command(i,env,ctx) {
       return response("💡 **Feedback**\n"+(german?"Was würdest du verbessern, und warum? Teile deine Idee im vorgesehenen Kanal oder GitHub-Issue.":"What would you improve and why? Share your idea in the designated channel or GitHub issue."),
         links(linkButton(german?"Vorschlag einreichen":"Submit suggestion",url)));
     }
-    case "help":return response("✦ **Quest Rotation Bot**\n/download – "+(german?"Windows-Beta":"Windows beta")+"\n/challenge – "+(german?"kleines freiwilliges Gaming-Ziel":"small optional gaming goal")+"\n/steam – Steam Top 5\n/roadmap – "+(german?"Entwicklungsplanung":"development plans")+"\n/bug – "+(german?"Fehler melden":"report a bug")+"\n/feedback – "+(german?"Vorschlag teilen":"share feedback")+"\n/help – "+(german?"Übersicht":"help"));
+    case "help":return response("✦ **Quest Rotation Bot**\n/download – "+(german?"Windows-Beta":"Windows beta")+"\n/challenge – "+(german?"kleines freiwilliges Gaming-Ziel":"small optional gaming goal")+"\n/steam – Steam Top 5\n/roadmap – "+(german?"Entwicklungsplanung":"development plans")+"\n/bug – "+(german?"Fehler melden":"report a bug")+"\n/feedback – "+(german?"Vorschlag teilen":"share feedback")+"\n/help – "+(german?"Übersicht":"help")+"\n\n"+(german?"Datenschutzrichtlinie: ":"Privacy policy: ")+"https://quest-rotation.pages.dev/privacy.html");
     default:return response(german?"Unbekannter Befehl. Nutze /help.":"Unknown command. Use /help.");
   }
 }

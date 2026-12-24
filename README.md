@@ -64,6 +64,9 @@ Das eigene Windows-Fenster benötigt Microsoft Edge WebView2 Runtime. Falls sie 
 
 ## Lokal, unabhängig und fair
 
+[Datenschutzerklärung / Privacy policy (DE/EN)](https://quest-rotation.pages.dev/privacy.html) · [Textfassung / Text version](PRIVACY.md)
+
+
 - Dein V2-Fortschritt, deine XP und History liegen lokal unter `%LOCALAPPDATA%\QuestRotation\Data`. Das bisherige Desktop-Profil wird einmalig verschoben, wenn noch kein neues Profil existiert. V1 bleibt getrennt; die Übernahme von V1-Daten erfolgt auf ausdrücklichen Wunsch. JSON-Backup und Wiederherstellung sind verfügbar.
 - Steam-Import liest lokal installierte Spiele. Es sind weder Steam-Login noch API-Key erforderlich; die gesamte gekaufte Steam-Bibliothek wird nicht ausgelesen.
 - Bei Online-Recherche werden Spielnamen an öffentliche Quellen übermittelt. Abhängig von der Verfügbarkeit können Steam, Reddit-RSS, News und Wikipedia genutzt werden. Generierte bzw. lokale Vorschläge sind keine verifizierten Live-Twitch-Trends.

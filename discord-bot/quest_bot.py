@@ -218,6 +218,8 @@ def ensure_setup(api, guild, bot):
             ids[name] = channel["id"]
             if name in MESSAGES:
                 post_once(api, channel["id"], bot, "QR:init:" + name + ":v1", MESSAGES[name])
+                if name in ("welcome", "rules"):
+                    post_once(api, channel["id"], bot, "QR:privacy:v1", "**Datenschutz / Privacy policy (DE/EN)**\n"+"https://quest-rotation.pages.dev/privacy.html"+"\nKeine persönlichen Daten in öffentlichen Kanälen. / Please do not share personal data in public channels.")
     # Never send alerts to a channel unless all explicit overwrites were validated.
     if "automod-alerts" not in ids:
         print("SKIP AutoMod: no verified private alert channel.")

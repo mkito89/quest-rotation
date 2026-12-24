@@ -3,7 +3,7 @@
          xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
          xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
          IgnorableNamespaces="uap rescap">
-  <Identity Name="QuestRotation.QuestRotation" Publisher="CN=BA9C55EA-4D50-4719-90F6-8EF06E6F39FF" Version="2.4.4.0" ProcessorArchitecture="x64"/>
+  <Identity Name="QuestRotation.QuestRotation" Publisher="CN=BA9C55EA-4D50-4719-90F6-8EF06E6F39FF" Version="2.4.5.0" ProcessorArchitecture="x64"/>
   <Properties>
     <DisplayName>QuestRotation</DisplayName>
     <PublisherDisplayName>QuestRotation</PublisherDisplayName>

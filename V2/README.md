@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.4`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.5`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -8,6 +8,10 @@ Version: `2.4.0-beta.4`. The current beta is deliberately isolated from the publ
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
 - QuestRotation uses a native Windows window with its own icon and Microsoft Edge WebView2 Runtime. No browser fallback. If the runtime is missing, the app offers the official Microsoft download page; startup failures produce an explicit error and exit. Extract the entire ZIP before starting.
+
+## Datenschutz / Privacy
+
+[Datenschutzerklärung / Privacy policy (DE/EN)](https://quest-rotation.pages.dev/privacy.html). Die App speichert deinen Spielstand lokal; optionale Online-Anfragen sind in den Einstellungen abschaltbar. / Your save is local; online requests can be disabled in Settings.
 
 ## Closing / Shutdown
 - Closing the native window captures the latest local state and saves it atomically (with timestamp protection), then explicitly disposes WebView2 and exits the local server. If persistence cannot be confirmed, choose to retry or explicitly accept closing. A shutdown-only six-second watchdog after the save/confirmation terminates only the QuestRotation host if teardown stalls; it never terminates Edge, Chrome, games or shared WebView2 processes.

@@ -28,6 +28,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/challenges.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/shutdown.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test Steam parser
         shell: cmd
         run: Test.cmd
@@ -42,6 +44,8 @@ jobs:
         run: |
           $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation2.exe).Path -ArgumentList "--self-test23" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Native test failed: $($p.ExitCode)" }
+          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation2.exe).Path -ArgumentList "--self-test-shutdown" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Shutdown test failed: $($p.ExitCode)" }
       - name: Package V2
         shell: pwsh
         run: |

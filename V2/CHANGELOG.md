@@ -1,3 +1,12 @@
+# QuestRotation – 2.4.0-beta.2 · Shutdown & Reliability
+
+- Beim Schließen des nativen Fensters letzten lokalen Spielstand sichern, WebView2 explizit freigeben, lokalen Server beenden und Prozess verlassen. Falls der Schreibvorgang nicht bestätigt werden kann, fragt die App nach; die vorhandene lokale Sicherung bleibt bestehen.
+- Ein auf den eigenen Prozess begrenzter 6-Sekunden-Notausstieg greift erst nach Speicherbestätigung bzw. ausdrücklicher Schließentscheidung. Keine anderen Edge-, Chrome-, WebView2- oder Spielprozesse werden beendet.
+- Browser-Ersatzmodus: Schließhinweis mit 5 Sekunden Reload-Karenz, sonst spätestens nach 90 Sekunden ohne authentifizierte Aktivität. Kein Beenden fremder Browserprozesse.
+- Automatisierte Tests für Snapshot, Zeitstempel, Backup und Schließhinweise. Praxisprüfung des Windows-Dateilocks noch erforderlich.
+
+English: explicit graceful WebView2 disposal, final local state snapshot and atomic save, bounded host-only shutdown fallback, browser close hint and shorter idle timeout. No other processes are terminated.
+
 # QuestRotation – 2.4.0-beta.1 · Challenge Overhaul
 
 ## Deutsch

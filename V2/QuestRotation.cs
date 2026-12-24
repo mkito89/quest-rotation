@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
@@ -23,6 +23,12 @@ internal static partial class QuestRotation
     static readonly JavaScriptSerializer Json = new JavaScriptSerializer { MaxJsonLength = 16*1024*1024, RecursionLimit = 100 };
     static string token;
     static long last;
+    static long browserCloseAt;
+    static TcpListener shutdownServer;
+    static string shutdownInstance;
+    static volatile bool shuttingDown;
+    const int BrowserIdleSeconds = 90;
+    const int BrowserCloseGraceSeconds = 5;
     static volatile QuestRotationWindow activeWindow;
     static volatile bool browserFallback;
     [DllImport("shell32.dll", CharSet=CharSet.Unicode)]
@@ -34,15 +40,43 @@ internal static partial class QuestRotation
     [STAThread] static void Main(string[] args)
     {
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
+        if(args.Length==1&&args[0]=="--self-test-shutdown"){Environment.Exit(ShutdownSelfTest());return;}
         try {
             SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop.V2");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Run();
-        } catch(Exception e) { MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error); }
+            Environment.Exit(0);
+        } catch(Exception e) { MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error); Environment.Exit(1); }
     }
     static string Quote(string s) { return "\""+s.Replace("\"","\\\"")+"\""; }
-    static void Touch(){Interlocked.Exchange(ref last,DateTime.UtcNow.Ticks);}
+    static void Touch(){Interlocked.Exchange(ref last,DateTime.UtcNow.Ticks);Interlocked.Exchange(ref browserCloseAt,0);}
+    static bool BrowserShouldExit(long now,long touched,long closing)
+    {
+        return (closing>0&&now-closing>=TimeSpan.FromSeconds(BrowserCloseGraceSeconds).Ticks)||now-touched>=TimeSpan.FromSeconds(BrowserIdleSeconds).Ticks;
+    }
+    static void ReleaseServer()
+    {
+        var server=Interlocked.Exchange(ref shutdownServer,null);
+        if(server==null)return;
+        // Delete the instance marker while our listener still owns the port.
+        try{if(shutdownInstance!=null)File.Delete(shutdownInstance);}catch{}
+        try{server.Stop();}catch{}
+    }
+    internal static void BeginNativeShutdown()
+    {
+        if(shuttingDown)return;
+        shuttingDown=true;
+        // The last snapshot has been saved or the user explicitly accepted closing without confirmation.
+        // A stuck COM/WebView teardown must not leave the host alive indefinitely. Never terminate Edge or other apps.
+        var watchdog=new Thread(()=>{
+            Thread.Sleep(6000);
+            try{Process.GetCurrentProcess().Kill();}catch{Environment.Exit(0);}
+        }){IsBackground=true,Name="QuestRotation shutdown watchdog"};
+        watchdog.Start();
+        activeWindow=null;
+        // Keep the port reserved until disposal completes; a new instance cannot race pending disk writes.
+    }
     static void OpenApp(string url)
     {
         string pf=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),pfx=Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86);
@@ -68,12 +102,13 @@ internal static partial class QuestRotation
         string instance=Path.Combine(Data,"instance.txt");
         TcpListener server=new TcpListener(IPAddress.Loopback,Port);
         try {server.Start();} catch(SocketException){if(Existing(instance))return;throw new Exception("Der lokale Port "+Port+" ist bereits belegt. Bitte schliesse die andere Anwendung.");}
+        shutdownServer=server;shutdownInstance=instance;
+        try {
         byte[] rnd=new byte[32];using(var gen=new System.Security.Cryptography.RNGCryptoServiceProvider())gen.GetBytes(rnd);
         token=BitConverter.ToString(rnd).Replace("-","").ToLowerInvariant();File.WriteAllText(instance,token,Utf8);
         ServicePointManager.DefaultConnectionLimit=12;
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
         Touch();
-        try {
             var listener = new Thread(() => {
                 try {
                     while(true) {
@@ -93,10 +128,10 @@ internal static partial class QuestRotation
             if(browserFallback) {
                 Touch();
                 OpenApp(url);
-                while(DateTime.UtcNow.Ticks-Interlocked.Read(ref last)<TimeSpan.FromMinutes(3).Ticks)
+                while(!BrowserShouldExit(DateTime.UtcNow.Ticks,Interlocked.Read(ref last),Interlocked.Read(ref browserCloseAt)))
                     Thread.Sleep(100);
             }
-        }finally{server.Stop();try{File.Delete(instance);}catch{}}
+        }finally{ReleaseServer();}
     }
     sealed class Request { public string Method,Path,Query; public Dictionary<string,string> Headers=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);public byte[] Body; }
     static string ReadLine(Stream s,int limit)
@@ -136,6 +171,7 @@ internal static partial class QuestRotation
                 if(ObsRead(stream,r))return;
                 if(!Authorized(r)){Text(stream,403,"Bitte starte QuestRotation ueber die Verknuepfung.");return;}
                 if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
+                if(shuttingDown){Text(stream,503,"QuestRotation is closing");return;}
                 Touch();
                 if(r.Path=="/api/activate"&&r.Method=="POST"){
                     var window=activeWindow;
@@ -144,6 +180,10 @@ internal static partial class QuestRotation
                     Reply(stream,204,"text/plain",new byte[0],"");return;
                 }
                 if(r.Path=="/api/ping"&&r.Method=="POST"){Reply(stream,204,"text/plain",new byte[0],"");return;}
+                if(r.Path=="/api/browser-close"&&r.Method=="POST"){
+                    if(browserFallback)Interlocked.Exchange(ref browserCloseAt,DateTime.UtcNow.Ticks);
+                    Reply(stream,204,"text/plain",new byte[0],"");return;
+                }
                 if(r.Path=="/api/legacy"&&r.Method=="GET"){Legacy(stream);return;}
                 if(r.Path=="/api/state"){State(stream,r);return;}
                 if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
@@ -170,22 +210,51 @@ internal static partial class QuestRotation
         byte[] body=File.Exists(path)&&new FileInfo(path).Length<=16*1024*1024?File.ReadAllBytes(path):Utf8.GetBytes("null");
         Reply(stream,200,"application/json; charset=utf-8",body,"");
     }
+    // Disk writes share the same lock and timestamp rules for HTTP saves and the final native snapshot.
+    static bool PersistStateEnvelope(string path,byte[] body)
+    {
+        Dictionary<string,object> data;
+        try{if(body==null||body.Length>16*1024*1024)return false;data=ParseJson(Utf8.GetString(body));if(SavedAt(data)<=0||!(data["data"] is Dictionary<string,object>))return false;}catch{return false;}
+        lock(StateLock){
+            if(File.Exists(path)){try{if(SavedAt(ParseJson(File.ReadAllText(path,Utf8)))>=SavedAt(data))return true;}catch{File.Copy(path,path+".corrupt-"+DateTime.Now.ToString("yyyyMMddHHmmss"),true);}}
+            string temp=path+".tmp";File.WriteAllBytes(temp,body);
+            if(File.Exists(path))File.Replace(temp,path,path+".bak",true);else File.Move(temp,path);
+            return true;
+        }
+    }
+    internal static bool PersistFinalSnapshot(string json)
+    {
+        if(json=="null")return true; // UI not yet initialized; no new state to save.
+        try{return !String.IsNullOrEmpty(json)&&PersistStateEnvelope(StatePath,Utf8.GetBytes(json));}catch{return false;}
+    }
     static void State(Stream stream,Request r)
     {
-        lock(StateLock){
-            if(r.Method=="GET"){byte[] body=Utf8.GetBytes("null");
+        if(r.Method=="GET"){
+            byte[] body=Utf8.GetBytes("null");lock(StateLock){
                 if(File.Exists(StatePath)) {
                     try { string raw=File.ReadAllText(StatePath,Utf8); if(SavedAt(ParseJson(raw))<=0)throw new Exception();body=Utf8.GetBytes(raw); }
                     catch { if(File.Exists(StatePath+".bak")) { string raw=File.ReadAllText(StatePath+".bak",Utf8);if(SavedAt(ParseJson(raw))>0)body=Utf8.GetBytes(raw);else throw new Exception("Invalid backup"); } else throw; }
-                }Reply(stream,200,"application/json; charset=utf-8",body,"");return;}
-            if(r.Method!="POST"){Text(stream,400,"Method");return;}
-            Dictionary<string,object> data;
-            try{data=ParseJson(Utf8.GetString(r.Body));if(SavedAt(data)<=0||!(data["data"] is Dictionary<string,object>))throw new Exception();}catch{Text(stream,400,"Invalid state");return;}
-            if(File.Exists(StatePath)){try{if(SavedAt(ParseJson(File.ReadAllText(StatePath,Utf8)))>=SavedAt(data)){Reply(stream,204,"text/plain",new byte[0],"");return;}}catch{File.Copy(StatePath,StatePath+".corrupt-"+DateTime.Now.ToString("yyyyMMddHHmmss"),true);}}
-            string temp=StatePath+".tmp";File.WriteAllBytes(temp,r.Body);
-            if(File.Exists(StatePath))File.Replace(temp,StatePath,StatePath+".bak",true);else File.Move(temp,StatePath);
-            Reply(stream,204,"text/plain",new byte[0],"");
+                }
+            }
+            Reply(stream,200,"application/json; charset=utf-8",body,"");return;
         }
+        if(r.Method!="POST"){Text(stream,400,"Method");return;}
+        if(!PersistStateEnvelope(StatePath,r.Body)){Text(stream,400,"Invalid state");return;}
+        Reply(stream,204,"text/plain",new byte[0],"");
+    }
+    static int ShutdownSelfTest()
+    {
+        string dir=Path.Combine(Path.GetTempPath(),"QuestRotation-shutdown-test-"+Guid.NewGuid().ToString("N"));
+        try{
+            Directory.CreateDirectory(dir);string path=Path.Combine(dir,"state.json");
+            byte[] first=Utf8.GetBytes("{\"savedAt\":10,\"data\":{\"xp\":100}}"),final=Utf8.GetBytes("{\"savedAt\":20,\"data\":{\"xp\":200}}");
+            if(!PersistStateEnvelope(path,first)||!PersistStateEnvelope(path,final)||!PersistStateEnvelope(path,first))return 1;
+            if(File.ReadAllText(path,Utf8)!=Utf8.GetString(final)||File.ReadAllText(path+".bak",Utf8)!=Utf8.GetString(first))return 2;
+            if(PersistStateEnvelope(path,Utf8.GetBytes("{}"))||File.ReadAllText(path,Utf8)!=Utf8.GetString(final))return 3;
+            long now=DateTime.UtcNow.Ticks;
+            if(BrowserShouldExit(now,now,0)||BrowserShouldExit(now,now,now-TimeSpan.FromSeconds(4).Ticks)||!BrowserShouldExit(now,now,now-TimeSpan.FromSeconds(5).Ticks)||!BrowserShouldExit(now,now-TimeSpan.FromSeconds(90).Ticks,0))return 4;
+            return 0;
+        }catch{return 5;}finally{try{Directory.Delete(dir,true);}catch{}}
     }
     static void SteamInstalled(Stream stream)
     {

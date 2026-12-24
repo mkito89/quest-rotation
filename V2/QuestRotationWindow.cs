@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -13,6 +14,8 @@ internal sealed class QuestRotationWindow : Form
     readonly Uri start;
     readonly string profile;
     public bool BrowserFallbackRequested { get; private set; }
+    bool closeRequested, closeAccepted;
+    bool IsClosing { get { return closeRequested || closeAccepted || IsDisposed || Disposing; } }
 
     internal QuestRotationWindow(string url, string data)
     {
@@ -38,9 +41,9 @@ internal sealed class QuestRotationWindow : Form
     {
         try {
             var environment = await CoreWebView2Environment.CreateAsync(null, profile);
-            if (IsDisposed || Disposing) return;
+            if (IsClosing) return;
             await web.EnsureCoreWebView2Async(environment);
-            if (IsDisposed || Disposing) return;
+            if (IsClosing) return;
             var core = web.CoreWebView2;
             core.Settings.AreHostObjectsAllowed = false;
             core.Settings.IsWebMessageEnabled = false;
@@ -56,12 +59,56 @@ internal sealed class QuestRotationWindow : Form
             };
             core.Navigate(start.AbsoluteUri);
         } catch {
-            if (IsDisposed || Disposing) return;
+            if (IsClosing) return;
             BrowserFallbackRequested = MessageBox.Show(this,
                 "Das integrierte Windows-Fenster konnte nicht gestartet werden. Soll QuestRotation vorübergehend im Browser geöffnet werden?\n\nFür das eigene Taskleisten-Symbol wird die Microsoft Edge WebView2 Runtime benötigt.",
                 "QuestRotation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes;
             Close();
         }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (!closeAccepted && !BrowserFallbackRequested && e.CloseReason == CloseReason.UserClosing) {
+            e.Cancel = true;
+            if (!closeRequested) {
+                closeRequested = true;
+                BeginInvoke((Action)(() => CloseGracefully()));
+            }
+        }
+        base.OnFormClosing(e);
+    }
+
+    async void CloseGracefully()
+    {
+        bool saved = false;
+        try {
+            web.Enabled = false;
+            var core = web.CoreWebView2;
+            if (core == null || !IsLocal(core.Source)) saved = true;
+            else {
+                // Synchronous JSON snapshot from our own page, not an unresolved Promise.
+                var snapshot = core.ExecuteScriptAsync("window.questDesktop && window.questDesktop.prepareClose ? window.questDesktop.prepareClose() : null");
+                if (await Task.WhenAny(snapshot, Task.Delay(2500)) == snapshot) {
+                    string json = await snapshot;
+                    var persist = Task.Run(() => QuestRotation.PersistFinalSnapshot(json));
+                    if (await Task.WhenAny(persist, Task.Delay(2500)) == persist) saved = await persist;
+                }
+            }
+        } catch { }
+        if (IsDisposed || Disposing) return;
+        if (!saved && MessageBox.Show(this,
+            "Der letzte Spielstand konnte nicht sicher auf der Festplatte bestätigt werden. Schließen und die vorhandene lokale Sicherung verwenden?\n\nNein: Fenster offen lassen und erneut versuchen.",
+            "QuestRotation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) {
+            try { var core = web.CoreWebView2; if (core != null && IsLocal(core.Source)) _ = core.ExecuteScriptAsync("window.questDesktop && window.questDesktop.resumeAfterClose && window.questDesktop.resumeAfterClose()"); } catch { }
+            closeRequested = false;
+            web.Enabled = true;
+            return;
+        }
+        closeAccepted = true;
+        QuestRotation.BeginNativeShutdown();
+        try { Controls.Remove(web); web.Dispose(); } catch { }
+        Close();
     }
 
     bool IsLocal(string url)
@@ -81,10 +128,10 @@ internal sealed class QuestRotationWindow : Form
 
     internal void BringToFrontFromServer()
     {
-        if (IsDisposed || Disposing || !IsHandleCreated) return;
+        if (IsClosing || !IsHandleCreated) return;
         try {
             BeginInvoke((Action)(() => {
-                if (IsDisposed || Disposing) return;
+                if (IsClosing) return;
                 if (WindowState == FormWindowState.Minimized) WindowState = FormWindowState.Normal;
                 Activate();
             }));

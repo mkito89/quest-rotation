@@ -94,7 +94,7 @@ internal static partial class QuestRotation
                 best=order;latest=tag;
             }
             if(latest==null){Text(stream,502,"No releases");return;}
-            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=best>ReleaseOrder("v2.4.0-beta.4")});
+            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=best>ReleaseOrder("v2.4.0-beta.5")});
             Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
         }catch{Text(stream,502,"Invalid release data");}
     }

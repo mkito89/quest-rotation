@@ -1,3 +1,9 @@
+# QuestRotation – 2.4.0-beta.5 · Privacy Update
+
+- Neue deutsch- und englischsprachige [Datenschutzrichtlinie](https://quest-rotation.pages.dev/privacy.html) direkt in den Einstellungen verlinkt.
+- Transparente Hinweise zu Online-Anfragen und lokaler Spielstandspeicherung. Keine Änderung der Spielstandslogik, kein Tracking hinzugefügt.
+- English: privacy policy link in Settings, explicit online data-flow notice. Existing local saves and gameplay are unchanged.
+
 # QuestRotation – 2.4.0-beta.4 · Windows Startup Hotfix
 
 - Behebt die in Beta.3 nachgewiesene Architektur-Inkompatibilität: Die AnyCPU-EXE konnte auf 64-Bit-Windows einen ausschließlich x86-kompilierten WebView2-Loader laden (HRESULT 0x8007000B).

@@ -31,6 +31,9 @@ Windows 10/11 mit .NET Framework 4.x und einem aktuellen Edge oder Chrome (anson
 
 ## Daten und Datenschutz
 
+[Aktuelle Datenschutzerklärung / Privacy policy (DE/EN)](https://quest-rotation.pages.dev/privacy.html)
+
+
 - Die Beta beginnt mit leerer Spielebibliothek und getrenntem Speicher: `%LOCALAPPDATA%\Quest Rotation Beta\Data`. Die frühere 1.3-Version bleibt unverändert.
 - Fortschritt, Punkte und Historie werden lokal gespeichert. Das Programm startet einen Server ausschließlich auf `127.0.0.1:49164` und verwendet ein zufälliges Sitzungstoken. Nach etwa drei Minuten Inaktivität beendet er sich.
 - Import und lokale Challenges funktionieren offline. Es werden nur die ausgewählten Namen und App-IDs in der lokalen Quest-Rotation-Bibliothek gespeichert, keine Steam-Kontodaten oder Installationspfade.

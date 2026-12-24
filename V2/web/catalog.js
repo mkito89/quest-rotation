@@ -6,7 +6,7 @@ const normalize=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300
 const q=(type,difficulty,minutes,title,description)=>({type,difficulty,minutes,title,description,quality:'game'});
 const W=(m,t,d)=>q('win','normal',m,t,d), H=(m,t,d)=>q('win','hard',m,t,d);
 const P=(m,t,d)=>q('progress','easy',m,t,d), S=(m,t,d)=>q('skill','normal',m,t,d), X=(m,t,d)=>q('experiment','normal',m,t,d), D=(m,t,d)=>q('discovery','easy',m,t,d);
-const profiles=[
+const legacyProfiles=[
  {names:['Path of Exile 2','PoE2','PoE 2'],ids:['2694490'],quests:[
  P(20,'Self-Found Upgrade','Finde oder crafte ein Ausrüstungsteil mit einem für deinen Build nützlichen Wert. Kein Handel nötig; ein brauchbares Item reicht.'),
  W(30,'Map-Clear','Schließe eine für deinen Build erreichbare Waystone-Map ab. In der Kampagne: besiege stattdessen einen Gebiets-Boss.'),
@@ -322,6 +322,32 @@ const profiles=[
  S(15,'Ki Management','Gewinne einen Kampf und führe mindestens eine erfolgreiche Spezialattacke aus.')]},
 
 ];
+// A reviewed catalog is data, never executable remote code. A full valid snapshot replaces the reviewed packs atomically.
+const bundled=typeof module==='object'?require('./catalog24-data.js'):globalThis.QRCatalogData;
+let revision=0;let profiles=[];
+const validText=(v,max)=>typeof v==='string'&&v.trim().length>0&&v.length<=max;
+function validSnapshot(data){
+ if(!data||data.schema!==1||!Number.isSafeInteger(data.revision)||data.revision<1||!Array.isArray(data.profiles)||!data.profiles.length||data.profiles.length>200)return false;
+ const names=new Set(),ids=new Set();
+ for(const p of data.profiles){
+  if(!p||!Array.isArray(p.names)||!p.names.length||p.names.length>15||!Array.isArray(p.ids)||p.ids.length>10||!Array.isArray(p.quests)||p.quests.length<5||p.quests.length>60)return false;
+  for(const name of p.names){if(!validText(name,160)||!normalize(name)||names.has(normalize(name)))return false;names.add(normalize(name))}
+  for(const id of p.ids){if(typeof id!=='string'||!/^([1-9]\d{0,9})$/.test(id)||ids.has(id))return false;ids.add(id)}
+  const titles=new Set();for(const q of p.quests){
+   if(!q||q.quality!=='game'||q.revision!==data.revision||!validText(q.title,160)||!validText(q.description,1000)||!validText(q.anchor,100)||!validText(q.requirement,200)||titles.has(normalize(q.title))||!['win','skill','progress','discovery','experiment'].includes(q.type)||!['easy','normal','hard'].includes(q.difficulty)||!Number.isInteger(q.minutes)||q.minutes<1||q.minutes>60)return false;
+   try{const u=new URL(q.source?.url);if(u.protocol!=='https:'||u.username||u.password||!validText(q.source.provider,60)||q.source.kind!=='mechanic')return false}catch{return false}titles.add(normalize(q.title));
+  }
+ }
+ return true;
+}
+function install(data){
+ if(!validSnapshot(data)||data.revision<=revision)return false;
+ const incoming=data.profiles.map(p=>({names:p.names.slice(),ids:p.ids.slice(),quests:p.quests.map(q=>({...q,source:{...q.source}}))}));
+ const taken=new Set(incoming.flatMap(p=>p.names.map(normalize))),takenIds=new Set(incoming.flatMap(p=>p.ids));
+ profiles.splice(0,profiles.length,...incoming,...legacyProfiles.filter(p=>!p.names.some(x=>taken.has(normalize(x)))&&!(p.ids||[]).some(x=>takenIds.has(String(x)))));
+ revision=data.revision;return true;
+}
+if(!install(bundled))throw Error('Invalid bundled challenge catalog');
 function find(name,appid){if(appid){const exact=profiles.find(p=>(p.ids||[]).includes(String(appid)));if(exact)return exact}const key=normalize(name);return profiles.find(p=>p.names.some(n=>normalize(n)===key))||null}
 const generic=(type,difficulty,minutes,title,description,quality='genre')=>({type,difficulty,minutes,title,description,quality});
 const genrePools={
@@ -336,8 +362,8 @@ const genrePools={
  platform:[generic('win','normal',20,'Level Clear','Schließe ein bisher nicht abgeschlossenes verfügbares Level ab.'),generic('skill','hard',20,'Fehlerfreie Runde','Schließe ein bekanntes Level ohne Neustart ab.')],
 };
 const localChallenges=[generic('progress','easy',20,'Ein erreichbares Spielziel','Schließe eine im Spiel angezeigte kurze Aufgabe, Mission oder ein verfügbares Level ab. Wenn keines verfügbar ist, tausche die Challenge.','fallback'),generic('experiment','normal',15,'Anderer Ansatz','Erreiche ein selbst gewähltes kleines Spielziel mit einer verfügbaren Alternative zu deiner üblichen Spielweise.','fallback'),generic('discovery','easy',15,'Neues entdecken','Entdecke einen bisher ungenutzten Modus, ein Gebiet oder eine Mechanik, sofern verfügbar.','fallback'),generic('skill','normal',20,'Persönliche Bestleistung','Wiederhole eine geeignete Aufgabe und verbessere einen sichtbaren Ergebniswert, sofern verfügbar.','fallback')];
-function ideas(name,genre,appid){const p=find(name,appid);return (p?p.quests:genrePools[genre]||localChallenges).map(q=>({...q}))}
-function enrich(g){const known=find(g.name,g.steamAppId);const base=ideas(g.name,g.genre,g.steamAppId);const current=(g.quests||[]).filter(q=>q.quality==='game'&&q.source||!known&&q.quality==='genre'&&q.source);return [...new Map([...base,...current].map(q=>[normalize(q.title),q])).values()]}
+function ideas(name,genre,appid){const p=find(name,appid);return (p?p.quests:[]).map(q=>({...q}))}
+function enrich(g){return ideas(g.name,g.genre,g.steamAppId)}
 const gameplayCatalog=profiles.map(p=>({names:p.names,quests:p.quests}));
-return {profiles,find,ideas,enrich,genrePools,normalize,gameplayCatalog,definitions:[],localChallenges};
+return {profiles,find,ideas,enrich,genrePools,normalize,gameplayCatalog,definitions:[],localChallenges,validSnapshot,install,get revision(){return revision}};
 });

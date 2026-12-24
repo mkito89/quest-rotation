@@ -9,23 +9,8 @@ const subreddits={'path of exile 2':'PathOfExile2','arc raiders':'ArcRaiders','t
 function parseFeed(xml,type){let entries=[...xml.matchAll(/<(?:entry|item)(?:\s[^>]*)?>([\s\S]*?)<\/(?:entry|item)>/gi)].map(m=>m[1]);return entries.map(x=>({title:tag(x,'title').slice(0,200),url:safeUrl(tag(x,'link')||x.match(/<link[^>]+href=["']([^"']+)["']/i)?.[1]?.replace(/&amp;/g,'&')),date:tag(x,'published')||tag(x,'updated')||tag(x,'pubDate'),summary:(tag(x,'description')||tag(x,'summary')||tag(x,'content')).slice(0,1200),provider:type,kind:'community'})).filter(x=>x.title&&x.url)}
 async function feed(url,provider,fetcher){try{let r=await fetcher(url,{headers:{Accept:'application/rss+xml, application/atom+xml, text/xml;q=0.9'},signal:AbortSignal.timeout(8500),redirect:'follow'});if(!r.ok)return {provider,ok:false,items:[]};let raw=await r.text();return {provider,ok:/<(rss|feed)\b/i.test(raw),items:parseFeed(raw,provider)}}catch{return {provider,ok:false,items:[]}}}
 // A title is evidence only for an explicit, measurable challenge, never for a generic keyword.
-function generate(sources,profile,genre){
- const gameProfile=globalThis.QRCatalog?.find(profile?.name||'',profile?.id);
- let used=new Set,quests=[];
- const matchBased=gameProfile?.quests.some(q=>/match|partie|runde|arena/i.test(q.description))||['shooter','sports','strategy','card','racing'].includes(genre);
- const bossBased=gameProfile?.quests.some(q=>/boss/i.test(q.description))||genre==='rpg';
- for(const item of sources){
-  const title=item.title||'',src={...item,date: item.date&&Number.isFinite(Date.parse(item.date))?new Date(item.date).toISOString():item.date,kind:'community'};let result=null;
-  // A fresh title must explicitly mention a bounded goal. No guesses based on unrelated summaries.
-  let win=title.match(/\bwin\s+(one|1|two|2|three|3)\s+(?:ranked\s+|competitive\s+)?(?:matches|games|match|game)\b/i);
-  let kills=title.match(/\b(?:get|score|land|achieve)\s+(5|10|15|20)\s+(headshots|headshot kills|kills|eliminations)\b/i);
-  if(win&&matchBased){const n=({one:1,two:2,three:3})[win[1].toLowerCase()]||Number(win[1]);if(n<=2)result={title:n+' Match-Siege',description:'Gewinne '+n+' reguläre Partie'+(n>1?'n':'')+' in einem verfügbaren Modus. Tausche die Challenge, falls die Spielzeit heute nicht passt.',type:'win',difficulty:n===1?'normal':'hard',minutes:n===1?30:45}}
-  else if(kills&&genre==='shooter'){const n=Number(kills[1]),hs=/headshot/i.test(kills[2]);result={title:n+(hs?' Headshots':' Eliminierungen'),description:'Erziele '+n+(hs?' Headshot-Eliminierungen':' Eliminierungen')+' in einem geeigneten regulären Modus.',type:'skill',difficulty:n>=15?'hard':'normal',minutes:25}}
-  else if(bossBased&&/\b(?:defeat|beat|kill)\s+(?:a|one|1)\s+boss\s+(?:without taking damage|without getting hit|hitless)\b/i.test(title))result={title:'No-Hit-Boss',description:'Besiege einen erreichbaren Boss ohne Treffer. Maximal zwei Versuche, danach bei Bedarf tauschen.',type:'skill',difficulty:'hard',minutes:30};
-  if(result&&!used.has(result.title)){used.add(result.title);quests.push({...result,source:src,quality:'game'});if(quests.length>=4)break}
- }
- return quests;
-}
+// Headlines are research leads, not verified playable tasks. Only curated packs enter rotations.
+function generate(){return []}
 // Identify a game before deriving ideas from a publisher's description.
 const gameAliases={
  'cs2':'counter strike 2','counter strike':'counter strike 2','poe2':'path of exile 2','poe 2':'path of exile 2','lol':'league of legends','tft':'teamfight tactics','wow':'world of warcraft','wow classic':'world of warcraft classic','d4':'diablo iv','diablo 4':'diablo iv','fh5':'forza horizon 5','fh6':'forza horizon 6','fc 27':'ea sports fc 27','bf6':'battlefield 6','baldurs gate 3':'baldur s gate 3'
@@ -60,10 +45,7 @@ function detectGenre(p){
  const rules=[['racing',/racing|rally|motorsport|driving game/i],['sports',/football|soccer|sports game/i],['shooter',/first.person shooter|third.person shooter|tactical shooter|shooting game|battle royale|extraction shooter|shooter/i],['card',/deck.build|card game|collectible card|digital card/i],['survival',/survival|crafting|sandbox|base.building/i],['rpg',/role.playing|action rpg|\brpg\b|mmorpg|soulslike/i],['strategy',/strategy|real.time strategy|turn.based strategy|auto.?battler|battle arena/i],['simulation',/simulation|management|city.building/i],['platform',/platformer|platform game|puzzle|metroidvania/i]];
  return rules.find(r=>r[1].test(text))?.[0]||'';
 }
-function profileQuests(p,genre){
- if(!p||!genre||globalThis.QRCatalog?.find(p.name,p.id))return [];
- return (globalThis.QRCatalog?.genrePools?.[genre]||[]).map(q=>({...q,source:p.source,quality:'genre'}));
-}
+function profileQuests(){return []}
 async function research(game,appId,fetcher=fetch){
  let name=game.trim(),norm=canonical(name),sub=subreddits[norm],terms=aliases[norm]||[norm],search='"'+(gameAliases[normalize(name)]||name)+'" challenge gameplay';
  const redditBase=sub?'https://www.reddit.com/r/'+sub+'/search.rss':'https://www.reddit.com/search.rss';
@@ -78,7 +60,7 @@ async function research(game,appId,fetcher=fetch){
  const unique=[...new Map(items.map(x=>[x.url,x])).values()].slice(0,20);
  let genre=detectGenre(profile),fresh=unique.filter(x=>{const d=Date.parse(x.date);return Number.isFinite(d)&&d<=Date.now()+86400000&&Date.now()-d<=30*86400000});
  let quests=generate(fresh,profile||{name},genre),derived=profileQuests(profile,genre);
- return {checkedAt:new Date().toISOString(),providers:[...results.map(({provider,ok})=>({provider,ok})),...profileResults],sources:unique.slice(0,6),quests:[...quests,...derived],status:quests.length?'found':derived.length?'profile':results.some(r=>r.ok)||profileResults.some(r=>r.ok)?'no-match':'unavailable',profile:profile?.name||null,steamAppId:steam.profile?.id||'',genre};
+ return {checkedAt:new Date().toISOString(),providers:[...results.map(({provider,ok})=>({provider,ok})),...profileResults],sources:unique.slice(0,6),quests:[...quests,...derived],status:unique.length?'leads':profile?'profile':results.some(r=>r.ok)||profileResults.some(r=>r.ok)?'no-match':'unavailable',profile:profile?.name||null,steamAppId:steam.profile?.id||'',genre};
 }
 
 if(typeof module==='object'){module.exports={generate,detectGenre,profileQuests,matchName};return;}

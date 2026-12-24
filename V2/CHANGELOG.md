@@ -1,3 +1,16 @@
+# QuestRotation – 2.4.0-beta.1 · Challenge Overhaul
+
+## Deutsch
+- 200 neu kuratierte, eigenständige Challenge-Ideen (20 je Titel) für Assetto Corsa EVO, Assetto Corsa Competizione, WARDOGS, Aviassembly, Pool Blitz, Counter-Strike 2, DRAGON BALL: Sparking! ZERO, EA SPORTS FC 27, Path of Exile 2 und CloverPit. Konkrete Spielmechaniken, Strecken, Modi und Rollen mit Voraussetzungen und Quellen; keine offiziellen Entwicklerquests. Weitere 38 bisherige Spielprofile bleiben als lokaler Altbestand verfügbar und werden schrittweise überarbeitet.
+- Keine Genre- oder beliebigen Ersatzaufgaben in neuen Rotationen. Spiele ohne passenden Katalog bleiben in der Bibliothek; Recherche-Treffer sind Hinweise, keine automatisch freigegebenen Quests.
+- Datenbasierter, versionierter Challenge-Katalog: lokal enthalten, online beim Start und Wiederverbinden sowie per Schaltfläche in den Einstellungen aktualisierbar. Ein neuer Katalog benötigt keine neue EXE. Ungültige/veraltete Antworten werden abgelehnt.
+- Feedback: Interessant, Langweilig, Unpassend, Zu schwer. Unpassende/zu schwere Aufgaben werden nicht mehr ausgewählt; Bewertungen pro Spiel zurücksetzbar. Keine automatische Übermittlung.
+- Unbegonnene, nicht fixierte Aufgaben werden bei passendem neuen Katalog ersetzt. Bereits begonnene, abgeschlossene, gesperrte und pausierte Aufgaben sowie XP/Historie bleiben unverändert. Kein Eingriff in Spiele.
+- Vor dem Update ein JSON-Backup exportieren, alte App schließen, die neue ZIP vollständig entpacken und QuestRotation2.exe starten. Windows-Build bleibt unsigniert. Quellenprüfung ist kein Spieltest; Modi, Freischaltungen und Early-Access-Inhalte können variieren.
+
+## English
+200 concrete original, source-linked challenge ideas across ten initial packs, explicit prerequisites, 38 legacy profiles retained, no generic filler in new sessions, offline catalog with validated online data updates, local four-way feedback and preserved started/locked/completed sessions and XP. Unknown games wait for curated content. Windows beta; no claim of official quests or in-game verification.
+
 # QuestRotation – 2.3.0-beta.1
 
 ## Deutsch

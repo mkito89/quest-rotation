@@ -30,7 +30,7 @@ internal static partial class QuestRotation
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
     static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
-        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
     [STAThread] static void Main(string[] args)
     {
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
@@ -149,6 +149,7 @@ internal static partial class QuestRotation
                 if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
                 if(r.Method=="GET"&&r.Path.StartsWith("/api/cover/")){Cover(stream,r);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update"){UpdateCheck(stream);return;}
+                if(r.Method=="POST"&&r.Path=="/api/catalog"){CatalogCheck(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/obs"){ObsUpdate(stream,r);return;}
                 if(r.Path=="/api/feed"&&r.Method=="POST"){Feed(stream,r);return;}
                 if(r.Path=="/api/steam/library"&&r.Method=="GET"){SteamInstalled(stream);return;}

@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.3.0-beta.1`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.1`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows executable: `QuestRotation2.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
 - Local port: 49165. Data: `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
@@ -8,27 +8,23 @@ Version: `2.3.0-beta.1`. The current beta is deliberately isolated from the publ
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
 - V2 uses an independent Windows window with the official QuestRotation icon and Microsoft Edge WebView2 Runtime. If WebView2 cannot open, the previous browser mode is available as an optional fallback. Extract the entire ZIP into one folder; do not move the EXE alone.
 
-## By gamers. For people.
-
-QuestRotation is founder-led: Marco retains the final say on its vision and direction, with community feedback welcome. The core is intended to remain free; we build for people, not corporate interests. Challenges are voluntary, progress stays local, and there are no real-money rewards. [Project philosophy (DE/EN)](../PHILOSOPHY.md).
-
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
 - Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, completion/undo. Multiple sessions per day: archive completed rotations and retain XP/history, archive and start again immediately, or delete a completed session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
 - Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
-- 271 curated challenges across 42 profiles; explicit game goals, objective categories, real difficulty tiers, and clearly labelled genre/fallback ideas. Old generic tasks are upgraded in the active rotation only when unfinished and unlocked. Existing Reddit/news/Steam/Wikipedia adapters remain optional; only matching, dated measurable source titles qualify as fresh community challenges. No verified Twitch trend claims.
+- 200 newly reviewed original challenge ideas for 10 games (20 each), plus 241 legacy tasks for 38 other profiles; exact game mechanics, named maps/classes/modes, prerequisites and source links. No generic fallback or automatic headline-to-quest conversion in new rotations. Unknown games remain saved pending a curated profile. Unstarted unlocked tasks are upgraded when a compatible newer catalog is available; protected progress, XP and history remain intact. Evidence documents mechanics, not official quests or tested compatibility. Reddit/news/Steam/Wikipedia are research leads only.
 - Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.
-- XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps; XP are granted only on full rotation completion. Track personal challenge ratings, which influence future selections.
+- XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps; XP are granted only on full rotation completion. Four local feedback options (interesting, boring, unsuitable, too hard) are available before or after completion; unsuitable/too-hard tasks are skipped, with per-game rating reset.
 - Gaming profiles: balanced, chill, competitive, adventure and random. Preferences apply to new challenges rather than replacing started tasks.
 - Steam cover repair using official Steam hosts, local image cache, and a manual retry. A non-Steam title without a matching Steam ID may retain initials.
-- Online startup update check and manual check in Settings; the release link opens GitHub for a manual download.
+- Online startup update check and manual check in Settings; the release link opens GitHub for a manual download. A separate data-only challenge catalog is fetched from the fixed GitHub URL at startup/reconnect or on demand, validated and cached for offline use. See `V2/catalog/README.md`.
 - Optional local OBS browser source (no game overlay), PNG export for Discord, and copyable game-voting options for Twitch. The streamer manually applies the viewer choice; no Twitch API integration or automatic Discord posting.
 - Local persistence, backup/export and migration; storage recovery from server backup on corrupt JSON.
 
 ## FAQ – Anti-cheat
 
-[Online FAQ (Deutsch/English)](https://mkito89.github.io/quest-rotation/#anticheat)
+[Online FAQ (Deutsch/English)](https://quest-rotation.pages.dev/#anticheat)
 
 ### How safe is QuestRotation with current anti-cheat systems?
 

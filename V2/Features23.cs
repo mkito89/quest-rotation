@@ -21,7 +21,7 @@ internal static partial class QuestRotation
             var req=(HttpWebRequest)WebRequest.Create(url);
             req.Method="GET";req.AllowAutoRedirect=false;req.Timeout=timeout;req.ReadWriteTimeout=timeout;
             req.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
-            req.UserAgent="QuestRotation/2.3 (local desktop)";
+            req.UserAgent="QuestRotation/2.4 (local desktop)";
             using(var res=(HttpWebResponse)req.GetResponse()) {
                 if(res.StatusCode!=HttpStatusCode.OK||res.ContentLength>max)return null;
                 using(var input=res.GetResponseStream())using(var output=new MemoryStream()) {
@@ -94,9 +94,16 @@ internal static partial class QuestRotation
                 best=order;latest=tag;
             }
             if(latest==null){Text(stream,502,"No releases");return;}
-            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=best>ReleaseOrder("v2.3.0-beta.1")});
+            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=best>ReleaseOrder("v2.4.0-beta.1")});
             Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
         }catch{Text(stream,502,"Invalid release data");}
+    }
+    // Fixed source; no parameter, redirects or execution of downloaded content.
+    static void CatalogCheck(Stream stream)
+    {
+        var bytes=FetchBytes("https://raw.githubusercontent.com/mkito89/quest-rotation/develop/v2/V2/catalog/challenges.json",1500000,6000);
+        if(bytes==null){Text(stream,502,"Catalog unavailable");return;}
+        Reply(stream,200,"application/json; charset=utf-8",bytes,"");
     }
     static string ObsToken()
     {

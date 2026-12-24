@@ -1,50 +1,79 @@
-# QuestRotation – öffentliche Windows-Beta
+<p align="center">
+  <img src="docs/assets/questrotation-icon-512.png" alt="QuestRotation Logo" width="104">
+</p>
 
-**Version 1.4.0-beta.2 · kostenloser Test · noch keine offiziell auf Steam veröffentlichte App**
+<h1 align="center">QuestRotation</h1>
+<p align="center"><strong>Mehr Abwechslung. Weniger Grind. / More variety. Less grind.</strong></p>
+<p align="center">
+  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.3.0-beta.1"><strong>⬇ Windows-Beta 2.3 herunterladen</strong></a> ·
+  <a href="https://quest-rotation.pages.dev/">Website</a> ·
+  <a href="https://quest-rotation.pages.dev/#demo">Demo ansehen</a> ·
+  <a href="https://discord.gg/V7kdTdmUNq">Discord</a> ·
+  <a href="#english">English</a>
+</p>
 
-Weniger Auswahlstress, mehr Abwechslung: QuestRotation erstellt kleine tägliche Challenges für deine eigenen Spiele. Du entscheidest, wie viele Spiele in deine Rotation kommen. Erfolgreich abgeschlossene Rotationen bringen virtuelle Punkte (kein Geld, keine Auszahlung). Die letzten zehn Rotationen werden in einer History dargestellt.
+**Aktuell: 2.3.0-beta.1 · Windows 10/11 · Kostenlos · Kein Konto erforderlich**
 
-[Offizielle Website](https://quest-rotation.pages.dev/) · [Gaming-Challenge-Ideen](https://quest-rotation.pages.dev/challenges/) · [English challenge guide](https://quest-rotation.pages.dev/en/challenges/) · [Discord-Community beitreten](https://discord.gg/V7kdTdmUNq)
+QuestRotation ist dein persönlicher Gaming-Challenge-Tracker. Du wählst deine Lieblingsspiele und die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt abgeschlossene Rotationen mit virtuellen XP. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
+
+![Beispielansicht einer Rotation mit Teilfortschritt](docs/assets/readme/rotation.jpg)
+
+*Illustration aus der aktuellen Produktdemo mit Beispieldaten, keine Live-Aufnahme.*
+
+## Was QuestRotation kann
+
+- **Deine Spiele:** Installierte Steam-Spiele lokal importieren sowie Spiele suchen, hinzufügen und entfernen.
+- **Spielspezifische Quests:** 271 kuratierte Challenges für 42 Spielprofile, ergänzt durch gekennzeichnete Recherche- und Ersatzideen. Du musst keine eigenen Aufgaben schreiben.
+- **Flexible Rotation:** Anzahl der Spiele wählen, einzelne Quests oder Games tauschen, Aufgaben fixieren und pausieren. Begonnene Challenges bleiben geschützt.
+- **Dein Spielstil:** Ausgewogen, Chill, Competitive, Adventure oder Zufall; persönliche Bewertungen beeinflussen zukünftige Aufgaben.
+- **Fortschritt & XP:** Teilfortschritte in 25-%-Schritten markieren, XP-Multiplikator verdienen, sieben Ränge und persönliche Bestleistungen erreichen.
+- **Mehrere Sessions am Tag:** Nach Abschluss archivieren und direkt neu starten oder eine abgeschlossene Session einschließlich ihrer XP löschen.
+- **History & Statistiken:** Die letzten zehn Rotationen auf einen Blick, Filter, CSV-Export und lokale Datensicherung.
+- **Steam-Trends:** Aktuelle Top-5-Spielerzahlen aus öffentlichen Steam-Daten, sofern verfügbar; Vergleichslink zu SteamDB.
+- **Offline nutzbar:** Deine Bibliothek, Rotationen und dein Fortschritt bleiben lokal verfügbar. Mit Internetverbindung sind zusätzliche Recherche, Charts, Cover und Update-Prüfungen möglich.
+- **Optional für Creator:** Zuschauerwahl für Twitch/Discord mit manueller Übernahme, lokale OBS-Browserquelle und PNG-Ergebnisgrafik zum Teilen. Keine Twitch-Live-API oder automatische Discord-Veröffentlichung.
+
+## Einblick in die App
+
+| Meine Spiele / Game library | Rotation abgeschlossen / Session complete |
+| :---: | :---: |
+| ![Spielebibliothek – illustriertes Beispiel](docs/assets/readme/library.jpg) | ![Abgeschlossene Rotation – illustriertes Beispiel](docs/assets/readme/completion.jpg) |
+| Spiele verwalten und Challenges entdecken. | XP erhalten, archivieren und erneut starten. |
+
+![History – illustriertes Beispiel mit mehreren Sessions](docs/assets/readme/history.jpg)
+
+*Die Ansichten stammen aus der illustrierten V2.3-Produktdemo; die tatsächliche Oberfläche und Daten können abweichen.*
+
+[▶ Vollständige Produktdemo ansehen](https://quest-rotation.pages.dev/#demo) · [Gaming-Challenge-Ideen](https://quest-rotation.pages.dev/challenges/) · [English challenge guide](https://quest-rotation.pages.dev/en/challenges/)
+
+## Download & Start
+
+1. Lade die Windows-ZIP unter [QuestRotation 2.3.0-beta.1](https://github.com/mkito89/quest-rotation/releases/tag/v2.3.0-beta.1) herunter.
+2. Entpacke die **gesamte ZIP** in einen eigenen Ordner.
+3. Starte `QuestRotation2.exe`. Der Produktname in der App lautet QuestRotation; die Dateibezeichnung unterscheidet den Build von V1.
+4. Füge deine Spiele hinzu oder importiere die installierten Steam-Titel und starte eine Rotation.
+
+Das native Fenster benötigt Microsoft Edge WebView2 Runtime; ein Browser-Fallback steht zur Verfügung. Die Beta ist noch unsigniert. Sicherheitsfunktionen nicht deaktivieren. Die App prüft bei Internetverbindung beim Start auf Updates; die neue Version wird weiterhin manuell heruntergeladen und entpackt. Vor einem Update empfehlen wir ein JSON-Backup.
+
+[Alle Releases, inklusive V1.4](https://github.com/mkito89/quest-rotation/releases) · [Aktuelle V2-Änderungen](https://github.com/mkito89/quest-rotation/blob/develop/v2/V2/CHANGELOG.md)
+
+## Lokal, unabhängig und fair
+
+- Dein V2-Fortschritt, deine XP und History liegen lokal unter `%LOCALAPPDATA%\Quest Rotation 2 Preview\Data`. V1 bleibt getrennt; die Übernahme vorhandener Beta-Daten erfolgt auf ausdrücklichen Wunsch. JSON-Backup und Wiederherstellung sind verfügbar.
+- Steam-Import liest lokal installierte Spiele. Es sind weder Steam-Login noch API-Key erforderlich; die gesamte gekaufte Steam-Bibliothek wird nicht ausgelesen.
+- Bei Online-Recherche werden Spielnamen an öffentliche Quellen übermittelt. Abhängig von der Verfügbarkeit können Steam, Reddit-RSS, News und Wikipedia genutzt werden. Generierte bzw. lokale Vorschläge sind keine verifizierten Live-Twitch-Trends.
+- Die OBS-Browserquelle ist optional und lokal. Sie ist kein Ingame-Overlay.
+- QuestRotation ist derzeit keine offiziell auf Steam veröffentlichte Software. Du kannst sie bei Bedarf als Steam-fremdes Spiel hinzufügen.
 
 ## Von Gamern. Für Menschen.
 
-QuestRotation ist ein unabhängiges, gründergeführtes Projekt. Marco behält die Entscheidungshoheit über die Grundidee. Wir entwickeln für Spieler und Creator, nicht für Unternehmensinteressen. Die Kernfunktionen sollen kostenlos bleiben; Gaming ist Freizeit, keine Verpflichtung.
+QuestRotation ist ein unabhängiges, gründergeführtes Projekt. Marco behält die Entscheidungshoheit über die Grundidee. Wir entwickeln für Spieler und Creator, nicht für Unternehmensinteressen. Die Kernfunktionen sollen kostenlos bleiben. Gaming ist Freizeit, keine Verpflichtung.
 
-[Unsere vollständige Philosophie (DE/EN)](PHILOSOPHY.md) · [Website](https://quest-rotation.pages.dev/#philosophie)
-
-## Download
-
-Die vorgefertigte Windows-Version wird über [GitHub Releases](https://github.com/mkito89/quest-rotation/releases) angeboten, sobald der Build dort veröffentlicht ist. Lade die ZIP herunter, entpacke sie vollständig und starte `QuestRotation.exe`. Falls nur der Quellcode verfügbar ist, nutze die Schritte unter „Selbst bauen“.
-
-## Steam-Test
-
-1. Starte die App und öffne **Meine Spiele → Steam-Spiele importieren**.
-2. Wähle installierte Titel aus deiner lokalen Steam-Bibliothek. Bestehende manuelle Einträge werden bei gleichem Namen verknüpft.
-3. Starte eine neue Rotation. Auf Wunsch kannst du über **Starten** direkt den Steam-Titel öffnen.
-4. Um die App selbst aus Steam zu starten, füge die EXE über **Spiele → Steam-fremdes Spiel zur Bibliothek hinzufügen** hinzu. Wähle die Datei aus dem entpackten Ordner bzw. `dist\QuestRotation.exe` beim Selbstbau. Verwende einen dauerhaften Ordner.
-
-Die App identifiziert lokal installierte Titel (auch aus weiteren lokalen Steam-Bibliotheken); sie ermittelt nicht die komplette im Account gekaufte Bibliothek. Kein Steam-Login, API-Key, Steamworks-App-ID oder Steam-Accountzugriff notwendig. Sie liest weder Steam-Kennwörter noch Account- oder Sessiondateien. Es wird ein Steam-Protokollaufruf ausgelöst; Steam entscheidet, ob das Spiel gestartet werden kann. Overlay, Steam Cloud, Steam-Achievements und eine offizielle Steam-Veröffentlichung sind nicht implementiert.
-
-## Selbst bauen
-
-Windows 10/11 mit .NET Framework 4.x und einem aktuellen Edge oder Chrome (ansonsten Standardbrowser). Den Quellcode vollständig entpacken und `Start-Beta.cmd` starten. Das Skript nutzt den auf Windows bereitgestellten C#-Compiler, benötigt keine Administratorrechte und keine Downloads. Alternativ `Build.cmd` verwenden und danach `dist\QuestRotation.exe` starten. Bei nicht vorhandenem Compiler bricht das Skript ab. Windows kann beim Ausführen eines unsignierten Programms Warnungen anzeigen; keine Schutzfunktionen deaktivieren.
-
-## Daten und Datenschutz
-
-- Die Beta beginnt mit leerer Spielebibliothek und getrenntem Speicher: `%LOCALAPPDATA%\Quest Rotation Beta\Data`. Die frühere 1.3-Version bleibt unverändert.
-- Fortschritt, Punkte und Historie werden lokal gespeichert. Das Programm startet einen Server ausschließlich auf `127.0.0.1:49164` und verwendet ein zufälliges Sitzungstoken. Nach etwa drei Minuten Inaktivität beendet er sich.
-- Import und lokale Challenges funktionieren offline. Es werden nur die ausgewählten Namen und App-IDs in der lokalen Quest-Rotation-Bibliothek gespeichert, keine Steam-Kontodaten oder Installationspfade.
-- Bei aktiven Spielen und vorhandener Internetverbindung recherchiert die App automatisch über öffentliche Quellen (Steam, Reddit-RSS, Google-News-RSS, Wikipedia). Dabei werden Spielnamen als Suchbegriffe übermittelt. Quellen können ausfallen; Profil- und lokale Aufgaben sind keine aktuellen Twitch-Trends.
-- Die Steam-Charts und Store-Angebote werden ebenfalls über öffentliche Valve-Endpunkte abgerufen; Bilder werden bei Steam-CDNs angefragt. Keine bezahlten Anzeigen, Affiliate-Links, Konten, Telemetrie oder Cloud-Synchronisierung der App.
-- Vor der Weitergabe von Screenshots oder Fehlerberichten persönliche Informationen entfernen.
-
-## Bekannte Einschränkungen
-
-Dies ist eine frühe Beta. Windows-Build, Steam-Liveimport und Startverhalten müssen auf realen Windows-Systemen getestet werden. Einige öffentliche Quellen können sich ändern; nicht verfügbare Daten werden entsprechend gekennzeichnet. Die VDF-Erkennung kann bei abweichenden Steam-Installationen scheitern; manuelles Hinzufügen ist weiterhin möglich.
+[Unsere vollständige Philosophie (DE/EN)](PHILOSOPHY.md)
 
 ## FAQ – Anti-Cheat
 
-Die folgenden Angaben beziehen sich auf die aktuelle **V2.0.0-beta.3**. Informationen zur V2-Beta: [V2-Dokumentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2). [Online-FAQ (Deutsch/English)](https://quest-rotation.pages.dev/#anticheat).
+Die folgende Einschätzung beruht auf der früheren Quellcode-Sichtung von V2.0.0-beta.3; sie ist keine neue Anti-Cheat-Zertifizierung für V2.3. [Online-FAQ (Deutsch/English)](https://quest-rotation.pages.dev/#anticheat).
 
 ### Wie sicher ist QuestRotation in Verbindung mit aktuellen Anti-Cheat-Systemen?
 
@@ -78,13 +107,34 @@ Alle Angaben sind technische Einschätzungen, keine praktischen Kompatibilitäts
 
 Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/view/571a-97da-70e9-ff74) · [Easy Anti-Cheat](https://www.easy.ac/support/articles) · [BattlEye FAQ](https://www.battleye.com/support/faq/) · [EA Javelin](https://help.ea.com/de/articles/platforms/pc-ea-anticheat/).
 
-## Feedback
+## Feedback & Entwicklung
 
-Tausch dich mit anderen Testern auf [Discord](https://discord.gg/V7kdTdmUNq) aus oder teile deine Ideen. Fehlerberichte und Vorschläge bitte unter [Issues](https://github.com/mkito89/quest-rotation/issues) einreichen. Beschreibe Windows-Version, verwendete Beta-Version und Reproduktionsschritte, aber keine privaten Daten.
+- [Discord-Community](https://discord.gg/V7kdTdmUNq) – Feedback, Ideen und Beta-Tester.
+- [GitHub Issues](https://github.com/mkito89/quest-rotation/issues) – Fehlerberichte und Vorschläge. Bitte keine privaten Daten in Logs oder Screenshots veröffentlichen.
+- [Aktueller V2-Quellcode](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2) – Build-Anleitung, Tests und technische Dokumentation. V2 nutzt .NET 8 und WebView2. Der Hauptbranch enthält auch die ältere V1; für V2 den Branch `develop/v2` verwenden.
 
-## Quellcode und Nutzungsrechte
+Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Covers nicht verfügbar; Windows-Kompatibilität und Datenmigration sollten weiter getestet werden.
 
-Der Quellcode ist öffentlich einsehbar. Die veröffentlichte Beta ist kostenlos zur persönlichen Nutzung und zum Testen bereitgestellt. Es wird keine zusätzliche Open-Source-Lizenz erteilt.
+## English
 
-QuestRotation ist ein unabhängiges Projekt und nicht mit Valve, Steam oder den dargestellten Spieleherstellern verbunden.
-<img width="2949" height="1358" alt="image" src="https://github.com/user-attachments/assets/bf793484-8579-458f-af40-c4eb37f3e197" />
+**QuestRotation is a free Windows gaming challenge tracker that brings variety to your favourite games.** Pick the number of games for a session, get specific challenges, track progress and earn virtual XP at your own pace. No account or real-money rewards.
+
+- Local Steam library import, manual game management and 271 curated challenges across 42 game profiles.
+- Flexible rotations, difficulty/style preferences, individual quest swaps, partial progress, ratings, XP ranks and session history.
+- Start another session whenever you want; archive completed rotations or delete them.
+- Local saves, offline functionality, optional online research, Steam player counts and manual update downloads.
+- Optional creator tools: copyable viewer-vote choices, local OBS browser source and shareable PNG results. No live Twitch API or in-game overlay.
+
+[Download the Windows 2.3 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.3.0-beta.1) · [Watch the demo](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
+
+Extract the complete ZIP and run `QuestRotation2.exe`. The app uses Microsoft Edge WebView2 with a browser fallback. Builds are unsigned; do not disable security protections. See [V2 documentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2) for setup, limitations, and the anti-cheat FAQ. V1 remains available separately.
+
+**Made by gamers, for people.** An independent, creator-led project prioritising players over corporate interests.
+
+## Quellcode und Nutzungsrechte / Source code & usage
+
+Der Quellcode ist öffentlich einsehbar. Die Beta ist kostenlos zur persönlichen Nutzung und zum Testen bereitgestellt; es wird keine zusätzliche Open-Source-Lizenz erteilt.
+
+Source code is publicly viewable. The beta is free for personal use and testing; no additional open-source license is granted.
+
+QuestRotation ist unabhängig und nicht mit Valve, Steam, Twitch oder den dargestellten Spieleherstellern verbunden.

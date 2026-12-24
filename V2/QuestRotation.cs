@@ -58,6 +58,9 @@ internal static partial class QuestRotation
     }
     [STAThread] static void Main(string[] args)
     {
+        if(args.Length==3&&args[0]=="--self-test-updater-package"){Environment.Exit(UpdaterPackageSelfTest(args[1],args[2]));return;}
+        if(args.Length==3&&args[0]=="--apply-portable-update"){int pid;if(!IsUpdateId(args[1])||!Int32.TryParse(args[2],out pid)||pid<=0){Environment.Exit(2);return;}Environment.Exit(ApplyUpdateWorker(args[1],pid));return;}
+        if(args.Length==2&&args[0]=="--update-ready"&&IsUpdateId(args[1]))updateReadyId=args[1];
         if(args.Length==2&&args[0]=="--self-test-version"){Environment.Exit(VersionSelfTest(args[1]));return;}
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
         if(args.Length==1&&args[0]=="--self-test-webview2"){Environment.Exit(QuestRotationWindow.WebViewSmokeTest());return;}
@@ -66,6 +69,7 @@ internal static partial class QuestRotation
             SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            if(UpdateInProgress()){MessageBox.Show("QuestRotation wird gerade aktualisiert. Bitte warte einen Moment.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
             Run();
             Environment.Exit(0);
         } catch(Exception e) { MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error); Environment.Exit(1); }
@@ -167,7 +171,7 @@ internal static partial class QuestRotation
     static bool Authorized(Request r){foreach(string c in Header(r,"Cookie").Split(';'))if(c.Trim()=="qr_session="+token)return true;return false;}
     static void Reply(Stream s,int code,string type,byte[] body,string extra)
     {
-        string reason=code==200?"OK":code==204?"No Content":code==303?"See Other":code==400?"Bad Request":code==403?"Forbidden":code==404?"Not Found":code==502?"Bad Gateway":code==503?"Service Unavailable":"Internal Server Error";
+        string reason=code==200?"OK":code==202?"Accepted":code==409?"Conflict":code==204?"No Content":code==303?"See Other":code==400?"Bad Request":code==403?"Forbidden":code==404?"Not Found":code==502?"Bad Gateway":code==503?"Service Unavailable":"Internal Server Error";
         string head="HTTP/1.1 "+code+" "+reason+"\r\nContent-Type: "+type+"\r\nContent-Length: "+body.Length+"\r\nConnection: close\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\nContent-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.steamstatic.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'\r\n"+extra+"\r\n";
         byte[] h=Encoding.ASCII.GetBytes(head);s.Write(h,0,h.Length);if(body.Length>0)s.Write(body,0,body.Length);s.Flush();
     }
@@ -193,6 +197,9 @@ internal static partial class QuestRotation
                 if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
                 if(r.Method=="GET"&&r.Path.StartsWith("/api/cover/")){Cover(stream,r);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update"){UpdateCheck(stream);return;}
+                if(r.Method=="POST"&&r.Path=="/api/update/prepare"){PreparePortableUpdate(stream);return;}
+                if(r.Method=="GET"&&r.Path=="/api/update/status"){UpdateStatus(stream);return;}
+                if(r.Method=="POST"&&r.Path=="/api/update/apply"){ApplyPortableUpdate(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/catalog"){CatalogCheck(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/obs"){ObsUpdate(stream,r);return;}
                 if(r.Path=="/api/feed"&&r.Method=="POST"){Feed(stream,r);return;}

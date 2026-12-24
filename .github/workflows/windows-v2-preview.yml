@@ -30,6 +30,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/shutdown.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/updater.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test Steam parser
         shell: cmd
         run: Test.cmd
@@ -90,6 +92,9 @@ jobs:
             $loader = Join-Path $testDir "runtimes/win-x64/native/WebView2Loader.dll"
             if (-not (Test-Path $loader) -or (Get-PEMachine $loader) -ne 0x8664) { throw "Missing x64 WebView2Loader.dll" }
           }
+          $zip = (Resolve-Path "QuestRotation-Windows-$v.zip").Path
+          $p = Start-Process -FilePath $exe -WorkingDirectory $testDir -ArgumentList @("--self-test-updater-package", ('"' + $zip + '"'), $v) -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Updater package, path validation or rollback self-test failed: $($p.ExitCode)" }
           $p = Start-Process -FilePath $exe -WorkingDirectory $testDir -ArgumentList @("--self-test-version", $v) -PassThru -Wait
           if ($p.ExitCode -ne 0) { throw "Packaged version/update/display self-test failed: $($p.ExitCode)" }
           $p = Start-Process -FilePath $exe -WorkingDirectory $testDir -ArgumentList "--self-test-webview2" -PassThru

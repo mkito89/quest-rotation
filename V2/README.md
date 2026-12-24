@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.10`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.11`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -28,7 +28,7 @@ Version: `2.4.0-beta.10`. The current beta is deliberately isolated from the pub
 - XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps. Once every suggestion has been answered with Done or Next time, XP are granted for the games with completed challenges, using the existing multiplier for those games. Next time never removes previously earned XP or rates a challenge; no mandatory retry. Four local feedback options (interesting, boring, unsuitable, too hard) are available before or after completion; unsuitable/too-hard tasks are skipped, with per-game rating reset.
 - Gaming profiles: balanced, chill, competitive, adventure and random. Preferences apply to new challenges rather than replacing started tasks.
 - Steam cover repair using official Steam hosts, local image cache, and a manual retry. A non-Steam title without a matching Steam ID may retain initials.
-- Online startup update check and manual check in Settings; the release link opens GitHub for a manual download. A separate data-only challenge catalog is fetched from the fixed GitHub URL at startup/reconnect or on demand, validated and cached for offline use. See `V2/catalog/README.md`.
+- Online startup update check and manual check in Settings; the GitHub portable edition has an opt-in integrated updater and a manual download fallback. A separate data-only challenge catalog is fetched from the fixed GitHub URL at startup/reconnect or on demand, validated and cached for offline use. See `V2/catalog/README.md`.
 - Optional local OBS browser source (no game overlay), PNG export for Discord, and copyable game-voting options for Twitch. The streamer manually applies the viewer choice; no Twitch API integration or automatic Discord posting.
 - Local persistence, backup/export and migration; storage recovery from server backup on corrupt JSON.
 
@@ -118,3 +118,8 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 3. Reliability: test Windows startup, Steam scan/launch, save protection, backup recovery and existing online/offline behavior. Release only after validation.
 
 No new feature expansion is planned for the near term. V1 stays available as a separate download.
+
+
+## Integrated GitHub updates
+
+From beta.11, the unpackaged Windows build shows **Update now** when a newer GitHub release has both an uploaded ZIP and its matching SHA-256 file. Only an explicit click starts the download. The local host checks the fixed release source, size, hash, package identity and x64 executable; it backs up the user state and application files, then a separate copy of the running executable installs the verified package after graceful shutdown. The updated UI must confirm startup. Only recognized application files are replaced, no elevation is requested, and user data is not part of the update archive. A failed replacement or confirmed failed startup attempts recovery; if Windows keeps files locked or recovery fails, the previous files and state backup remain in `%LOCALAPPDATA%/QuestRotation/UpdateWork/<job>`. Do not delete the recovery folder until the updated app is working. There is also a manual ZIP download. This is integrity verification over HTTPS, not Authenticode signing. Packaged Store installations use Store updates instead; the runtime detects package identity and disables this route. One last manual update is necessary from beta.10 or earlier.

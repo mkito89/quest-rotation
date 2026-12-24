@@ -82,22 +82,35 @@ internal static partial class QuestRotation
         return long.Parse(m.Groups[1].Value)*1000000000000L+long.Parse(m.Groups[2].Value)*100000000L+long.Parse(m.Groups[3].Value)*10000L+(m.Groups[4].Success?long.Parse(m.Groups[4].Value):9999L);
     }
     static bool ShouldOfferUpdate(string tag){return ReleaseOrder(tag)>ReleaseOrder("v"+CurrentVersion);}
-    static void UpdateCheck(Stream stream)
+    static bool TryLatestRelease(out string latest,out bool checksum)
     {
+        latest=null;checksum=false;
         var bytes=FetchBytes("https://api.github.com/repos/mkito89/quest-rotation/releases?per_page=20",2*1024*1024,6000);
-        if(bytes==null){Text(stream,502,"Update source unavailable");return;}
+        if(bytes==null)return false;
         try{
             object[] releases;lock(Json)releases=Json.DeserializeObject(Utf8.GetString(bytes)) as object[];
-            string latest=null;long best=-1;
+            long best=-1;
             foreach(object obj in releases){var item=obj as Dictionary<string,object>;if(item==null||Convert.ToBoolean(item["draft"]))continue;
                 string tag=Convert.ToString(item["tag_name"]);long order=ReleaseOrder(tag);if(order<=best)continue;
-                var assets=item["assets"] as object[];if(assets==null||!assets.Any(x=>{var a=x as Dictionary<string,object>;return a!=null&&Convert.ToString(a["name"])=="QuestRotation-Windows-"+tag.Substring(1)+".zip"&&Convert.ToString(a["state"])=="uploaded";}))continue;
-                best=order;latest=tag;
+                var assets=item["assets"] as object[];
+                if(assets==null)continue;
+                Func<string,bool> has=name=>assets.Any(x=>{var a=x as Dictionary<string,object>;return a!=null&&Convert.ToString(a["name"])==name&&Convert.ToString(a["state"])=="uploaded";});
+                if(!has(ZipName(tag)))continue;
+                best=order;latest=tag;checksum=has(ZipName(tag)+".sha256");
             }
-            if(latest==null){Text(stream,502,"No releases");return;}
-            string json;lock(Json)json=Json.Serialize(new{tag=latest,available=ShouldOfferUpdate(latest),current=CurrentVersion});
-            Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
-        }catch{Text(stream,502,"Invalid release data");}
+            return latest!=null;
+        }catch{return false;}
+    }
+    static void UpdateCheck(Stream stream)
+    {
+        string json;
+        if(IsPackaged()){
+            lock(Json)json=Json.Serialize(new{store=true,available=false,current=CurrentVersion});
+        }else{
+            string latest;bool checksum;if(!TryLatestRelease(out latest,out checksum)){Text(stream,502,"Update source unavailable");return;}
+            lock(Json)json=Json.Serialize(new{tag=latest,available=ShouldOfferUpdate(latest),current=CurrentVersion,integrated=checksum&&CanPortableUpdate()});
+        }
+        Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
     }
     // Fixed source; no parameter, redirects or execution of downloaded content.
     static void CatalogCheck(Stream stream)

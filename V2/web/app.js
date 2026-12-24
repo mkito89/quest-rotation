@@ -99,7 +99,7 @@ function renderStats(){const st=E.stats(s);$('balance').textContent=nf(st.points
  $('week').replaceChildren(...days.map(d=>{const x=el('div','column'),b=el('div','bar');b.style.height=(d.count/max*75)+'%';x.append(el('span','',d.count),b,el('small','',d.label));return x}));
  $('badges').replaceChildren(...[[st.done>=1,'✦',t('Erster Schritt','First step')],[st.games>=5,'◇',t('Weltenbummler','Explorer')],[st.rotations>=10,'★',t('Rotation Veteran','Rotation veteran')],[st.points>=5000,'⬡',t('5.000 XP','5,000 XP')]].map(([yes,icon,name])=>{const x=el('div','badge-row'+(yes?'':' locked'));x.append(el('strong','accent',icon),el('span','',name),el('small','',yes?t('Freigeschaltet','Unlocked'):t('Gesperrt','Locked')));return x}))
 }
-function renderSettings(){catalogState();$('language').value=s.settings.language;$('mode').value=s.settings.mode;$('volume').value=s.settings.volume;$('sound-setting').checked=s.settings.sound;$('online-setting').checked=s.settings.online;$('sound').textContent=s.settings.sound?'♫':'♩';$('sound').setAttribute('aria-pressed',String(s.settings.sound));$('migrate').disabled=s.games.length>0||s.plans.length>0||window.questDesktop.localOnly}
+function renderSettings(){catalogState();updateUi();$('language').value=s.settings.language;$('mode').value=s.settings.mode;$('volume').value=s.settings.volume;$('sound-setting').checked=s.settings.sound;$('online-setting').checked=s.settings.online;$('sound').textContent=s.settings.sound?'♫':'♩';$('sound').setAttribute('aria-pressed',String(s.settings.sound));$('migrate').disabled=s.games.length>0||s.plans.length>0||window.questDesktop.localOnly}
 function render(){translate();renderToday();renderGames();renderHistory();renderStats();renderSettings();renderStream();publishObs()}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
 function share(p){
@@ -136,14 +136,58 @@ async function syncCatalog(manual=false){
  if(catalog.install(data)){try{localStorage.setItem(CATALOG_KEY,raw)}catch{}E.refreshPool(s,catalog);if(!plan()&&E.eligible(s).length)E.autoGenerate(s);save();render();catalogStatus='updated'}else catalogStatus='current';
  }catch{catalogStatus='failed'}finally{catalogLoading=false;catalogState();if(manual)notify($('catalog-status').textContent)}
 }
-let checkingUpdate=false;
+let checkingUpdate=false,updateInfo=null,updatePhase='idle',updateProgress=0,updateIndeterminate=false,updatePollRunning=false;
+function updateUi(){
+ const j=updateInfo,available=!!j?.available,integrated=!!j?.integrated,busy=['downloading','verifying','applying'].includes(updatePhase);
+ const manual=$('update-link'),install=$('update-install'),notice=$('update-notice'),progress=$('update-progress');
+ manual.hidden=!available||busy;install.hidden=!available||!integrated;install.disabled=busy||!canOnline();
+ install.textContent=t('Jetzt aktualisieren','Update now');
+ if(available)manual.href='https://github.com/mkito89/quest-rotation/releases/tag/'+j.tag;
+ let message=j?.store?t('Updates werden vom Microsoft Store verwaltet.','Updates are managed by the Microsoft Store.'):available?t('Neue Version verfügbar: ','New version available: ')+j.tag:j?t('Du bist auf dem neuesten Stand.','You are up to date.'):'';
+ if(updatePhase==='downloading')message=t('Update wird heruntergeladen …','Downloading update…')+(updateIndeterminate?'':' '+updateProgress+' %');
+ if(updatePhase==='verifying')message=t('Update wird überprüft …','Verifying update…');
+ if(updatePhase==='applying')message=t('Spielstand sichern und QuestRotation neu starten …','Saving progress and restarting QuestRotation…');
+ if(updatePhase==='error')message=t('Update konnte nicht abgeschlossen werden. Bitte erneut versuchen oder manuell herunterladen.','Update could not be completed. Retry or download manually.');
+ if(updatePhase!=='idle'||j)$('update-status').textContent=message;
+ progress.hidden=!busy;
+ if(busy){if(updatePhase==='downloading'&&!updateIndeterminate)progress.value=updateProgress;else progress.removeAttribute('value');}
+ $('check-update').disabled=checkingUpdate||busy;
+ notice.classList.toggle('hidden',!available&&!busy);notice.replaceChildren();
+ if(available||busy){
+  notice.append(document.createTextNode(message+' '));
+  if(!busy){if(integrated){const b=button(t('Jetzt aktualisieren','Update now'),'primary update-action',startPortableUpdate,!canOnline());notice.append(b)}else{const a=el('a','',t('Release öffnen','Open release'));a.href=manual.href;a.target='_blank';a.rel='noopener noreferrer';notice.append(a)}}
+ }
+}
 async function checkUpdate(manual=false){
- if(checkingUpdate)return;if(!canOnline()){if(manual)$('update-status').textContent=t('Online-Verbindung nötig.','Internet connection required.');return}checkingUpdate=true;$('check-update').disabled=true;$('update-status').textContent=t('Suche läuft …','Checking…');
- try{const r=await fetch('/api/update',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const j=await r.json();if(!/^v\d{1,4}\.\d{1,4}\.\d{1,4}(?:-beta\.\d{1,4})?$/.test(j.tag))throw Error();
- $('update-link').hidden=!j.available;$('update-link').href='https://github.com/mkito89/quest-rotation/releases/tag/'+j.tag;$('update-status').textContent=j.available?t('Neue Version verfügbar: ','New version available: ')+j.tag:t('Du bist auf dem neuesten Stand.','You are up to date.');
- const notice=$('update-notice');notice.classList.toggle('hidden',!j.available);notice.replaceChildren();if(j.available){const a=el('a','',t('Release öffnen','Open release'));a.href=$('update-link').href;a.target='_blank';a.rel='noopener noreferrer';notice.append(document.createTextNode(t('Update verfügbar: ','Update available: ')+j.tag+' · '),a)}
+ if(checkingUpdate||updatePollRunning)return;if(!canOnline()){if(manual)$('update-status').textContent=t('Online-Verbindung nötig.','Internet connection required.');return}checkingUpdate=true;$('check-update').disabled=true;$('update-status').textContent=t('Suche läuft …','Checking…');
+ try{
+  const r=await fetch('/api/update',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const j=await r.json();
+  if(!j.store&&!/^v\d{1,4}\.\d{1,4}\.\d{1,4}(?:-beta\.\d{1,4})?$/.test(j.tag))throw Error();
+  updateInfo=j;updatePhase='idle';updateUi();
  }catch{$('update-status').textContent=t('Update-Suche momentan nicht möglich.','Update check unavailable.')}finally{checkingUpdate=false;$('check-update').disabled=false}
 }
+async function startPortableUpdate(){
+ if(updatePollRunning||!updateInfo?.available||!updateInfo?.integrated||!canOnline())return;
+ // Explicit click only; never auto-install during a background update check.
+ updatePollRunning=true;updatePhase='downloading';updateProgress=0;updateIndeterminate=true;updateUi();
+ let applySent=false;
+ try{
+  const response=await fetch('/api/update/prepare',{method:'POST',signal:AbortSignal.timeout(10000)});
+  if(!response.ok&&response.status!==409)throw Error();
+  for(let i=0;i<240;i++){
+   await new Promise(resolve=>setTimeout(resolve,1000));
+   let data;
+   try{const r=await fetch('/api/update/status',{cache:'no-store',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error();data=await r.json()}catch{if(applySent)return;throw Error()}
+   if(data.phase==='error'||data.phase==='idle')throw Error();
+   updatePhase=data.phase==='ready'?'verifying':data.phase;updateIndeterminate=!(data.total>0);updateProgress=Math.max(0,Math.min(100,Math.floor(100*data.bytes/Math.max(1,data.total))));updateUi();
+   if(data.phase==='ready'&&!applySent){
+    const r=await fetch('/api/update/apply',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();applySent=true;updatePhase='applying';updateUi();
+   }
+  }
+  throw Error();
+ }catch{updatePhase='error';updateUi()}finally{updatePollRunning=false}
+}
+$('update-install').onclick=startPortableUpdate;
 function importData(raw){const restored=E.restore(raw?.data||raw);if((s.games.length||s.plans.length)&&!confirm(t('Aktuelles V2-Profil ersetzen? Exportiere vorher ein Backup.','Replace the current V2 profile? Export a backup first.')))return; s=restored;E.refreshPool(s,catalog);save();render();notify(t('Daten übernommen.','Data imported.'))}
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=e=>{e.preventDefault();show(b.dataset.view)});
 $('game-profile').onchange=()=>{s.settings.profile=$('game-profile').value;save();render();notify(t('Profil gilt für neue Challenges.','Profile applies to new challenges.'))};

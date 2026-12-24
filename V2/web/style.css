@@ -28,3 +28,5 @@
 .quest-indicators{display:block;color:var(--muted);margin-top:6px}
 @media(max-width:850px){.quest-main{align-items:flex-start}.quest-outcomes{width:min(100%,260px)}}
 @media(max-width:550px){.quest-outcomes{width:100%;margin:0}.quest-outcomes-resolved{justify-content:flex-start}.quest-main{gap:8px}}
+
+.update-progress{display:block;width:min(380px,100%);height:9px;accent-color:var(--accent);margin-bottom:14px}.update-progress[hidden]{display:none}#update-notice .update-action{margin-left:10px}#update-notice progress{margin:8px 0 0}

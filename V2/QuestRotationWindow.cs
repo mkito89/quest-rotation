@@ -34,6 +34,7 @@ internal sealed class QuestRotationWindow : Form
         return false;
     }
     bool closeRequested, closeAccepted;
+    string requestedUpdate;
     bool IsClosing { get { return closeRequested || closeAccepted || IsDisposed || Disposing; } }
 
     // Runs from the extracted release ZIP on the Windows runner, without touching user data.
@@ -139,6 +140,12 @@ internal sealed class QuestRotationWindow : Form
             uiReady = true;
             startup.Visible = false;
             web.BringToFront();
+            // The updater waits for real UI and loaded local state, not just a spawned process.
+            for(int i=0;i<20&&!IsClosing;i++){
+                string ready=await core.ExecuteScriptAsync("!!(window.questDesktop && document.getElementById('date') && document.getElementById('date').textContent)");
+                if(ready=="true"){QuestRotation.ConfirmUpdatedStartup();break;}
+                await Task.Delay(250);
+            }
         } catch (Exception startupError) {
             if (IsClosing) return;
             MessageBox.Show(this,
@@ -146,6 +153,17 @@ internal sealed class QuestRotationWindow : Form
                 "QuestRotation", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }
+    }
+
+    internal bool RequestUpdateClose(string id)
+    {
+        if(IsClosing||!IsHandleCreated)return false;
+        try{
+            BeginInvoke((Action)(()=>{
+                if(IsClosing||!uiReady){QuestRotation.AbortUpdateClose();return;}
+                requestedUpdate=id;Close();
+            }));return true;
+        }catch{return false;}
     }
 
     protected override void OnFormClosing(FormClosingEventArgs e)
@@ -166,18 +184,24 @@ internal sealed class QuestRotationWindow : Form
         try {
             web.Enabled = false;
             var core = uiReady ? web.CoreWebView2 : null;
-            if (core == null || !IsLocal(core.Source)) saved = true;
+            if (core == null || !IsLocal(core.Source)) saved = requestedUpdate==null;
             else {
                 // Synchronous JSON snapshot from our own page, not an unresolved Promise.
                 var snapshot = core.ExecuteScriptAsync("window.questDesktop && window.questDesktop.prepareClose ? window.questDesktop.prepareClose() : null");
                 if (await Task.WhenAny(snapshot, Task.Delay(2500)) == snapshot) {
                     string json = await snapshot;
                     var persist = Task.Run(() => QuestRotation.PersistFinalSnapshot(json));
-                    if (await Task.WhenAny(persist, Task.Delay(2500)) == persist) saved = await persist;
+                    if (await Task.WhenAny(persist, Task.Delay(2500)) == persist) saved = await persist && (requestedUpdate==null || json!="null");
                 }
             }
         } catch { }
         if (IsDisposed || Disposing) return;
+        if(requestedUpdate!=null&&(!saved||!QuestRotation.LaunchUpdateWorker(requestedUpdate))){
+            requestedUpdate=null;QuestRotation.AbortUpdateClose();
+            try { var core=web.CoreWebView2;if(core!=null&&IsLocal(core.Source))_ = core.ExecuteScriptAsync("window.questDesktop && window.questDesktop.resumeAfterClose && window.questDesktop.resumeAfterClose()"); }catch{}
+            closeRequested=false;web.Enabled=true;
+            return;
+        }
         if (!saved && MessageBox.Show(this,
             "Der letzte Spielstand konnte nicht sicher auf der Festplatte bestätigt werden. Schließen und die vorhandene lokale Sicherung verwenden?\n\nNein: Fenster offen lassen und erneut versuchen.",
             "QuestRotation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) {

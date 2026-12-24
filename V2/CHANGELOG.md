@@ -1,3 +1,10 @@
+# QuestRotation – 2.4.0-beta.11 · Integrierter GitHub-Updater
+
+- „Jetzt aktualisieren“ lädt ein neueres GitHub-Release auf ausdrücklichen Klick herunter, zeigt den Downloadstatus und startet die App nach bestätigter Spielstandspeicherung neu.
+- SHA-256-Prüfung, feste GitHub-Downloadziele, begrenzte ZIP-Größen und erlaubte Programmdateien. Ein separater Prozess sichert die bisherigen Dateien und stellt sie bei einem Installations- oder bestätigten Startfehler wieder her; falls eine sichere Wiederherstellung nicht möglich ist, bleiben die Sicherungen erhalten.
+- Microsoft-Store-Pakete verwenden keinen GitHub-Updater. Reine Challenge-Katalog-Updates funktionieren wie bisher. Die GitHub-Beta ist weiterhin unsigniert; der Hash schützt die Paketintegrität, nicht vor einem kompromittierten Herausgeberkonto.
+- English: opt-in integrated portable update, validated release package, save-before-restart and recovery copy. Microsoft Store updates remain managed by the Store.
+
 # QuestRotation – 2.4.0-beta.10 · Versions-Hotfix
 
 - Korrigiert die veraltete Beta-5-Versionsanzeige und den fälschlichen Update-Hinweis in den letzten Betas.

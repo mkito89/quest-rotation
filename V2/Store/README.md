@@ -10,3 +10,5 @@
 - Store certification and final end-user installation must still be completed through Partner Center.
 
 Build: GitHub Actions workflow on store/msix. Download the QuestRotation-Microsoft-Store artifact, extract the action ZIP, and upload the .msix file to the reserved Store product. The CI test certificate is temporary and never distributed.
+
+The Store build is isolated from the portable branch. Tests use an ephemeral certificate on the hosted Windows runner only; no local trust changes are required on the user's PC.

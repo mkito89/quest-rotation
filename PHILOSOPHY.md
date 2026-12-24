@@ -16,6 +16,10 @@ QuestRotation entstand aus einem ganz persönlichen Wunsch: wieder aus Freude sp
 
 Diese Leitplanken beschreiben die Produktphilosophie; sie ändern weder die Lizenzierung des Quellcodes noch bestehende Nutzungsbedingungen.
 
+## Unser Gaming-Buddy
+
+QuestRotation ist kein Spiel im Spiel. Challenges sind zugängliche, unterhaltsame Vorschläge. **Erledigt** oder **Nächstes Mal** – ohne Strafe, Rechtfertigung oder verpflichtende Wiederholung. Bereits verdiente XP bleiben erhalten. Unser Fokus in der nahen Zukunft: Challenge-Qualität, Bedienbarkeit, Stabilität und Performance der bestehenden App.
+
 ## Community
 
 [Website – Unsere Haltung](https://quest-rotation.pages.dev/#philosophie) · [Discord](https://discord.gg/V7kdTdmUNq) · [Feedback auf GitHub](https://github.com/mkito89/quest-rotation/issues)
@@ -33,6 +37,8 @@ QuestRotation began with a simple wish: to enjoy games again instead of feeling 
 - **Privacy and transparency:** Personal progress should remain local. Personal player data is not sold; online functionality and limitations must be explained clearly.
 - **Community, not exploitation:** Feedback matters. No manipulative engagement, hidden sponsorships or paid priority for challenges.
 - **Protect the original idea:** New features and partnerships must respect these principles. Costs and changes should be communicated openly.
+
+QuestRotation is your gaming buddy, not a game within a game. **Done** or **Next time** – no penalty, forced retry or obligation. Previously earned XP remain intact. Our near-term focus is challenge quality, usability, stability and performance of existing features.
 
 This is a product philosophy, not a change to the source license or existing terms of use.
 

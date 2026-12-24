@@ -360,7 +360,7 @@ internal static partial class QuestRotation
             var target=Path.Combine(temp,"target");var backup=Path.Combine(temp,"backup");Directory.CreateDirectory(target);
             File.WriteAllText(Path.Combine(target,"QuestRotation.exe"),"old");File.WriteAllText(Path.Combine(target,"user-note.txt"),"keep");
             var records=new List<InstallRecord>();
-            try{ReplaceFiles(target,dest,backup,new List<string>{"QuestRotation.exe","Microsoft.Web.WebView2.Core.dll"},records,name=>{if(name=="Microsoft.Web.WebView2.Core.dll")throw new IOException("simulated failure");});return 44;}catch(IOException){}
+            try{ReplaceFiles(target,dest,backup,new List<string>{"QuestRotation.exe","Microsoft.Web.WebView2.Core.dll"},records,fileName=>{if(fileName=="Microsoft.Web.WebView2.Core.dll")throw new IOException("simulated failure");});return 44;}catch(IOException){}
             RestoreFiles(target,backup,records);
             if(File.ReadAllText(Path.Combine(target,"QuestRotation.exe"))!="old"||File.ReadAllText(Path.Combine(target,"user-note.txt"))!="keep"||File.Exists(Path.Combine(target,"Microsoft.Web.WebView2.Core.dll")))return 45;
             var successful=new List<InstallRecord>();string secondBackup=Path.Combine(temp,"backup2");

@@ -94,10 +94,10 @@ internal sealed class QuestRotationWindow : Form
             uiReady = true;
             startup.Visible = false;
             web.BringToFront();
-        } catch (Exception e) {
+        } catch (Exception startupError) {
             if (IsClosing) return;
             MessageBox.Show(this,
-                "QuestRotation konnte nicht gestartet werden. Bitte prüfe, ob die ZIP vollständig entpackt ist und die Microsoft Edge WebView2 Runtime installiert bzw. aktuell ist. Starte die App anschließend erneut.\n\n"+e.Message,
+                "QuestRotation konnte nicht gestartet werden. Bitte prüfe, ob die ZIP vollständig entpackt ist und die Microsoft Edge WebView2 Runtime installiert bzw. aktuell ist. Starte die App anschließend erneut.\n\n"+startupError.Message,
                 "QuestRotation", MessageBoxButtons.OK, MessageBoxIcon.Error);
             Close();
         }

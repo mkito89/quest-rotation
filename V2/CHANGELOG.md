@@ -1,3 +1,10 @@
+# QuestRotation – 2.4.0-beta.7 · Usability Update
+
+- Ergebnisbilder enthalten jetzt die offizielle Website: https://quest-rotation.pages.dev.
+- Die Challenge-Karte zeigt „Erledigt“ und „Nächstes Mal“ gleichmäßig nebeneinander; Steam-Start bleibt direkt erreichbar.
+- Fixieren, Challenge-/Spielwechsel, manueller Fortschritt und freiwilliges Feedback befinden sich unter „Weitere Optionen“. Keine bestehenden Funktionen oder Spielstände werden entfernt.
+- English: updated result-image website; streamlined challenge actions, with optional controls tucked away.
+
 # QuestRotation – 2.4.0-beta.6 · Gaming-Buddy
 
 - **Nächstes Mal** beendet eine Challenge ohne Strafe, verpflichtende Wiederholung oder automatische Bewertung.

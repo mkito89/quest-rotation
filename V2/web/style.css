@@ -7,12 +7,24 @@
 
 .quest-anchor{display:inline-block;color:var(--lime,#b6f578);font-size:12px;border:1px solid #45634b;border-radius:6px;padding:3px 7px;margin:2px 6px 4px 0}.quest-requirement{font-size:12px!important;color:#aab8b2;margin:3px 0 7px!important}.quest-feedback{margin-left:8px;max-width:100%}.quest-feedback summary{cursor:pointer;font-size:12px}.feedback-choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.catalog-update{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 
-/* Challenge outcomes are distinct from optional rotation controls. */
-.quest .actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.quest-tools,.quest-outcomes{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-.quest-outcomes button{min-height:38px;white-space:nowrap}
+/* Keep everyday actions visible; fold rarely needed controls into options. */
+.quest .actions{display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0}
+.quest-main{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.quest-outcomes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-inline-start:auto;width:min(100%,260px)}
+.quest .actions .quest-outcomes button{min-height:42px;width:100%;margin:0;padding:9px 10px;white-space:normal;text-align:center;font-size:13px;border-radius:8px}
 .quest-outcomes .check{background:var(--accent);color:#142014;border-color:var(--accent)}
+.quest .actions .quest-launch{min-height:42px}
+.quest-outcomes-resolved{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.quest .actions .quest-outcomes-resolved button{width:auto;min-height:36px;font-size:12px}
 .quest-outcome-label{font-size:13px;font-weight:650;color:var(--muted)}
 .quest.done .quest-outcome-label{color:var(--accent)}
 .quest.next-time{border-color:var(--line)}
-@media(max-width:850px){.quest .actions{align-items:flex-start}.quest-tools,.quest-outcomes{justify-content:flex-start}}
+.quest-options{color:var(--muted);font-size:12px;min-width:0}
+.quest-options summary{cursor:pointer;width:fit-content;padding:5px 0}
+.quest-options summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.quest-option-content{display:grid;gap:10px;padding:12px 0 0;border-top:1px solid var(--line);margin-top:5px}
+.quest-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.quest-rating{display:grid;gap:5px}
+.quest-indicators{display:block;color:var(--muted);margin-top:6px}
+@media(max-width:850px){.quest-main{align-items:flex-start}.quest-outcomes{width:min(100%,260px)}}
+@media(max-width:550px){.quest-outcomes{width:100%;margin:0}.quest-outcomes-resolved{justify-content:flex-start}.quest-main{gap:8px}}

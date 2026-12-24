@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.6`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.7`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -21,7 +21,7 @@ Version: `2.4.0-beta.6`. The current beta is deliberately isolated from the publ
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
-- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, Done / Next time / undo. Multiple sessions per day: archive finished rotations and retain XP/history, archive and start again immediately, or delete a finished session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
+- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, Done / Next time / undo. Optional controls (lock, swap, manual progress and feedback) are grouped under More options; Steam launch stays directly accessible. Multiple sessions per day: archive finished rotations and retain XP/history, archive and start again immediately, or delete a finished session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
 - Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
 - 200 newly reviewed original challenge ideas for 10 games (20 each), plus 241 legacy tasks for 38 other profiles; exact game mechanics, named maps/classes/modes, prerequisites and source links. No generic fallback or automatic headline-to-quest conversion in new rotations. Unknown games remain saved pending a curated profile. Unanswered, unstarted, unlocked tasks are upgraded when a compatible newer catalog is available; protected progress, XP and history remain intact. Evidence documents mechanics, not official quests or tested compatibility. Reddit/news/Steam/Wikipedia are research leads only.
 - Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.

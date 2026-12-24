@@ -49,3 +49,18 @@ assert.equal(E.rank(2500).name,'Explorer');assert.equal(E.rank(100000).next,null
 const prior=session.quests[2];E.refreshPool(advanced,{enrich:g=>g.quests});assert.equal(session.quests[2],prior);
 assert.equal(E.restore({version:4,games:[],plans:[],settings:{}}).settings.profile,'balanced');
 console.log('PASS: V2.3 profiles, ratings, ranks, progress, viewer choice and migration');
+
+
+// Buddy outcomes: no obligation, no automatic rating, no loss of existing XP.
+let buddy=E.defaultState();for(const n of ['One','Two','Three','Four'])E.addGame(buddy,make(n));
+let priorBuddy=E.generate(buddy);priorBuddy.quests.forEach((q,i)=>E.toggle(priorBuddy,i));assert(E.closeSession(buddy,priorBuddy));const priorXp=E.balance(buddy);
+let bp=E.generate(buddy);assert(E.toggle(bp,0));assert(E.setProgress(bp,1,75));bp.quests[1].locked=true;
+const savedQuest=bp.quests[1];assert(E.nextTime(bp,1));assert(!E.nextTime(bp,1));assert(!E.toggle(bp,1));assert(!E.setProgress(bp,1,25));assert(!E.swap(buddy,bp,1,'quest'));assert.equal(E.rating(buddy,savedQuest),0);
+E.refreshPool(buddy,{enrich:g=>g.quests});assert.equal(bp.quests[1],savedQuest);assert.equal(E.generate(buddy,{force:true}),bp);
+buddy=E.restore(JSON.parse(JSON.stringify(buddy)));bp=E.current(buddy);assert(bp.quests[1].nextTime);assert.equal(E.progress(bp.quests[1]),75);assert.equal(E.balance(buddy),priorXp);
+assert(E.undoNextTime(bp,1));assert(!bp.quests[1].nextTime);assert(E.nextTime(bp,1));bp.paused=true;assert(E.nextTime(bp,2));assert(!bp.paused);
+assert(E.resolved(bp));assert(!E.completed(bp));assert.equal(bp.reward,100);assert.equal(E.balance(buddy),priorXp+100);assert.equal(E.stats(buddy).done,4);
+assert(E.startNext(buddy));assert(bp.archived);assert(!E.undoNextTime(bp,1));assert(!E.nextTime(bp,0));
+let onlyLater=E.current(buddy);onlyLater.quests.forEach((q,i)=>assert(E.nextTime(onlyLater,i)));assert(E.resolved(onlyLater));assert(onlyLater.endedAt);assert.equal(onlyLater.reward,0);assert(E.history(buddy).includes(onlyLater));assert(E.closeSession(buddy,onlyLater));
+buddy=E.restore(JSON.parse(JSON.stringify(buddy)));assert.equal(E.balance(buddy),priorXp+100);assert.equal(E.current(buddy),null);assert.equal(E.autoGenerate(buddy),null);
+console.log('PASS: Next time, locked/started/paused tasks, persistent status, undo, no penalties or auto-rating, partial XP, all deferred, archive and next session');

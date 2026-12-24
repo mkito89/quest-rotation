@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.5`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.6`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -21,11 +21,11 @@ Version: `2.4.0-beta.5`. The current beta is deliberately isolated from the publ
 ## Included
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
-- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, completion/undo. Multiple sessions per day: archive completed rotations and retain XP/history, archive and start again immediately, or delete a completed session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
+- Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, Done / Next time / undo. Multiple sessions per day: archive finished rotations and retain XP/history, archive and start again immediately, or delete a finished session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
 - Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
-- 200 newly reviewed original challenge ideas for 10 games (20 each), plus 241 legacy tasks for 38 other profiles; exact game mechanics, named maps/classes/modes, prerequisites and source links. No generic fallback or automatic headline-to-quest conversion in new rotations. Unknown games remain saved pending a curated profile. Unstarted unlocked tasks are upgraded when a compatible newer catalog is available; protected progress, XP and history remain intact. Evidence documents mechanics, not official quests or tested compatibility. Reddit/news/Steam/Wikipedia are research leads only.
+- 200 newly reviewed original challenge ideas for 10 games (20 each), plus 241 legacy tasks for 38 other profiles; exact game mechanics, named maps/classes/modes, prerequisites and source links. No generic fallback or automatic headline-to-quest conversion in new rotations. Unknown games remain saved pending a curated profile. Unanswered, unstarted, unlocked tasks are upgraded when a compatible newer catalog is available; protected progress, XP and history remain intact. Evidence documents mechanics, not official quests or tested compatibility. Reddit/news/Steam/Wikipedia are research leads only.
 - Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.
-- XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps; XP are granted only on full rotation completion. Four local feedback options (interesting, boring, unsuitable, too hard) are available before or after completion; unsuitable/too-hard tasks are skipped, with per-game rating reset.
+- XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps. Once every suggestion has been answered with Done or Next time, XP are granted for the games with completed challenges, using the existing multiplier for those games. Next time never removes previously earned XP or rates a challenge; no mandatory retry. Four local feedback options (interesting, boring, unsuitable, too hard) are available before or after completion; unsuitable/too-hard tasks are skipped, with per-game rating reset.
 - Gaming profiles: balanced, chill, competitive, adventure and random. Preferences apply to new challenges rather than replacing started tasks.
 - Steam cover repair using official Steam hosts, local image cache, and a manual retry. A non-Steam title without a matching Steam ID may retain initials.
 - Online startup update check and manual check in Settings; the release link opens GitHub for a manual download. A separate data-only challenge catalog is fetched from the fixed GitHub URL at startup/reconnect or on demand, validated and cached for offline use. See `V2/catalog/README.md`.
@@ -111,9 +111,10 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
 - Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
-## Roadmap / acceptance gates
-1. Preview validation: Windows start, Steam scan/launch, live research, data migration on a real beta dataset, keyboard accessibility and window resizing.
-2. Transactional SQLite storage; preserve history and provide tested migrations and crash recovery.
-3. Research quality: exact Steam app ID resolution, multilingual challenge templates, stronger genre/progression filters, source freshness and true optional Twitch integration using official authorization; never label generated ideas as live trends. Cover caching.
-4. Progression: cosmetic unlocks, more accessible original sound pack, optional actual playtime measurement, explicit Discord share and optional rich presence. No account requirement.
-5. Installer and safe verified update flow, signed Windows builds where feasible, beta release after acceptance; evaluate Steamworks and additional launchers. V1 stays available as a separate download. V2 prereleases use their own workflow and version file.
+## Near-term roadmap / acceptance gates
+
+1. Challenge quality: accessible, concrete, game-specific suggestions, realistic effort and accurate prerequisites.
+2. Usability: clear outcomes, fewer unnecessary clicks, keyboard accessibility and window resizing.
+3. Reliability: test Windows startup, Steam scan/launch, save protection, backup recovery and existing online/offline behavior. Release only after validation.
+
+No new feature expansion is planned for the near term. V1 stays available as a separate download.

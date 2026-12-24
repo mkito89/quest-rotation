@@ -1,3 +1,10 @@
+# QuestRotation – 2.4.0-beta.8 · Gaming-Buddy Usability
+
+- „Spiel starten“ ersetzt die bisherige Steam-Beschriftung auf Challenge-Karten und in der Bibliothek. Der Start erfolgt weiterhin über Steam.
+- Aus den letzten Betas: „Erledigt“ oder „Nächstes Mal“ ohne Strafen; eine beendete Rotation kann archiviert werden, auch wenn nicht alle Challenges erledigt wurden.
+- Übersichtliche Hauptaktionen, selten benötigte Einstellungen unter „Weitere Optionen“. Ergebnisbilder verweisen auf https://quest-rotation.pages.dev.
+- English: Launch game replaces the Steam label (launch still uses Steam); Done / Next time, clean primary actions, optional controls tucked away and the official result-image URL.
+
 # QuestRotation – 2.4.0-beta.7 · Usability Update
 
 - Ergebnisbilder enthalten jetzt die offizielle Website: https://quest-rotation.pages.dev.

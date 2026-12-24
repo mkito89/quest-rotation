@@ -88,12 +88,12 @@ console.log('PASS: Next time, locked/started/paused tasks, persistent status, un
   document:{createElement:()=>({getContext:()=>({fillRect(){},fillText(v){textDrawn.push(v)},measureText(v){return {width:v.length}}}),toBlob:fn=>fn({})})},download:()=>{}};
  vm.createContext(env);vm.runInContext(src.slice(src.indexOf('function renderToday(){'),src.indexOf('function swap(p,i,kind)'))+'\n'+src.slice(src.indexOf('function share(p){'),src.indexOf('function lastComplete()'))+'\nthis.redraw=renderToday;this.shareTest=share;',env);redraw=env.redraw;
  redraw();let tree=$('quests').walk(),main=tree.find(x=>x.className==='quest-main'),options=tree.find(x=>x.className==='quest-options');
- assert.equal(options.open,false);assert.equal(main.children[0].dataset.steamLaunch,'730');
+ assert.equal(options.open,false);assert.equal(main.children[0].dataset.steamLaunch,'730');assert.equal(main.children[0].textContent,'▶ Spiel starten');
  assert.deepEqual(main.children[1].children.map(x=>x.textContent),['✓ Erledigt','Nächstes Mal']);
  assert(options.walk().some(x=>x.textContent==='Fixieren'));assert(options.walk().some(x=>x.textContent==='Spiel tauschen'));assert(options.walk().some(x=>x.tag==='select'));
  options.open=true;options.walk().find(x=>x.textContent==='Fixieren').onclick();tree=$('quests').walk();options=tree.find(x=>x.className==='quest-options');assert(options.open);assert(p.quests[0].locked);
  tree.find(x=>x.textContent==='Nächstes Mal'&&x.tag==='button').onclick();assert(E.resolved(p));assert(notices.some(x=>x.includes('Beim nächsten Mal')));
  env.shareTest(p);assert(textDrawn.some(x=>x.includes('https://quest-rotation.pages.dev')));assert(!textDrawn.some(x=>x.includes('mkito89.github.io')));
- ui.settings.language='en';redraw();assert($('quests').walk().some(x=>x.textContent==='Next time'));assert($('quests').walk().some(x=>x.textContent==='More options'));
+ ui.settings.language='en';redraw();assert($('quests').walk().some(x=>x.textContent==='Next time'));assert($('quests').walk().some(x=>x.textContent==='▶ Launch game'));assert($('quests').walk().some(x=>x.textContent==='More options'));
  console.log('PASS: collapsed optional controls, primary outcomes, Steam launch, expansion continuity, localized labels and current result-image URL');
 }

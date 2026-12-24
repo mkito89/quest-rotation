@@ -36,6 +36,15 @@ Die Antworten sind standardmäßig nur für den ausführenden Nutzer sichtbar. D
 5. Der erste Lauf merkt sich die aktuellste veröffentlichte Windows-Beta, ohne sie erneut anzukündigen. Jede spätere neuere veröffentlichte Version mit einer Windows-ZIP wird angekündigt. Kein paralleler lokaler Watcher nötig; beende Option 5, um Doppelmeldungen zu vermeiden. KV ist eventual-consistent; bei einem Erfolg des Discord-Posts und anschließendem Speicherausfall kann im Ausnahmefall eine Wiederholung entstehen.
 6. Native AutoMod-Regeln bleiben unabhängig vom Hosting aktiv. Die Setup-Rechte des Bots können nach erfolgreichem Server-Setup entfernt werden. Cloudflare nutzt lediglich Discords signierte Interactions und ggf. den auf den Ankündigungskanal beschränkten Webhook.
 
+## 3. Community-News ohne neue Programmversion
+
+Der gleiche 30-Minuten-Cron-Trigger kann auch redaktionelle Ankündigungen aus [announcements.json](announcements.json) senden, unabhängig von GitHub-Releases. Es werden ausschließlich gezielt eingetragene Nachrichten veröffentlicht; keine automatischen Posts aus beliebigen Commits oder Chats.
+
+- Einmalig den aktualisierten [worker.mjs](worker.mjs) im **bestehenden Worker** deployen. Bestehende Bindungen `RELEASE_WEBHOOK`, `RELEASE_STATE` sowie Cron-Trigger bleiben unverändert. Kein neuer Bot-Token und keine neuen Berechtigungen nötig.
+- Der erste Lauf sendet die explizit vorgemerkte Meilenstein-Nachricht für Beta 11; neue Feed-Einträge werden nach erfolgreichem Discord-Post unter eigener ID im KV gespeichert. Pro Lauf maximal zwei Community-News, ohne Mentions.
+- Nach dem einmaligen Code-Deployment genügt es, einen neuen Eintrag mit eindeutiger ID und Text in `announcements.json` zu committen. Bestehende IDs nicht ändern, um erneute Posts zu vermeiden. Fehlgeschlagene Posts werden beim nächsten Lauf wieder versucht. Bei zeitgleicher Ausführung oder einem KV-Ausfall nach erfolgreichem Discord-Post kann es in Ausnahmefällen zu Wiederholungen kommen.
+- Der Health-Check zeigt mit `"communityAnnouncements":true`, ob die aktualisierte Worker-Logik deployed ist. Das bestätigt noch keinen tatsächlichen Discord-Post.
+
 ## Grenzen / Kosten
 
 Workers Free: 100.000 Anfragen pro Tag, begrenzte CPU-Zeit (10 ms pro Aufruf), bis zu 5 Cron Trigger pro Konto. KV Free: 100.000 Lesezugriffe und 1.000 Schreibzugriffe pro Tag. Das hier geplante geringe Volumen liegt normalerweise deutlich darunter. Bei Überschreitung des Free-Tarifs können Aufrufe fehlschlagen. Bleibe im Free-Tarif und aktiviere keinen kostenpflichtigen Plan. Es gibt keine Garantie für ununterbrochene Erreichbarkeit; ein ständig laufender Prozess ist nicht erforderlich.
@@ -44,4 +53,4 @@ Quellen: [Discord Interactions](https://docs.discord.com/developers/interactions
 
 ## Tests
 
-`node --test worker.test.mjs` (Node.js 22+). Tests prüfen gültige/ungültige echte Ed25519-Testsignaturen, Antwortformat, Serverbindung, sichere Links, simulierte Steam- und Discord-Antworten und Release-Duplikatvermeidung. Kein Zugriff auf produktive Accounts, keine Live-Deployment-Verifikation ohne deinen Cloudflare-Account.
+`node --test worker.test.mjs` (Node.js 22+). Tests prüfen gültige/ungültige echte Ed25519-Testsignaturen, Antwortformat, Serverbindung, sichere Links, simulierte Steam- und Discord-Antworten sowie Release- und News-Duplikatvermeidung, Wiederholung nach Fehlern und getrennte Zustandsverwaltung. Kein Zugriff auf produktive Accounts, keine Live-Deployment-Verifikation ohne deinen Cloudflare-Account.

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {handle,verify,pickRelease,parseSteam,checkRelease} from "./worker.mjs";
+import {handle,verify,pickRelease,parseSteam,checkRelease,parseNews,checkNews} from "./worker.mjs";
 const encoder=new TextEncoder();
 const pair=await crypto.subtle.generateKey("Ed25519",true,["sign","verify"]);
 const publicHex=Buffer.from(await crypto.subtle.exportKey("raw",pair.publicKey)).toString("hex");
@@ -81,4 +81,38 @@ test("release baseline, one update, no duplicate; no token needed",async()=>{
     assert.equal(await checkRelease(env),"unchanged");
     assert.equal(posts,1);
   }finally{globalThis.fetch=old;}
+});
+
+test("community news validates IDs, length, schema and duplicate IDs",()=>{
+  const entry={id:"2026-12-24-foundation-beta11",content:"Foundation"};
+  assert.deepEqual(parseNews({schema:1,announcements:[entry]}),[entry]);
+  for(const data of [{schema:2,announcements:[entry]},{schema:1,announcements:[entry,entry]},{schema:1,announcements:[{...entry,id:"invalid"}]},{schema:1,announcements:[{...entry,content:"x".repeat(1801)}]}])assert.throws(()=>parseNews(data));
+});
+test("news posts on first poll without release change, retries on failure, avoids duplicates and mentions",async()=>{
+ const prev=globalThis.fetch,stored=new Map(),posts=[];
+ const entry={id:"2026-12-24-foundation-beta11",content:"Foundation @everyone"};
+ const env={RELEASE_WEBHOOK:"https://discord.com/api/webhooks/123456789012345678/test",RELEASE_STATE:{
+   async get(key){return stored.has(key)?JSON.parse(stored.get(key)):null;},async put(key,value){stored.set(key,value);}
+ }};
+ let fail=true;
+ globalThis.fetch=async (url,options)=>{
+   if(url==="https://raw.githubusercontent.com/mkito89/quest-rotation/main/discord-bot/cloud/announcements.json")return Response.json({schema:1,announcements:[entry]});
+   if(url.startsWith(env.RELEASE_WEBHOOK)){posts.push(JSON.parse(options.body));return fail?new Response("rate limit",{status:429}):Response.json({id:"message"});}
+   throw Error("Unexpected destination");
+ };
+ try{
+   assert.equal(await checkNews({}),"not-configured");
+   await assert.rejects(checkNews(env));assert.equal(stored.size,0);
+   fail=false;assert.equal(await checkNews(env),"announced");
+   assert.equal(await checkNews(env),"unchanged");assert.equal(posts.length,2);
+   assert.deepEqual(posts[1].allowed_mentions,{parse:[]});assert.match(posts[1].content,/Foundation/);
+   assert.equal(stored.has("qr-last-release"),false);
+   assert.equal(stored.has("qr-news:"+entry.id),true);
+ }finally{globalThis.fetch=prev;}
+});
+test("bounded news batches keep pending entries for the next cron run",async()=>{
+ const prev=globalThis.fetch,stored=new Map();let posts=0;
+ const env={RELEASE_WEBHOOK:"https://discord.com/api/webhooks/123456789012345678/test",RELEASE_STATE:{get:async k=>stored.has(k)?true:null,put:async(k,v)=>stored.set(k,v)}};
+ globalThis.fetch=async(url)=>url.startsWith(env.RELEASE_WEBHOOK)?(posts++,Response.json({})):Response.json({schema:1,announcements:[1,2,3].map(i=>({id:"2026-12-24-news-"+i,content:"News "+i}))});
+ try{assert.equal(await checkNews(env),"announced");assert.equal(posts,2);assert.equal(await checkNews(env),"announced");assert.equal(posts,3);assert.equal(await checkNews(env),"unchanged");}finally{globalThis.fetch=prev;}
 });

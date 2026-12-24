@@ -1,10 +1,11 @@
-// Quest Rotation: serverless Discord interactions + optional release announcements.
+// QuestRotation: serverless Discord interactions + optional release and community announcements.
 // Public Discord application identifiers; no bot token needed for cloud runtime.
 const APP = "1585348796064211096";
 const GUILD = "1585332415637885041";
 const PUBLIC_KEY = "fcad7856d7ced0346d4e7e0e1941777b15e8ac2087b27a7eb90fc3b4234248c5";
 const REPO = "https://github.com/mkito89/quest-rotation";
-const SITE = "https://mkito89.github.io/quest-rotation/";
+const SITE = "https://quest-rotation.pages.dev/";
+const NEWS = "https://raw.githubusercontent.com/mkito89/quest-rotation/main/discord-bot/cloud/announcements.json";
 const GH = "https://api.github.com/repos/mkito89/quest-rotation/releases?per_page=30";
 const STEAM = "https://api.steampowered.com/ISteamChartsService/GetGamesByConcurrentPlayers/v1/";
 const CHARTS = "https://store.steampowered.com/charts/mostplayed";
@@ -131,7 +132,7 @@ function command(i,env,ctx) {
     case "steam":
       ctx.waitUntil(finishSteam(i));return json({type:5,data:{flags:64}});
     case "roadmap":
-      return response("🗺️ **Roadmap**\n"+(german?"Geplant: bessere Spieleerkennung, robustere Community-Recherche, App-Sprachauswahl und mögliche spätere Steam-Integration. Keine festen Termine.":"Planned: improved game detection, stronger community research, app language selection, and possible future Steam integration. No fixed dates."),
+      return response("🗺️ **Roadmap**\n"+(german?"Beta 11 bleibt vorerst unser Fundament. Unser Schwerpunkt: gemeinsam entworfene, spielspezifische Customized Challenges für entspanntes Zocken. Katalog-Updates sind unabhängig von Programm-Releases. Notwendige Fehlerkorrekturen bleiben möglich.":"Beta 11 remains our foundation for now. Our focus is game-specific Customized Challenges for relaxed play. Catalog updates are independent from app releases. Necessary fixes remain possible."),
         links(linkButton(german?"Projekt ansehen":"View project",SITE+"#roadmap")));
     case "bug": {
       const url=discordChannel(env,"BUG_CHANNEL_ID")||REPO+"/issues/new";
@@ -149,7 +150,7 @@ function command(i,env,ctx) {
 }
 export async function handle(request,env={},ctx={waitUntil(){}}) {
   const path=new URL(request.url).pathname;
-  if(request.method==="GET"&&path==="/")return json({service:"Quest Rotation Discord",status:"ok"});
+  if(request.method==="GET"&&path==="/")return json({service:"Quest Rotation Discord",status:"ok",communityAnnouncements:true});
   if(request.method!=="POST"||path!=="/interactions")return json({error:"Not found"},404);
   const declared=Number(request.headers.get("content-length")||0);
   if(declared>65536)return json({error:"Request too large"},413);
@@ -186,4 +187,49 @@ export async function checkRelease(env) {
   await env.RELEASE_STATE.put("qr-last-release",JSON.stringify(current));
   return "announced";
 }
-export default {fetch:handle,async scheduled(_event,env,ctx){ctx.waitUntil(checkRelease(env).catch(()=>console.warn("Release check failed; retry at next scheduled run.")));}};
+// Explicit public news feed. No automatic scraping of arbitrary GitHub content.
+// Reuse the existing scoped #announcements webhook and KV binding, but keep news
+// acknowledgement keys independent of version announcements. A first poll sends
+// the explicitly queued news (unlike the initial release baseline).
+export function parseNews(data) {
+  if(!data || data.schema!==1 || !Array.isArray(data.announcements) || data.announcements.length>100)throw Error("Invalid news feed");
+  const ids=new Set();
+  return data.announcements.map(item=>{
+    if(!item||typeof item.id!=="string"||!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,64}$/.test(item.id)||ids.has(item.id)
+       ||typeof item.content!=="string"||!item.content.trim()||item.content.length>1800)throw Error("Invalid news entry");
+    ids.add(item.id);return {id:item.id,content:item.content.trim()};
+  });
+}
+async function fetchNews(){
+  const result=await fetch(NEWS,{headers:{"user-agent":"QuestRotationCommunity/2.1","accept":"application/json","cache-control":"no-cache"},signal:AbortSignal.timeout(6000),redirect:"error",cache:"no-store"});
+  if(!result.ok)throw Error("News source unavailable");
+  if(Number(result.headers.get("content-length")||0)>200000)throw Error("News feed too large");
+  const reader=result.body?.getReader();if(!reader)throw Error("Empty news feed");
+  const decoder=new TextDecoder();let total=0,raw="";
+  while(true){const {done,value}=await reader.read();if(done)break;total+=value.length;
+    if(total>200000){await reader.cancel();throw Error("News feed too large");}raw+=decoder.decode(value,{stream:true});}
+  raw+=decoder.decode();return parseNews(JSON.parse(raw));
+}
+export async function checkNews(env) {
+  const hook=env.RELEASE_WEBHOOK;
+  if(!env.RELEASE_STATE || !/^https:\/\/discord\.com\/api\/webhooks\/\d{17,20}\/[A-Za-z0-9_-]+$/.test(hook||""))return "not-configured";
+  const entries=await fetchNews();let posted=0;
+  for(const entry of entries){
+    const key="qr-news:"+entry.id;
+    if(await env.RELEASE_STATE.get(key,{type:"json"}))continue;
+    const result=await fetch(hook+"?wait=true",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({username:"QuestRotation",content:entry.content+"\n\n"+SITE,allowed_mentions:noMentions}),
+      signal:AbortSignal.timeout(8000),redirect:"error"});
+    if(!result.ok)throw Error("Community news webhook failed");
+    await env.RELEASE_STATE.put(key,JSON.stringify({posted:true}));
+    if(++posted>=2)break; // At most two explicitly queued community posts per run.
+  }
+  return posted?"announced":"unchanged";
+}
+export default {fetch:handle,async scheduled(_event,env,ctx){
+  // Separate failures: release webhook/source issues do not prevent the news check and vice versa.
+  ctx.waitUntil((async()=>{
+    try{await checkRelease(env);}catch{console.warn("Release check failed; retry at next scheduled run.");}
+    try{await checkNews(env);}catch{console.warn("Community news check failed; retry at next scheduled run.");}
+  })());
+}};

@@ -131,6 +131,7 @@ let checkingUpdate=false;
 async function checkUpdate(manual=false){
  if(checkingUpdate)return;if(!canOnline()){if(manual)$('update-status').textContent=t('Online-Verbindung nötig.','Internet connection required.');return}checkingUpdate=true;$('check-update').disabled=true;$('update-status').textContent=t('Suche läuft …','Checking…');
  try{const r=await fetch('/api/update',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const j=await r.json();if(!/^v\d{1,4}\.\d{1,4}\.\d{1,4}(?:-beta\.\d{1,4})?$/.test(j.tag))throw Error();
+ if(j.store){$('update-link').hidden=true;$('update-notice').classList.add('hidden');$('update-status').textContent=t('Updates über den Microsoft Store.','Updates via Microsoft Store.');return}
  $('update-link').hidden=!j.available;$('update-link').href='https://github.com/mkito89/quest-rotation/releases/tag/'+j.tag;$('update-status').textContent=j.available?t('Neue Version verfügbar: ','New version available: ')+j.tag:t('Du bist auf dem neuesten Stand.','You are up to date.');
  const notice=$('update-notice');notice.classList.toggle('hidden',!j.available);notice.replaceChildren();if(j.available){const a=el('a','',t('Release öffnen','Open release'));a.href=$('update-link').href;a.target='_blank';a.rel='noopener noreferrer';notice.append(document.createTextNode(t('Update verfügbar: ','Update available: ')+j.tag+' · '),a)}
  }catch{$('update-status').textContent=t('Update-Suche momentan nicht möglich.','Update check unavailable.')}finally{checkingUpdate=false;$('check-update').disabled=false}

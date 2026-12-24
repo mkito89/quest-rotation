@@ -1,0 +1,117 @@
+$ErrorActionPreference = 'Stop'
+Set-Location (Join-Path $PSScriptRoot '../..')
+$sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory | Sort-Object Name -Descending | Where-Object { Test-Path (Join-Path $_.FullName 'x64\makeappx.exe') } | Select-Object -First 1
+if (-not $sdk) { throw 'Windows SDK MakeAppx missing' }
+$makeappx = Join-Path $sdk.FullName 'x64\makeappx.exe'
+$signtool = Join-Path $sdk.FullName 'x64\signtool.exe'
+$root = Join-Path $env:RUNNER_TEMP 'QuestRotation-StoreBuild'
+$stage = Join-Path $root 'stage'
+$out = Join-Path $root 'build'
+New-Item -ItemType Directory -Force $stage,$out | Out-Null
+dotnet build V2/QuestRotation.csproj -c Release -p:Platform=x64 -p:PlatformTarget=x64 -p:StoreBuild=true -r win-x64 -o $out --nologo
+if ($LASTEXITCODE -ne 0) { throw 'Store build failed' }
+Copy-Item "$out/*" $stage -Recurse
+Get-ChildItem $stage -Filter *.pdb -Recurse | Remove-Item
+Copy-Item V2/Store/AppxManifest.xml $stage
+$assets = Join-Path $stage 'Assets'
+New-Item -ItemType Directory -Force $assets | Out-Null
+Add-Type -AssemblyName System.Drawing
+$source = [System.Drawing.Image]::FromFile((Resolve-Path V2/web/icon.png))
+try {
+  foreach ($size in @(44,50,150)) {
+    $filename = if ($size -eq 50) { 'StoreLogo.png' } else { "Square${size}x${size}Logo.png" }
+    $image = New-Object System.Drawing.Bitmap($size,$size)
+    $graphics = [System.Drawing.Graphics]::FromImage($image)
+    try {
+      $graphics.Clear([System.Drawing.Color]::Transparent)
+      $graphics.InterpolationMode = [System.Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
+      $graphics.DrawImage($source,0,0,$size,$size)
+      $image.Save((Join-Path $assets $filename),[System.Drawing.Imaging.ImageFormat]::Png)
+    } finally { $graphics.Dispose(); $image.Dispose() }
+  }
+} finally { $source.Dispose() }
+[xml]$manifest = Get-Content V2/Store/AppxManifest.xml -Raw
+$version = $manifest.Package.Identity.Version
+$upload = Join-Path (Get-Location) "QuestRotation-Store-$version-x64.msix"
+& $makeappx pack /d $stage /p $upload /o
+if ($LASTEXITCODE -ne 0) { throw 'MakeAppx failed' }
+# Only the unsigned, correctly identified Store package is delivered.
+$test = Join-Path $root 'local-test.msix'
+Copy-Item $upload $test
+$cert = New-SelfSignedCertificate -Type Custom -Subject $manifest.Package.Identity.Publisher -KeyUsage DigitalSignature -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}') -CertStoreLocation Cert:\CurrentUser\My
+$public = Join-Path $root 'local-test.cer'
+Export-Certificate -Cert $cert -FilePath $public | Out-Null
+Import-Certificate -FilePath $public -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+function Install-TestPackage($path) {
+  & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /s My $path
+  if ($LASTEXITCODE -ne 0) { throw 'Temporary test signature failed' }
+  Add-AppxPackage -Path $path
+}
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class StoreActivation {
+    [ComImport, Guid("2e941141-7f97-4756-ba1d-9decde894a3d"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IApplicationActivationManager {
+        [PreserveSig] int ActivateApplication([MarshalAs(UnmanagedType.LPWStr)] string appUserModelId,
+           [MarshalAs(UnmanagedType.LPWStr)] string arguments, uint options, out uint processId);
+    }
+    public static uint Launch(string id) {
+        var t = Type.GetTypeFromCLSID(new Guid("45BA127D-10A8-46EA-8AB7-56EA9078943C"));
+        var m = (IApplicationActivationManager)Activator.CreateInstance(t);
+        uint pid;
+        Marshal.ThrowExceptionForHR(m.ActivateApplication(id, "", 0, out pid));
+        return pid;
+    }
+}
+'@
+function Test-InstalledApp($package) {
+  $data = Join-Path $env:LOCALAPPDATA ("Packages\" + $package.PackageFamilyName + "\LocalState\QuestRotation\Data")
+  $state = Join-Path $data 'state.json'
+  $before = if (Test-Path $state) { (Get-Item $state).LastWriteTimeUtc } else { [datetime]::MinValue }
+  $processId = [StoreActivation]::Launch($package.PackageFamilyName + '!App')
+  $process = Get-Process -Id $processId
+  $deadline = (Get-Date).AddSeconds(60)
+  do {
+    Start-Sleep -Milliseconds 500
+    $process.Refresh()
+    if ($process.HasExited) { throw 'Installed QuestRotation exited early' }
+    if ($process.MainWindowTitle -eq 'QuestRotation' -and (Test-Path $state) -and (Get-Item $state).LastWriteTimeUtc -gt $before) { break }
+  } while ((Get-Date) -lt $deadline)
+  if (-not (Test-Path $state) -or (Get-Item $state).LastWriteTimeUtc -le $before) { throw 'Installed WebView2 UI never persisted current state' }
+  $json = Get-Content $state -Raw | ConvertFrom-Json
+  if (-not $json.savedAt -or $null -eq $json.data) { throw 'Invalid stored state' }
+  if (-not $process.CloseMainWindow()) { throw 'Cannot close installed QuestRotation' }
+  if (-not $process.WaitForExit(20000)) { Stop-Process -Id $processId -Force; throw 'Installed app shutdown timed out' }
+  if (Test-Path (Join-Path $data 'instance.txt')) { throw 'Server shutdown marker still present' }
+  Write-Host "Installed MSIX UI started, persisted state and shut down."
+  return $data
+}
+try {
+  Install-TestPackage $test
+  $pkg = Get-AppxPackage -Name $manifest.Package.Identity.Name
+  if (-not $pkg -or $pkg.PackageFamilyName -ne 'QuestRotation.QuestRotation_6zez2d36c2fvm') { throw 'Unexpected Store package identity' }
+  $data = Test-InstalledApp $pkg
+  $marker = Join-Path $data 'update-test-marker.txt'
+  Set-Content $marker 'persist'
+  # Verify a real package update with the same publisher and higher version. Test only; not uploaded.
+  $update = Join-Path $root 'local-update-test.msix'
+  $v = [version]$version
+  $manifest.Package.Identity.Version = "$($v.Major).$($v.Minor).$($v.Build+1).0"
+  $manifest.Save((Join-Path $stage 'AppxManifest.xml'))
+  & $makeappx pack /d $stage /p $update /o
+  if ($LASTEXITCODE -ne 0) { throw 'Test update packing failed' }
+  Install-TestPackage $update
+  $pkg = Get-AppxPackage -Name $manifest.Package.Identity.Name
+  if (-not (Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne 'persist') { throw 'Package update lost local data' }
+  $null = Test-InstalledApp $pkg
+  Remove-AppxPackage -Package $pkg.PackageFullName
+  if (Get-AppxPackage -Name $manifest.Package.Identity.Name) { throw 'Uninstall failed' }
+  Write-Host 'Store package install, UI startup, graceful shutdown, update data retention and uninstall passed.'
+} finally {
+  Get-AppxPackage -Name $manifest.Package.Identity.Name | Remove-AppxPackage -ErrorAction SilentlyContinue
+  Remove-Item "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+  Remove-Item "Cert:\CurrentUser\My\$($cert.Thumbprint)" -ErrorAction SilentlyContinue
+}
+$hash = (Get-FileHash $upload -Algorithm SHA256).Hash.ToLowerInvariant()
+"$hash  $([IO.Path]::GetFileName($upload))" | Set-Content "$upload.sha256" -Encoding ascii

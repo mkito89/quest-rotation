@@ -17,7 +17,12 @@ internal static partial class QuestRotation
     const int Port = 49165;
     const string Host = "127.0.0.1:49165";
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+#if STORE_BUILD
+    // Store app has its own persistent package-local profile. The portable profile is never moved.
+    static readonly string Data = Path.Combine(Local,"Packages","QuestRotation.QuestRotation_6zez2d36c2fvm","LocalState","QuestRotation","Data");
+#else
     static readonly string Data = Path.Combine(Local,"QuestRotation","Data");
+#endif
     // Compatibility lookup only; no new files are written to the previous product path.
     static readonly string PreviousData = Path.Combine(Local,"Quest Rotation 2 Preview","Data");
     static readonly string StatePath = Path.Combine(Data,"state.json");
@@ -98,7 +103,11 @@ internal static partial class QuestRotation
         shutdownServer=server;
         try {
         if(!QuestRotationWindow.CheckRuntime())return;
+#if STORE_BUILD
+        Directory.CreateDirectory(Data);
+#else
         try{MigrateProfile(PreviousData,Data);}catch(Exception e){throw new IOException("Der bisherige Spielstand konnte nicht verschoben werden. Bitte schließe alle älteren QuestRotation-Fenster und starte erneut. Deine Daten werden nicht überschrieben.\n"+e.Message,e);}
+#endif
         shutdownInstance=instance;
         byte[] rnd=new byte[32];using(var gen=new System.Security.Cryptography.RNGCryptoServiceProvider())gen.GetBytes(rnd);
         token=BitConverter.ToString(rnd).Replace("-","").ToLowerInvariant();File.WriteAllText(instance,token,Utf8);

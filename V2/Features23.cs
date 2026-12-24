@@ -83,6 +83,9 @@ internal static partial class QuestRotation
     }
     static void UpdateCheck(Stream stream)
     {
+#if STORE_BUILD
+        Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes("{\"store\":true,\"available\":false}"),"");
+#else
         var bytes=FetchBytes("https://api.github.com/repos/mkito89/quest-rotation/releases?per_page=20",2*1024*1024,6000);
         if(bytes==null){Text(stream,502,"Update source unavailable");return;}
         try{
@@ -97,6 +100,7 @@ internal static partial class QuestRotation
             string json;lock(Json)json=Json.Serialize(new{tag=latest,available=best>ReleaseOrder("v2.4.0-beta.4")});
             Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");
         }catch{Text(stream,502,"Invalid release data");}
+#endif
     }
     // Fixed source; no parameter, redirects or execution of downloaded content.
     static void CatalogCheck(Stream stream)

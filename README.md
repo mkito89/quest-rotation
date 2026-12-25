@@ -77,7 +77,7 @@ Das eigene Windows-Fenster benötigt Microsoft Edge WebView2 Runtime. Falls sie 
 - Die OBS-Browserquelle ist optional und lokal. Sie ist kein Ingame-Overlay.
 - QuestRotation ist derzeit keine offiziell auf Steam veröffentlichte Software. Du kannst sie bei Bedarf als Steam-fremdes Spiel hinzufügen.
 
-## Von Gamern. Für Menschen.
+## Entdecke deine Spiele neu.
 
 QuestRotation ist ein unabhängiges, gründergeführtes Projekt. Marco behält die Entscheidungshoheit über die Grundidee. Wir entwickeln für Spieler und Creator, nicht für Unternehmensinteressen. Die Kernfunktionen sollen kostenlos bleiben. Gaming ist Freizeit, keine Verpflichtung.
 
@@ -145,7 +145,7 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 
 Extract the complete ZIP and run `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. Existing desktop profiles migrate to the new data directory when no new profile exists. Export a JSON backup before updating. Builds are unsigned; do not disable security protections. See [V2 documentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2) for setup, limitations, and the anti-cheat FAQ. V1 remains available separately.
 
-**Made by gamers, for people.** An independent, creator-led project prioritising players over corporate interests.
+**Rediscover your games.** An independent, creator-led project prioritising players over corporate interests.
 
 ## Quellcode und Nutzungsrechte / Source code & usage
 

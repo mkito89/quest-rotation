@@ -1,8 +1,8 @@
-# QuestRotation – Von Gamern. Für Menschen.
+# QuestRotation – Entdecke deine Spiele neu.
 
 > Mehr Abwechslung. Weniger Grind. Deine Freizeit bleibt deine Freizeit.
 
-QuestRotation entstand aus einem ganz persönlichen Wunsch: wieder aus Freude spielen, statt vor der eigenen Bibliothek oder endlosen Aufgabenlisten zu sitzen. Das Projekt ist von einem Gamer für andere Menschen gedacht – nicht als Produkt, das Gamer für Unternehmen optimiert.
+QuestRotation entstand aus einem ganz persönlichen Wunsch: wieder aus Freude spielen, statt vor der eigenen Bibliothek oder endlosen Aufgabenlisten zu sitzen. QuestRotation hilft dir, neue Ideen in deinen vorhandenen Spielen zu entdecken – ohne Druck und ohne Verpflichtung.
 
 ## Unsere Leitplanken
 
@@ -26,9 +26,9 @@ QuestRotation ist kein Spiel im Spiel. Challenges sind zugängliche, unterhaltsa
 
 ---
 
-# QuestRotation – By gamers. For people.
+# QuestRotation – Rediscover your games.
 
-QuestRotation began with a simple wish: to enjoy games again instead of feeling overwhelmed by a library or endless objectives. Built by a gamer for people, not to optimise players for companies.
+QuestRotation began with a simple wish: to enjoy games again instead of feeling overwhelmed by a library or endless objectives. QuestRotation helps you discover new ways to enjoy the games you already own – without pressure or obligation.
 
 - **Founder-led:** Marco founded the project and retains the final say over its vision and development. Community input is welcome.
 - **People first:** Features serve players and creators. Potential partners do not determine the selection of games or challenges.

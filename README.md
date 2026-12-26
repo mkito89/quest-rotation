@@ -5,14 +5,14 @@
 <h1 align="center">QuestRotation</h1>
 <p align="center"><strong>Mehr Abwechslung. Weniger Grind. / More variety. Less grind.</strong></p>
 <p align="center">
-  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.15"><strong>⬇ Windows-Beta 2.4 herunterladen</strong></a> ·
+  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.16"><strong>⬇ Windows-Beta 2.4 herunterladen</strong></a> ·
   <a href="https://quest-rotation.pages.dev/">Website</a> ·
   <a href="https://quest-rotation.pages.dev/#demo">Trailer ansehen</a> ·
   <a href="https://discord.gg/V7kdTdmUNq">Discord</a> ·
   <a href="#english">English</a>
 </p>
 
-**Aktuell: 2.4.0-beta.15 · Windows 10/11 (x64) · Kostenlos · Kein Konto erforderlich**
+**Aktuell: 2.4.0-beta.16 · Windows 10/11 (x64) · Kostenlos · Kein Konto erforderlich**
 
 QuestRotation ist dein persönlicher Gaming-Buddy. Egal ob PC oder Konsole: Füge Spiele aus deiner persönlichen Spielesammlung hinzu, auch wenn sie gerade nicht installiert sind. Du wählst die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt erledigte Challenges mit virtuellen XP, wenn du deine Rotation beendest. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
 
@@ -22,13 +22,13 @@ QuestRotation ist dein persönlicher Gaming-Buddy. Egal ob PC oder Konsole: Füg
 
 ## Unser nächster Schritt
 
-**Beta 15 – Neustart-Hotfix (26.12.2026).** Ist der bisherige lokale Port nach einem Update noch belegt, nutzt die App einen freien Ausweichport. Ein fremder Listener wird nicht beendet, und die Instanzprüfung schützt vor parallelen QuestRotation-Versionen. Alle Funktionen aus Beta 12 bleiben erhalten.
+**Beta 16 – Spielesuche und Bedienkomfort (26.12.2026).** Ein zentraler Dialog vereint IGDB-Titelsuche mit Cover-Vorschau, lokale PC-Importe und manuelles Hinzufügen. Fehlende Cover werden bei Bedarf automatisch gesucht. Die native Windows-Titelleiste passt zum dunklen App-Design. Start und Update-Sicherheit bleiben erhalten.
 
 **Deine Spiele, jede Plattform.** Aufbauend auf Beta 11 erweitert die neue Version die Spielesammlung um die Plattformwahl und lokale PC-Importe. In der nächsten Phase erweitern wir vor allem die Customized Challenges: gemeinsam entworfene, konkrete Aufgaben, die zu den Mechaniken und dem Spielgefühl eines Titels passen – auch für entspanntes Zocken. Wie bei Assetto Corsa entwickeln wir die Ideen Spiel für Spiel. Generic Challenges bleiben überall verfügbar. Neue Inhalte kommen über den Challenge-Katalog, ohne dass ein neues Programm-Update nötig ist. Notwendige Fehlerkorrekturen und Verbesserungen der Bedienbarkeit bleiben möglich. Kein Pflichtgrind, kein Druck – „Erledigt“ oder „Nächstes Mal“.
 
 ## Was QuestRotation kann
 
-- **Deine Spiele:** Spiele jeder Plattform manuell hinzufügen, suchen und entfernen – auch nicht installierte Titel. „Games importieren“ bietet lokale Importe für Steam, Epic und GOG sowie lokale Vorschläge für Riot, Battle.net, EA und Ubisoft. Xbox PC und Konsolen werden manuell ergänzt.
+- **Deine Spiele:** Spiele jeder Plattform per IGDB suchen und hinzufügen – auch nicht installierte Titel. „Spiel hinzufügen“ bündelt die Online-Suche, lokale Importe für Steam, Epic und GOG, Vorschläge weiterer PC-Launcher und manuelle Eingabe. Cover werden bei Bedarf automatisch gesucht. Riot-Cover warten weiterhin auf die Freigabe.
 - **Challenges für jedes Spiel:** Customized Challenges für Spiele mit individuellem Profil (220 kuratierte Ideen für elf Spiele, darunter Megabonk, sowie 38 bisherige Spielprofile). Generic Challenges für alle anderen Games – gleiche XP-Regeln, keine eigenen Aufgaben nötig.
 - **Flexible Rotation:** „Erledigt“ oder „Nächstes Mal“ ohne Strafen und Pflichtwiederholung. „Spiel starten“ öffnet installierte Steam-Spiele; Tauschen, Fixieren, Fortschritt und Feedback findest du unter „Weitere Optionen“.
 - **Dein Spielstil:** Ausgewogen, Chill, Competitive, Adventure oder Zufall; persönliche Bewertungen beeinflussen zukünftige Aufgaben.
@@ -45,7 +45,7 @@ QuestRotation ist dein persönlicher Gaming-Buddy. Egal ob PC oder Konsole: Füg
 
 ![QuestRotation – echte Spielebibliothek mit zehn Spielen, Steam-Covern, Favoriten, Import und Verwaltung](docs/assets/readme/library.webp)
 
-Spiele jeder Plattform hinzufügen und entfernen, optional lokal erkannte PC-Titel importieren, Cover aktualisieren und den persönlichen Challenge-Pool verwalten.
+Spiele jeder Plattform hinzufügen und entfernen, optional lokal erkannte PC-Titel importieren, fehlende Cover automatisch zuordnen und den persönlichen Challenge-Pool verwalten.
 
 ### Optional: Streamer-Modus / Streamer mode
 
@@ -59,7 +59,7 @@ Für Creator: lokale OBS-Browserquelle, manuelle Übernahme der Zuschauerwahl un
 
 ## Download & Start
 
-1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.15](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.15) herunter.
+1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.16](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.16) herunter.
 2. Entpacke die **gesamte ZIP** in einen eigenen Ordner.
 3. Starte `QuestRotation.exe` (Windows x64, Intel/AMD).
 4. Füge deine Spiele jeder Plattform hinzu oder importiere optional lokal erkannte PC-Titel und starte eine Rotation.
@@ -135,7 +135,7 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 
 ### Our next step
 
-**Beta 15 – restart hotfix (26 December 2026).** If the previous port remains unavailable after an update, the app uses an alternate loopback port without disturbing unrelated listeners. Instance checks protect against parallel QuestRotation versions. All beta 12 features remain available.
+**Beta 16 – game search and usability (26 December 2026).** One dialog combines IGDB title search with cover previews, local PC imports and manual addition. Missing covers are matched automatically when needed. The native Windows caption follows the app's dark design. Startup and update protections remain intact.
 
 **Your games, any platform.** Building on beta 11, this release expands your game collection with platform selection and local PC imports. Our next focus is Customized Challenges: carefully designed, game-specific goals that suit each title’s mechanics and feel, including relaxed gaming. Just as with Assetto Corsa, we will develop ideas game by game. Generic Challenges remain available for other titles. New content arrives through catalog updates without requiring a new app version. Necessary bug fixes and usability improvements remain possible. No mandatory grind or pressure – Done or Next time.
 
@@ -145,7 +145,7 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 - Local saves, offline functionality, optional online research, Steam player counts and opt-in integrated portable updates with a manual download fallback.
 - Optional creator tools: copyable viewer-vote choices, local OBS browser source and shareable PNG results. No live Twitch API or in-game overlay.
 
-[Download the Windows 2.4 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.15) · [Watch the trailer](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
+[Download the Windows 2.4 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.16) · [Watch the trailer](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
 
 Extract the complete ZIP and run `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. Existing desktop profiles migrate to the new data directory when no new profile exists. Export a JSON backup before updating. Builds are unsigned; do not disable security protections. See [V2 documentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2) for setup, limitations, and the anti-cheat FAQ. V1 remains available separately.
 

@@ -20,8 +20,12 @@ internal static partial class QuestRotation
     static extern int GetCurrentPackageFullName(ref uint length, StringBuilder name);
     static bool IsPackaged()
     {
+#if STORE_BUILD
+        return true; // Store builds never invoke the portable updater, even outside a package.
+#else
         try { uint length=0; return GetCurrentPackageFullName(ref length,null)!=15700; }
         catch { return true; } // Unknown package identity: fail closed.
+#endif
     }
 
     const string UpdateMutexName=@"Local\QuestRotation.PortableUpdate";

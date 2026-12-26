@@ -41,7 +41,7 @@ function cover(g){
 }
 const typeLabel=q=>({win:t('Sieg','Win'),skill:t('Skill','Skill'),progress:t('Fortschritt','Progress'),discovery:t('Entdeckung','Discovery'),experiment:t('Experiment','Experiment')})[q.type]||'';
 const difficulty=q=>q.difficulty==='easy'?t('Entspannt','Relaxed'):q.difficulty==='hard'?t('Ambitioniert','Challenge'):t('Normal','Normal');
-function sourceLink(q){const safe=E.source(q.source),label=q.quality==='game'?'Customized Challenge':'Generic Challenge';if(!safe)return el('span','source',label+(q.quality==='game'?t(' · Lokaler Spielkatalog',' · Local game catalog'):t(' · Allgemeine Spielidee',' · General gameplay idea')));const a=el('a','source',label+' · '+(safe.kind==='mechanic'?t('Mechanik-Quelle · ','Mechanic source · '):safe.kind==='profile'?t('Spielprofil · ','Game profile · '):t('Community-inspiriert · ','Community-inspired · '))+safe.provider+(safe.date?' · '+safe.date.slice(0,10):''));a.href=safe.url;a.target='_blank';a.rel='noopener noreferrer';a.title=safe.title;return a}
+function sourceLink(q){const safe=E.source(q.source),label=q.quality==='game'?'Customized Challenge':q.quality==='genre'?'Genre Challenge':'Generic Challenge';if(!safe)return el('span','source',label+(q.quality==='game'?t(' · Lokaler Spielkatalog',' · Local game catalog'):(q.quality==='genre'?t(' · Genre-Muster',' · Genre template'):t(' · Ältere Spielidee',' · Legacy gameplay idea'))));const a=el('a','source',label+' · '+(safe.kind==='mechanic'?t('Mechanik-Quelle · ','Mechanic source · '):safe.kind==='profile'?t('Spielprofil · ','Game profile · '):t('Community-inspiriert · ','Community-inspired · '))+safe.provider+(safe.date?' · '+safe.date.slice(0,10):''));a.href=safe.url;a.target='_blank';a.rel='noopener noreferrer';a.title=safe.title;return a}
 function show(v){view=v;document.querySelectorAll('.view').forEach(x=>x.hidden=x.id!==v);document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('selected',x.dataset.view===v);if(x.dataset.view===v)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current')});window.scrollTo(0,0);render();if(v==='games')scheduleCoverMatching(s.games)}
 const profileVisuals={
  balanced:{label:'Balanced',symbol:'✧'},chill:{label:'Chill',symbol:'≈'},competitive:{label:'Competitive',symbol:'ϟ'},adventure:{label:'Adventure',symbol:'✥'},random:{label:'Random',symbol:'⤨'},unknown:{label:'',symbol:'·'}
@@ -90,18 +90,25 @@ function renderToday(){
 }
 function swap(p,i,kind){if(E.swap(s,p,i,kind)){save();sound('swap');render()}else notify(t('Keine passende Alternative verfügbar.','No suitable alternative available.'))}
 function ideas(name,genre,appid){return catalog.ideas(name,genre,appid).map(E.quest)}
-function add(name,steamAppId='',genre='',defer=false,platform='',metadata={}){const g=E.addGame(s,{name,steamAppId,genre,igdbId:metadata.igdbId,coverId:restrictedArtwork(name)?'':metadata.coverId,platforms:platform?[platform]:[],quests:ideas(name,genre,steamAppId)});if(g&&!defer){save();render();if(canOnline()){research(g);scheduleCoverMatching([g])}}return g}
+function add(name,steamAppId='',genre='',defer=false,platform='',metadata={}){const genreManual=!!catalog.genreKey(genre);genre=catalog.genreKey(genre)||catalog.detectGenre(metadata);const g=E.addGame(s,{name,steamAppId,genre,genreManual,igdbId:metadata.igdbId,coverId:restrictedArtwork(name)?'':metadata.coverId,platforms:platform?[platform]:[],quests:ideas(name,genre,steamAppId)});if(g&&!defer){E.refreshPool(s,catalog);save();render();if(canOnline()){research(g);scheduleCoverMatching([g])}}return g}
 function renderGames(){const q=E.norm($('game-filter').value),grid=$('game-grid');grid.replaceChildren();$('library-count').textContent=E.eligible(s).length+' / '+s.games.length+' '+t('aktiv','active');$('nav-count').textContent=s.games.length;
  if(view!=='games')return;const games=s.games.filter(g=>E.norm(g.name).includes(q));if(!games.length){grid.append(empty(t('Keine passenden Spiele','No matching games'),t('Füge einen Titel hinzu oder importiere installierte Games.','Add a title or import installed games.')));return}
  for(const g of games){const c=el('article','game-card'+(g.enabled?'':' off')),head=el('div','section-head');head.append(el('h3','',g.name),button(g.pinned?'★':'☆','icon',()=>{g.pinned=!g.pinned;save();render()},!g.enabled));let status=running.has(g.id)?t('Recherche läuft …','Researching…'):g.research?.status==='leads'?t('Quellen gefunden · keine automatische Freigabe','Sources found · not auto-approved'):g.research?.status==='profile'?t('Spielprofil gefunden','Game profile found'):g.research?.status==='no-match'?t('Keine neuen passenden Quellen','No new matching sources'):g.research?.status==='unavailable'?t('Quellen nicht erreichbar','Sources unavailable'):t('Lokale Ideen verfügbar','Local ideas available');
- c.append(cover(g),head);if(!g.steamAppId&&!g.coverId&&!catalog.find(g.name)?.ids?.[0]&&!restrictedArtwork(g.name))c.append(button(t('Cover / Spiel zuordnen','Match game / cover'),'link-button match-game',()=>openAddGame(g.platforms?.[0]||'',g)));if(g.coverId&&!g.steamAppId)c.append(el('small','igdb-attribution','IGDB'));const platformNames=(g.platforms||[]).map(id=>window.QRSteam.platform(id)?.name).filter(Boolean);if(platformNames.length)c.append(el('span','platform-tags',platformNames.join(' · ')));c.append(el('small','',(g.quests.some(q=>q.quality==='game')?'Customized Challenges':'Generic Challenges')+' · '+g.quests.length+' '+t('Ideen','ideas')+' · '+status+(g.research?.checkedAt?' · '+g.research.checkedAt.slice(0,10):'')));
+ c.append(cover(g),head);if(!g.steamAppId&&!g.coverId&&!catalog.find(g.name)?.ids?.[0]&&!restrictedArtwork(g.name))c.append(button(t('Cover / Spiel zuordnen','Match game / cover'),'link-button match-game',()=>openAddGame(g.platforms?.[0]||'',g)));if(g.coverId&&!g.steamAppId)c.append(el('small','igdb-attribution','IGDB'));const platformNames=(g.platforms||[]).map(id=>window.QRSteam.platform(id)?.name).filter(Boolean);if(platformNames.length)c.append(el('span','platform-tags',platformNames.join(' · ')));c.append(el('small','',(g.quests.some(q=>q.quality==='game')?'Customized Challenges':g.quests.length?'Genre Challenges':t('Noch kein Challenge-Pool','No challenge pool yet'))+' · '+g.quests.length+' '+t('Ideen','ideas')+' · '+status+(g.research?.checkedAt?' · '+g.research.checkedAt.slice(0,10):'')));
+ if(!catalog.find(g.name,g.steamAppId)){
+  const genreLabel=el('label','muted',t('Spieltyp','Game type')),select=el('select');select.setAttribute('aria-label',t('Spieltyp für ','Game type for ')+g.name);
+  const automatic=el('option','',t('Nicht erkannt / Auto','Unknown / Auto'));automatic.value='';select.append(automatic);
+  for(const [key,label] of Object.entries(catalog.genreNames)){const opt=el('option','',label);opt.value=key;select.append(opt)}
+  select.value=catalog.genreKey(g.genre);select.onchange=()=>{g.genre=select.value;g.genreManual=!!select.value;E.refreshPool(s,catalog);save();render();if(!g.genre&&canOnline())research(g)};genreLabel.append(select);c.append(genreLabel);
+  if(!g.quests.length)c.append(el('small','muted',t('Spieltyp wählen oder Recherche erneut starten. Bis dahin bleibt das Spiel in der Bibliothek, aber ohne Rotation.','Choose a game type or research again. The game stays in the library but is not rotated until then.')));
+ }
  const a=el('div','actions');if(g.steamAppId){const b=button(t('▶ Spiel starten','▶ Launch game'),'secondary',()=>{});b.dataset.steamLaunch=g.steamAppId;a.append(b)}
  if(Object.keys(s.ratings).some(k=>k.startsWith(g.id+'|')))a.append(button(t('Bewertungen zurücksetzen','Reset ratings'),'secondary',()=>{if(confirm(t('Bewertungen für dieses Spiel löschen?','Reset ratings for this game?'))){for(const k of Object.keys(s.ratings))if(k.startsWith(g.id+'|'))delete s.ratings[k];save();render()}}));
  a.append(button(g.enabled?t('Aktiv','Active'):t('Inaktiv','Inactive'),'secondary',()=>{g.enabled=!g.enabled;save();render()}),button('↻ '+t('Recherche','Research'),'secondary',()=>research(g),running.has(g.id)||!canOnline()),button(t('Entfernen','Remove'),'secondary',()=>{if(confirm(g.name+' '+t('entfernen? History bleibt erhalten.','remove? History stays intact.'))){s.games=s.games.filter(x=>x!==g);save();render()}}));c.append(a);
  const d=el('details');d.append(el('summary','muted',t('Challenge-Pool','Challenge pool')));if(!g.quests.length)d.append(el('p','muted',t('Für diesen Titel sind momentan keine Ideen verfügbar.','No ideas are currently available for this game.')));for(const q of g.quests){const p=el('p','muted',q.title+' · ');p.append(el('span','',q.description+' '),sourceLink(q));d.append(p)}c.append(d);grid.append(c)}
 }
 async function research(g){if(!canOnline()||running.has(g.id))return;running.add(g.id);renderGames();try{const r=await window.desktopResearch(g.name,g.steamAppId);if(!s.games.includes(g))return;
- if(!g.genre&&r.genre)g.genre=r.genre;
+ g.genre=catalog.refineGenre(g.genre,r.genre,g.genreManual);
  if((g.platforms||[]).includes('steam')&&!g.steamAppId&&E.appid(r.steamAppId)&&!s.games.some(x=>x!==g&&x.steamAppId===r.steamAppId)){g.steamAppId=r.steamAppId;const active=plan();if(active)for(const q of active.quests)if(q.game===g.id&&!q.steamAppId)q.steamAppId=g.steamAppId;}
  g.quests=catalog.enrich(g).map(E.quest);g.research={status:r.status,checkedAt:r.checkedAt||new Date().toISOString()};
  }catch{g.research={status:'unavailable',checkedAt:new Date().toISOString()}}finally{running.delete(g.id);E.refreshPool(s,catalog);save();render()}}
@@ -234,7 +241,7 @@ $('export-history').onclick=()=>{const cell=x=>'"'+String(x??'').replace(/^[=+\-
 const canonicalTitle=name=>({'lol':'League of Legends','tft':'Teamfight Tactics'}[E.norm(name)]||name);
 function restrictedArtwork(name){return /^(leagueoflegends|teamfighttactics|tft$|lol$)/.test(E.norm(name).replace(/ /g,''))}
 function normalizeSearch(raw){
- return (Array.isArray(raw?.games)?raw.games:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&E.appid(x.igdbId)).slice(0,12).map(x=>({name:x.name.trim().slice(0,160),igdbId:E.appid(x.igdbId),coverId:restrictedArtwork(x.name)?'':E.igdbCover(x.coverId),year:Number.isInteger(x.year)&&x.year>=1950&&x.year<=2100?x.year:null,platforms:Array.isArray(x.platforms)?x.platforms.filter(y=>typeof y==='string').slice(0,20):[]}));
+ return (Array.isArray(raw?.games)?raw.games:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&E.appid(x.igdbId)).slice(0,12).map(x=>({name:x.name.trim().slice(0,160),igdbId:E.appid(x.igdbId),coverId:restrictedArtwork(x.name)?'':E.igdbCover(x.coverId),year:Number.isInteger(x.year)&&x.year>=1950&&x.year<=2100?x.year:null,platforms:Array.isArray(x.platforms)?x.platforms.filter(y=>typeof y==='string').slice(0,20):[],genres:Array.isArray(x.genres)?x.genres.filter(y=>typeof y==='string').slice(0,20):[]}));
 }
 async function searchGames(name){
  const r=await fetch('/api/games/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:name.slice(0,100)}),signal:AbortSignal.timeout(14000)});
@@ -259,7 +266,7 @@ function scheduleCoverMatching(games){
     g.coverLookupAt=Date.now();
     const hits=results.filter(x=>x.coverId&&(g.igdbId?x.igdbId===g.igdbId:E.norm(x.name)===E.norm(g.name))&&(!['zelda','mario','pokemon','final fantasy','call of duty','battlefield','forza','halo'].includes(E.norm(g.name))||g.igdbId));
     if(hits.length===1&&!s.games.some(y=>y!==g&&y.igdbId===hits[0].igdbId)){
-     g.igdbId=hits[0].igdbId;g.coverId=hits[0].coverId;
+     g.igdbId=hits[0].igdbId;g.coverId=hits[0].coverId;if(!g.genre){g.genre=catalog.detectGenre(hits[0]);E.refreshPool(s,catalog)}
     }
     save();renderGames();await new Promise(resolve=>setTimeout(resolve,350));
    }
@@ -306,7 +313,7 @@ async function suggest(name,id){
    $('game-name').value=x.name;selectedResult=x;queryCounter++;$('suggestions').replaceChildren();$('search-status').textContent=x.name+(x.year?' · '+x.year:'');updateAddLabel();
   });
   const text=el('div','result-info');text.append(el('strong','',x.name));
-  const info=[x.year,x.platforms?.join(' · '),x.steamAppId?'Steam':'',x.local?t('Lokaler Challenge-Katalog','Local challenge catalogue'):''].filter(Boolean).join(' · ');
+  const info=[x.year,x.platforms?.join(' · '),x.genres?.join(' / '),x.steamAppId?'Steam':'',x.local?t('Lokaler Challenge-Katalog','Local challenge catalogue'):''].filter(Boolean).join(' · ');
   if(info)text.append(el('small','',info));b.append(cover(x),text);$('suggestions').append(b);
  }
 }
@@ -318,7 +325,7 @@ $('add-form').onsubmit=e=>{
   if(s.games.some(y=>y!==g&&y.igdbId===result.igdbId)){notify(t('Dieser Titel ist bereits in deiner Bibliothek.','This game is already in your library.'));return}
   if(E.norm(g.name)!==E.norm(canonical)&&!confirm(t('„'+g.name+'“ durch „'+canonical+'“ präzisieren? XP und History bleiben erhalten.','Match “'+g.name+'” to “'+canonical+'”? XP and history remain intact.')))return;
   if(E.norm(g.name)!==E.norm(canonical)){g.name=canonical;g.quests=ideas(canonical,g.genre,g.steamAppId)}
-  g.igdbId=result.igdbId;g.coverId=result.coverId;g.coverLookupAt=Date.now();g.platforms=E.platformList([...(g.platforms||[]),platform]);save();render();$('add-dialog').close();notify(t('Spiel und Cover zugeordnet.','Game and cover matched.'));return;
+  g.igdbId=result.igdbId;g.coverId=result.coverId;if(!g.genre)g.genre=catalog.detectGenre(result);E.refreshPool(s,catalog);g.coverLookupAt=Date.now();g.platforms=E.platformList([...(g.platforms||[]),platform]);save();render();$('add-dialog').close();notify(t('Spiel und Cover zugeordnet.','Game and cover matched.'));return;
  }
  add(canonical,platform==='steam'?result?.steamAppId||'':'',$('genre').value,false,platform,result||{});
  $('add-dialog').close();notify(t('Spiel hinzugefügt.','Game added.'));

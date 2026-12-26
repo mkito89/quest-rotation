@@ -17,8 +17,8 @@ const igdbCover=v=>/^co[a-z0-9]{1,30}$/.test(String(v))?String(v):'';
 const source=s=>{try{if(!s||new URL(s.url).protocol!=='https:')return null;return {url:text(s.url,1000),title:text(s.title),provider:text(s.provider,60),kind:s.kind==='mechanic'?'mechanic':s.kind==='profile'?'profile':'community',date:text(s.date,60)}}catch{return null}};
 const quest=q=>({title:text(Array.isArray(q)?q[1]:q?.title),description:text(Array.isArray(q)?q[2]:q?.description,1400),anchor:text(q?.anchor,100),requirement:text(q?.requirement,200),revision:Number.isSafeInteger(q?.revision)?q.revision:0,minutes:Math.max(1,Math.min(180,Number(Array.isArray(q)?q[0]:q?.minutes)||20)),source:source(Array.isArray(q)?q[3]:q?.source),difficulty:['easy','normal','hard'].includes(q?.difficulty)?q.difficulty:'normal',quality:['game','genre','fallback'].includes(q?.quality)?q.quality:'fallback',type:['win','skill','progress','discovery','experiment'].includes(q?.type)?q.type:'progress'});
 const unique=(arr,key)=>[...new Map(arr.map(x=>[key(x),x])).values()];
-function game(g){return {id:text(g.id)||uid(),name:text(g.name,160),steamAppId:appid(g.steamAppId),igdbId:appid(g.igdbId),coverId:igdbCover(g.coverId),coverLookupAt:Number.isSafeInteger(g.coverLookupAt)&&g.coverLookupAt>0&&g.coverLookupAt<=Date.now()?g.coverLookupAt:0,platforms:platformList(g.platforms),enabled:g.enabled!==false,pinned:g.pinned===true,genre:text(g.genre,80),quests:unique((Array.isArray(g.quests)?g.quests:[]).map(quest).filter(q=>q.title),q=>norm(q.title)),research:g.research&&typeof g.research==='object'?{status:text(g.research.status,40),checkedAt:text(g.research.checkedAt,60)}:null}}
-function addGame(s,g){const x=game(g);if(!x.name)return null;const dup=s.games.find(y=>(x.steamAppId&&y.steamAppId===x.steamAppId)||(x.igdbId&&y.igdbId===x.igdbId)||((!x.igdbId||!y.igdbId)&&titleKey(y.name)===titleKey(x.name)));if(dup){if(!dup.steamAppId)dup.steamAppId=x.steamAppId;if(!dup.igdbId)dup.igdbId=x.igdbId;if(!dup.coverId)dup.coverId=x.coverId;dup.platforms=platformList([...(dup.platforms||[]),...x.platforms]);return dup} s.games.push(x);return x}
+function game(g){return {id:text(g.id)||uid(),name:text(g.name,160),steamAppId:appid(g.steamAppId),igdbId:appid(g.igdbId),coverId:igdbCover(g.coverId),coverLookupAt:Number.isSafeInteger(g.coverLookupAt)&&g.coverLookupAt>0&&g.coverLookupAt<=Date.now()?g.coverLookupAt:0,platforms:platformList(g.platforms),enabled:g.enabled!==false,pinned:g.pinned===true,genre:text(g.genre,80),genreManual:g.genreManual===true,quests:unique((Array.isArray(g.quests)?g.quests:[]).map(quest).filter(q=>q.title),q=>norm(q.title)),research:g.research&&typeof g.research==='object'?{status:text(g.research.status,40),checkedAt:text(g.research.checkedAt,60)}:null}}
+function addGame(s,g){const x=game(g);if(!x.name)return null;const dup=s.games.find(y=>(x.steamAppId&&y.steamAppId===x.steamAppId)||(x.igdbId&&y.igdbId===x.igdbId)||((!x.igdbId||!y.igdbId)&&titleKey(y.name)===titleKey(x.name)));if(dup){if(!dup.steamAppId)dup.steamAppId=x.steamAppId;if(!dup.igdbId)dup.igdbId=x.igdbId;if(!dup.coverId)dup.coverId=x.coverId;if(!dup.genre||x.genreManual){dup.genre=x.genre;dup.genreManual=x.genreManual;}dup.platforms=platformList([...(dup.platforms||[]),...x.platforms]);return dup} s.games.push(x);return x}
 const eligible=s=>s.games.filter(g=>g.enabled&&g.quests.some(q=>![-2,-3].includes(s.ratings[ratingKey(g.id,q.title)])));
 const current=s=>s.plans.find(p=>p.date===day()&&!p.archived)||null;
 const count=p=>p?.quests.filter(q=>q.done).length||0;
@@ -101,9 +101,17 @@ function refreshPool(s,catalog){
  p.quests=p.quests.map(q=>{
   if(answered(q)||q.locked||progress(q)>0)return q;
   const g=s.games.find(g=>g.id===q.game);if(!g)return q;
-  const newer=g.quests.some(x=>x.revision>q.revision);
-  if(q.quality==='game'&&!newer)return q;
-  const candidate=chooseQuest(s,g,[norm(q.title)],Math.random,p.profile||s.settings.profile);return candidate&&candidate.quality==='game'?candidate:q
+  const same=g.quests.find(x=>norm(x.title)===norm(q.title));
+  const gameSpecific=g.quests.some(x=>x.quality==='game');
+  // Keep the accepted objective when it is still valid; refresh its revised
+  // wording/requirements without silently swapping to an unrelated challenge.
+  if(same&&(!gameSpecific||same.quality==='game')){
+   if(same.quality===q.quality&&same.revision===q.revision&&same.description===q.description&&same.requirement===q.requirement)return q;
+   return {...q,...same};
+  }
+  // Old fallback suggestions are replaced by actual genre or game pools.
+  const candidate=chooseQuest(s,g,[norm(q.title)],Math.random,p.profile||s.settings.profile);
+  return candidate&&['game','genre'].includes(candidate.quality)?candidate:q
  });
 }
 const history=s=>s.plans.filter(p=>p.quests.some(answered)).slice().reverse().sort((a,b)=>String(b.endedAt||b.startedAt||b.date).localeCompare(String(a.endedAt||a.startedAt||a.date)));

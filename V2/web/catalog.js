@@ -349,31 +349,172 @@ function install(data){
 }
 if(!install(bundled))throw Error('Invalid bundled challenge catalog');
 function find(name,appid){if(appid){const exact=profiles.find(p=>(p.ids||[]).includes(String(appid)));if(exact)return exact}const key=normalize(name);return profiles.find(p=>p.names.some(n=>normalize(n)===key))||null}
-const generic=(type,difficulty,minutes,title,description,quality='genre')=>({type,difficulty,minutes,title,description,quality});
-const genrePools={
- shooter:[generic('skill','normal',20,'Treffer-Serie','Erziele in einer geeigneten Partie zehn Eliminierungen.'),generic('win','normal',25,'Mission oder Match gewinnen','Gewinne eine reguläre Partie oder beende eine erreichbare Kampfmission erfolgreich.'),generic('experiment','normal',20,'Waffenwechsel','Erziele fünf Eliminierungen mit einer selten genutzten verfügbaren Waffenart.')],
- rpg:[generic('progress','easy',20,'Quest-Abschluss','Schließe zwei erreichbare Quests ab.'),generic('win','normal',25,'Boss besiegen','Besiege einen für deinen Fortschritt erreichbaren Boss.'),generic('skill','hard',25,'Flawless Encounter','Besiege einen erreichbaren stärkeren Gegner ohne Charaktertod.')],
- racing:[generic('win','normal',20,'Podium','Erreiche Top 3 in einem Rennen.'),generic('skill','normal',20,'Zeitvergleich','Fahre zwei Zeitrunden und verbessere deine erste Zeit.'),generic('win','hard',20,'Sieg ohne Neustart','Gewinne ein Rennen ohne Neustart.')],
- strategy:[generic('win','normal',30,'Sieg','Gewinne eine erreichbare Partie.'),generic('experiment','normal',25,'Andere Strategie','Gewinne eine Partie mit einer anderen verfügbaren Startstrategie als zuletzt.')],
- survival:[generic('progress','easy',20,'Sammelziel','Sammle 20 Einheiten einer verfügbaren Grundressource.'),generic('discovery','easy',20,'Erkundungsziel','Entdecke zwei noch nicht besuchte Kartenorte.'),generic('progress','normal',25,'Crafting-Ziel','Stelle drei unterschiedliche verfügbare Gegenstände her.')],
- sports:[generic('win','normal',20,'Match Winner','Gewinne ein vollständiges Match.'),generic('win','hard',20,'Revanche','Gewinne ein Match gegen einen Gegner, gegen den du zuletzt verloren hast.'),generic('skill','easy',20,'Training','Schließe drei verfügbare Trainingsübungen erfolgreich ab.')],
- card:[generic('win','normal',20,'Partie gewinnen','Gewinne eine vollständige Partie.'),generic('experiment','normal',20,'Deckwechsel','Gewinne eine Partie mit einem anderen verfügbaren Deck.')],
- simulation:[generic('progress','easy',20,'Projekt abschließen','Schließe ein verfügbares Szenario, einen Auftrag oder eine Mission vollständig ab.'),generic('skill','normal',20,'Persönliche Bestleistung','Wiederhole einen abgeschlossenen Auftrag und verbessere mindestens einen messbaren Ergebniswert.')],
- platform:[generic('win','normal',20,'Level Clear','Schließe ein bisher nicht abgeschlossenes verfügbares Level ab.'),generic('skill','hard',20,'Fehlerfreie Runde','Schließe ein bekanntes Level ohne Neustart ab.')],
+// Genre-specific offline templates: concrete objectives and explicit prerequisites.
+// No genre without evidence => no suggestion, instead of a universal filler task.
+const generic=(type,difficulty,minutes,title,description,anchor,requirement)=>({type,difficulty,minutes,title,description,anchor,requirement,quality:'genre'});
+const genreNames={
+ shooter:'Shooter',extraction:'Extraction Shooter',battleRoyale:'Battle Royale',racing:'Racing / Sim Racing',arpg:'Action RPG',rpg:'RPG',mmo:'MMO',strategy:'Strategy / RTS',moba:'MOBA',autoBattler:'Auto Battler',survival:'Survival / Crafting',sports:'Sports',card:'Card / Deckbuilder',simulation:'Simulation / Management',platform:'Platformer',puzzle:'Puzzle',fighting:'Fighting',roguelike:'Roguelike / Roguelite',adventure:'Adventure'
 };
-// Generic ideas deliberately make no assumptions about a game's mechanics.
-const localChallenges=[
- generic("progress","easy",10,"Kleine Spielrunde","Spiele etwa zehn Minuten und beende, wenn es passt, deine aktuelle Spielrunde oder einen natürlichen Abschnitt.",'fallback'),
- generic("experiment","easy",15,"Mal anders spielen","Probiere fünf Minuten lang eine verfügbare Spielweise, Einstellung oder Herangehensweise aus, die du sonst selten nutzt.",'fallback'),
- generic("discovery","easy",10,"Neugier-Runde","Sieh dir einen Bereich, Modus oder eine Funktion an, die du bisher selten genutzt hast, sofern verfügbar.",'fallback'),
- generic("progress","easy",15,"Ein kleines Ziel","Wähle ein erreichbares Ziel im aktuellen Spielabschnitt und mache einen konkreten Schritt darauf zu.",'fallback'),
- generic("skill","normal",15,"Übung macht Spaß","Wiederhole eine vertraute Aktion dreimal und achte darauf, ob sie dir beim letzten Versuch leichter fällt.",'fallback'),
- generic("experiment","easy",10,"Zurück zum Lieblingsmoment","Widme dich zehn Minuten lang einem Teil des Spiels, der dir besonders viel Spaß macht.",'fallback'),
- generic("discovery","easy",10,"Details entdecken","Spiele eine kurze Runde oder einen Abschnitt und achte auf ein Detail, das du bisher kaum wahrgenommen hast.",'fallback'),
- generic("progress","easy",15,"Dein Tempo","Spiele einen selbst gewählten Abschnitt oder etwa 15 Minuten in deinem eigenen Tempo, ohne zusätzliche Vorgaben.",'fallback')
+const genrePools={
+ shooter:[
+  generic('skill','easy',15,'Präzisionsrunde','Erziele fünf Eliminierungen mit einer Pistole in einem Trainings- oder freien Modus.','Pistolen','Pistole und geeigneter Modus verfügbar'),
+  generic('win','normal',25,'Matchpunkt','Gewinne ein vollständiges Team-Match.','Team-Match','Team-Match mit Sieger verfügbar'),
+  generic('skill','hard',25,'Doppelschlag','Erziele in einer Runde zwei Eliminierungen, ohne dazwischen zu sterben.','Kampf','Rundenbasierter Modus mit Eliminierungen verfügbar'),
+  generic('experiment','normal',20,'Waffenmeister','Erziele je fünf Eliminierungen mit zwei verschiedenen Waffenklassen in einem freien Modus.','Waffenklassen','Zwei Waffenklassen und freier Modus verfügbar')],
+ extraction:[
+  generic('progress','easy',20,'Sicher zurück','Extrahiere erfolgreich mit mindestens einem gefundenen Gegenstand.','Extraktion','Extraktionsmodus mit Beute verfügbar'),
+  generic('discovery','normal',25,'Loot-Scout','Plündere drei unterschiedliche Gebäude oder Loot-Orte und extrahiere mit einem Fund aus jedem.','Loot-Orte','Drei erreichbare Loot-Orte und Extraktionspunkt'),
+  generic('win','hard',30,'Low-Budget-Run','Extrahiere mit mindestens fünf gefundenen Gegenständen, nachdem du mit deiner günstigsten verfügbaren Ausrüstung gestartet bist.','Loadout','Ausrüstung wählbar; Extraktion mit Beute möglich'),
+  generic('experiment','normal',25,'Stiller Rückzug','Extrahiere erfolgreich, ohne während des Raids einen anderen Spieler anzugreifen.','Extraktion','PvPvE-Extraktionsmodus verfügbar')],
+ battleRoyale:[
+  generic('progress','easy',20,'Überlebensrunde','Überlebe, bis nur noch die Hälfte der gestarteten Spieler oder Teams übrig ist.','Battle Royale','Anzeige verbleibender Spieler oder Teams'),
+  generic('discovery','normal',20,'Neuer Landeplatz','Lande an einem Ort, den du in deiner letzten Partie nicht besucht hast, und überlebe bis zum ersten Zonenwechsel.','Landung','Freie Landeposition und Zonenmechanik'),
+  generic('skill','normal',25,'Top Ten','Beende eine Partie unter den letzten zehn Spielern oder Teams.','Platzierung','Platzierung sichtbar; mehr als zehn Teilnehmer'),
+  generic('win','hard',30,'Siegerkreis','Gewinne eine vollständige Battle-Royale-Partie.','Battle Royale','Regulärer Modus verfügbar')],
+ racing:[
+  generic('skill','easy',15,'Saubere Runde','Fahre zwei vollständige gültige Zeitrunden hintereinander ohne Neustart.','Zeitfahren','Zeitfahrmodus und gültige Runden verfügbar'),
+  generic('skill','normal',20,'Negative Split','Fahre drei gültige Runden mit demselben Auto und Layout; jede schneller als die vorherige.','Rundenzeiten','Rundenzeiten und gleiches Auto/Layout'),
+  generic('win','hard',25,'Podium ohne Reset','Beende ein Rennen unter den ersten drei, ohne neu zu starten.','Rennen','Rennen mit mindestens vier Teilnehmern'),
+  generic('experiment','normal',20,'Kameratest','Fahre eine gültige Zeitrunde aus deiner üblichen Kameraperspektive und eine zweite aus der Cockpit-Perspektive.','Kameraperspektive','Cockpit-Ansicht und Rundenzeiten verfügbar')],
+ arpg:[
+  generic('progress','easy',20,'Rare-Jagd','Besiege drei seltene Gegner oder Elite-Gegner in einem erreichbaren Gebiet.','Elite-Gegner','Seltene oder Elite-Gegner verfügbar'),
+  generic('skill','normal',25,'Boss ohne Tod','Besiege einen erreichbaren Boss ohne Charaktertod.','Bosskampf','Erreichbarer Boss vorhanden'),
+  generic('experiment','normal',25,'Build-Labor','Setze eine alternative verfügbare Hauptfähigkeit ein und besiege damit zehn normale Gegner und einen Elite-Gegner.','Build','Alternative Hauptfähigkeit und Elite-Gegner verfügbar'),
+  generic('discovery','easy',20,'Klassenwechsel','Starte einen neuen Charakter einer bisher ungespielten Klasse und erreiche Stufe 4.','Charakterklasse','Freier Charakterplatz; Klassen und Level verfügbar'),
+  generic('skill','hard',30,'Elite-Serie','Besiege drei Elite-Gegner am Stück ohne Tod.','Elite-Gegner','Drei erreichbare Elite-Gegner')],
+ rpg:[
+  generic('progress','easy',20,'Nebenquest','Schließe eine offene Nebenquest ab.','Nebenquest','Mindestens eine erreichbare Nebenquest'),
+  generic('discovery','normal',20,'Unbekannter Ort','Entdecke auf der Karte zwei bisher unbesuchte benannte Orte.','Weltkarte','Erkundbare Karte mit benannten Orten'),
+  generic('experiment','normal',25,'Andere Klasse','Spiele einen neuen Charakter einer bisher nicht gespielten Klasse bis Stufe 4.','Charakterklasse','Klassenwahl, Level und freier Charakterslot'),
+  generic('skill','hard',30,'Boss ohne Tod','Besiege einen für deinen Fortschritt geeigneten Boss ohne zu sterben.','Bosskampf','Boss und Charaktertod vorhanden')],
+ mmo:[
+  generic('progress','easy',20,'Questkette','Schließe drei offene Quests derselben Zone ab.','Quests','Drei erreichbare Quests einer Zone'),
+  generic('win','normal',30,'Instanz-Abschluss','Schließe einen für dein Level erreichbaren Dungeon vollständig ab.','Dungeon','Erreichbarer Dungeon verfügbar'),
+  generic('experiment','normal',25,'Neue Rolle','Schließe eine passende Instanz in einer Rolle ab, die du sonst nicht spielst.','Gruppenrollen','Alternative Rolle und passende Gruppe verfügbar'),
+  generic('skill','hard',30,'Saubere Instanz','Schließe einen erreichbaren Dungeon ohne eigenen Charaktertod ab.','Dungeon','Erreichbarer Dungeon verfügbar'),
+  generic('discovery','easy',20,'Neue Klasse','Spiele eine bisher ungespielte Klasse bis Stufe 4.','Klasse','Freier Charakterslot und Klassen verfügbar')],
+ strategy:[
+  generic('progress','easy',20,'Wirtschaftsstart','Erreiche in einer selbst gewählten KI-Partie 20 Arbeiter oder Wirtschaftseinheiten.','Wirtschaft','Arbeiter oder Wirtschaftseinheiten verfügbar'),
+  generic('win','normal',30,'Strategischer Sieg','Gewinne eine reguläre Partie gegen die KI auf deinem üblichen Schwierigkeitsgrad.','Partie','KI-Gegner und Siegbedingung verfügbar'),
+  generic('experiment','normal',30,'Fraktionswechsel','Gewinne eine KI-Partie mit einer anderen Fraktion als in deiner letzten Partie.','Fraktion','Mindestens zwei spielbare Fraktionen'),
+  generic('win','hard',40,'Eine Stufe höher','Gewinne eine KI-Partie eine Schwierigkeitsstufe über deiner üblichen.','KI-Schwierigkeit','Höhere KI-Stufe verfügbar')],
+ moba:[
+  generic('skill','easy',20,'Teamhilfe','Erziele mindestens fünf Assists in einer regulären Partie.','Assists','Partie und Assist-Statistik verfügbar'),
+  generic('win','normal',35,'Team-Sieg','Gewinne ein vollständiges reguläres Match.','Team-Match','Reguläres Match verfügbar'),
+  generic('experiment','normal',35,'Neuer Held','Spiele eine ungewertete Partie mit einem verfügbaren Helden, den du in deinen letzten fünf Spielen nicht gewählt hast.','Heldenwahl','Ungewertetes Match und alternativer Held'),
+  generic('skill','hard',35,'Positive Bilanz','Gewinne eine Partie mit mehr Eliminierungen plus Assists als Toden.','Match-Statistik','Eliminierungen, Assists und Tode sichtbar')],
+ autoBattler:[
+  generic('progress','easy',30,'Upgrade-Plan','Bringe in einer Partie mindestens eine Einheit auf die höchste reguläre Upgrade-Stufe.','Einheiten-Upgrades','Einheiten lassen sich kombinieren/upgraden'),
+  generic('win','normal',35,'Obere Hälfte','Beende eine Partie in der oberen Hälfte der Teilnehmer.','Platzierung','Endplatzierung verfügbar'),
+  generic('experiment','normal',35,'Neuer Carry','Beende eine Partie in der oberen Hälfte mit einer anderen Hauptschadenseinheit als zuletzt.','Teamaufbau','Alternative Einheiten und Platzierung'),
+  generic('win','hard',40,'Lobby-Champion','Gewinne eine vollständige Partie auf Platz 1.','Platzierung','Partie mit Rangliste verfügbar')],
+ survival:[
+  generic('progress','easy',20,'Vorratslager','Sammle je zehn Einheiten von zwei verschiedenen Bau- oder Craftingmaterialien.','Ressourcen','Zwei sammelbare Materialien verfügbar'),
+  generic('experiment','normal',20,'Werkzeugwechsel','Stelle ein Werkzeug her, das du in dieser Session noch nicht hergestellt hast, und benutze es fünfmal.','Crafting','Werkzeugrezept und benötigte Ressourcen vorhanden'),
+  generic('discovery','normal',25,'Fernab vom Lager','Entdecke zwei neue benannte Kartenorte und kehre lebend zu deiner Basis zurück.','Erkundung','Basis und benannte Kartenorte verfügbar'),
+  generic('skill','hard',25,'Überlebensnacht','Überlebe einen kompletten Nachtzyklus außerhalb deiner Basis ohne zu sterben.','Tag-Nacht-Zyklus','Gefährliche Nacht und Basis vorhanden')],
+ sports:[
+  generic('skill','easy',15,'Punktgewinn','Erziele mindestens einen eigenen Punkt in einem regulären Match.','Punktestand','Sportart mit eigenen Punkten'),
+  generic('win','normal',20,'Match Winner','Gewinne ein vollständiges Match auf deiner üblichen Schwierigkeit oder online.','Match','Siegbedingung verfügbar'),
+  generic('experiment','normal',20,'Aufstellungswechsel','Gewinne ein KI-Match mit einer anderen Startaufstellung oder einem anderen verfügbaren Athleten als zuletzt.','Aufstellung','KI-Match und auswählbare Aufstellung/Athleten'),
+  generic('win','hard',25,'Comeback','Gewinne ein Match nach einem zwischenzeitlichen Rückstand.','Punktestand','Match mit Rückstand möglich')],
+ card:[
+  generic('progress','easy',15,'Neue Karten','Spiele drei verschiedene Karten aus deinem Deck in einer Partie.','Kartenspiel','Deck und reguläre Partie verfügbar'),
+  generic('win','normal',20,'Deck-Sieg','Gewinne eine vollständige Partie mit deinem vorhandenen Deck.','Deck','Partie mit Siegbedingung'),
+  generic('experiment','normal',20,'Deck-Labor','Tausche vor einer ungewerteten Partie drei Karten gegen verfügbare Karten aus deiner Sammlung und gewinne mit dem neuen Deck.','Deckbau','Deckeditor, Ersatzkarten und ungewertete Partie'),
+  generic('win','hard',25,'Serie','Gewinne zwei aufeinanderfolgende Partien mit demselben Deck.','Deck','Zwei reguläre Partien möglich')],
+ simulation:[
+  generic('progress','easy',20,'Auftragsbuch','Schließe einen vollständig verfügbaren Auftrag mit allen Pflichtzielen ab.','Aufträge','Auftrag mit klaren Pflichtzielen'),
+  generic('skill','normal',25,'Effizienztest','Wiederhole einen abgeschlossenen Auftrag und verbessere die benötigte Zeit bei gleichem Ergebnis.','Auftragszeit','Wiederholbarer Auftrag und Zeitmessung'),
+  generic('experiment','normal',25,'Budgetplan','Schließe ein verfügbares Szenario ab, ohne mehr als die Hälfte des Startbudgets auszugeben.','Budget','Szenario mit Budget und Abschlussziel'),
+  generic('skill','hard',30,'Fehlerfreier Auftrag','Schließe einen vollständigen Auftrag ohne Strafpunkte ab.','Auftrag','Aufträge mit Strafpunktesystem')],
+ platform:[
+  generic('progress','easy',15,'Level Clear','Schließe ein bisher nicht abgeschlossenes verfügbares Level ab.','Level','Neues Level verfügbar'),
+  generic('skill','normal',20,'Sammellauf','Sammle in einem Level alle sichtbaren optionalen Sammelobjekte und erreiche das Ziel.','Sammelobjekte','Level mit Sammelobjekten und Ziel'),
+  generic('experiment','normal',20,'Zeitlauf','Wiederhole ein bekanntes Level und verbessere deine erste Abschlusszeit.','Levelzeit','Wiederholbares Level; Zeitmessung möglich'),
+  generic('skill','hard',20,'Ohne Neustart','Schließe ein bekanntes Level ohne Tod oder Neustart ab.','Level','Wiederholbares Level mit Fehlversuchen')],
+ puzzle:[
+  generic('progress','easy',15,'Rätsel-Duo','Löse zwei noch ungelöste Rätsel.','Rätsel','Zwei erreichbare Rätsel'),
+  generic('skill','normal',20,'Ohne Hilfe','Löse ein neues Rätsel ohne Hinweise oder Lösungshilfe.','Rätsel','Neues lösbares Rätsel'),
+  generic('experiment','normal',20,'Weniger Züge','Löse ein bereits bekanntes zugbasiertes Rätsel mit mindestens einem Zug weniger als beim ersten Versuch.','Zugzahl','Wiederholbares Rätsel und Zugzähler'),
+  generic('skill','hard',25,'Drei am Stück','Löse drei neue Rätsel hintereinander ohne Hinweise.','Rätsel','Drei erreichbare Rätsel')],
+ fighting:[
+  generic('skill','easy',15,'Combo-Training','Führe eine Combo mit mindestens drei Treffern im Trainingsmodus fünfmal aus.','Combo','Trainingsmodus und Combo-Zähler'),
+  generic('win','normal',20,'Dreikampf','Gewinne zwei vollständige Kämpfe gegen die KI.','Kampf','KI-Kämpfe verfügbar'),
+  generic('experiment','normal',20,'Neuer Kämpfer','Gewinne einen KI-Kampf mit einem Kämpfer, den du in der letzten Session nicht gespielt hast.','Kämpferwahl','Alternativer Kämpfer verfügbar'),
+  generic('skill','hard',25,'Perfect Round','Gewinne eine Kampfrunde, ohne Schaden einzustecken.','Runde','Rundenbasierter Kampfmodus')],
+ roguelike:[
+  generic('progress','easy',15,'Erster Meilenstein','Erreiche in einem neuen Run den zweiten Abschnitt oder das zweite Gebiet.','Run','Run mit aufeinanderfolgenden Abschnitten'),
+  generic('skill','normal',25,'Boss-Barriere','Besiege den ersten Boss eines neuen Runs.','Boss','Run mit Bossgegner'),
+  generic('experiment','normal',20,'Anderer Start','Starte mit einer anderen freigeschalteten Startwaffe oder Figur als zuletzt und erreiche den zweiten Abschnitt.','Startauswahl','Alternative Startwaffe/Figur und mehrere Abschnitte'),
+  generic('win','hard',35,'Run gewonnen','Schließe einen vollständigen erreichbaren Run erfolgreich ab.','Run','Run mit Abschlussbedingung')],
+ adventure:[
+  generic('discovery','easy',20,'Kartenentdecker','Entdecke zwei bisher unbesuchte benannte Orte auf der Spielkarte.','Karte','Erkundbare Karte mit benannten Orten'),
+  generic('progress','normal',25,'Nebenpfad','Schließe eine noch offene optionale Quest vollständig ab.','Nebenquest','Erreichbare Nebenquest vorhanden'),
+  generic('experiment','normal',20,'Rätsel ohne Hilfe','Löse ein noch offenes Rätsel ohne Hinweise oder externe Lösung.','Rätsel','Erreichbares Rätsel vorhanden'),
+  generic('skill','hard',30,'Kapitel ohne Tod','Schließe einen erreichbaren Abschnitt oder ein Kapitel ohne Tod oder Neustart ab.','Kapitel','Abschnitt mit Abschluss und Fehlversuchen')]
+};
+// The specific football series should never receive career/kick-off suggestions.
+// Older editions are not asserted to have live servers; availability is explicit.
+const footballPools=[
+ generic('skill','easy',20,'Der Joker','Erziele in einem Ultimate-Team-Match ein Tor mit einem eingewechselten Spieler.','Ultimate Team','Ultimate Team online verfügbar; Ersatzspieler vorhanden'),
+ generic('win','normal',20,'UT-Matchsieg','Gewinne ein vollständiges Ultimate-Team-Match.','Ultimate Team','Ultimate Team und spielbarer Matchmodus verfügbar'),
+ generic('experiment','normal',20,'Bronze trifft','Erziele in einem Ultimate-Team-Match ein Tor mit einem Bronze-Feldspieler.','Ultimate Team','Ultimate Team verfügbar; Bronze-Feldspieler im Verein'),
+ generic('win','hard',20,'Bronze-Torwart','Gewinne ein Ultimate-Team-Match mit einem Bronze-Torwart, der bis zum Abpfiff im Tor bleibt.','Ultimate Team','Ultimate Team verfügbar; Bronze-Torwart im Verein'),
+ generic('experiment','normal',20,'Gleiche Nation','Gewinne ein Ultimate-Team-Match mit mindestens sieben Spielern derselben Nation in der Startelf.','Ultimate Team','Ultimate Team verfügbar; sieben passende Spieler im Verein')
 ];
-function ideas(name,genre,appid){const p=find(name,appid);return (p?p.quests:localChallenges).map(q=>({...q}))}
+const footballTitle=name=>/^(?:(?:ea sports |ea )?fc|(?:ea sports )?fifa) (?:\d{2}|20\d{2})$/.test(normalize(name));
+const genreKey=value=>Object.hasOwn(genrePools,value)?value:'';
+function detectGenre(p){
+ if(!p)return '';
+ const tags=Array.isArray(p.genres)?p.genres.join(' '):String(p.genres||'');
+ const description=String(p.description||'');
+ // Specific subgenres take precedence over broad store labels; avoid inferring
+ // a genre from unrelated marketing words such as "survival" or "strategy".
+ const specific=[
+ ['extraction',/\bextraction[ -]shooter\b/i],['battleRoyale',/\bbattle royale\b/i],
+ ['mmo',/\b(?:mmorpg|mmo|massively multiplayer online(?: role.playing)?)\b/i],
+ ['autoBattler',/\bauto[ -]?battler\b/i],['moba',/\b(?:moba|multiplayer online battle arena)\b/i],
+ ['arpg',/\b(?:action[ -]rpg|arpg|action role.playing)\b/i],
+ ['roguelike',/\b(?:rogue[ -]?like|rogue[ -]?lite)\b/i],
+ ['survival',/\b(?:survival game|survival crafting|survival sandbox|open.world survival)\b/i]
+ ];
+ const general=[
+ ['racing',/\b(?:racing|rally|motorsport|driving game)\b/i],['sports',/\b(?:sports?|football game|soccer game)\b/i],
+ ['shooter',/\b(?:shooter|shooting game|first.person shooter|third.person shooter)\b/i],
+ ['card',/\b(?:card(?: game| & board game)?|deck[ -]?build(?:er|ing)?|collectible card)\b/i],
+ ['fighting',/\b(?:fighting game|fighting)\b/i],['rpg',/\b(?:role.playing|rpg|soulslike)\b/i],
+ ['strategy',/\b(?:strategy|tactical strategy|real.time strategy|turn.based strategy|tactical)\b/i],
+ ['simulation',/\b(?:simulator|simulation|management game|city.building)\b/i],
+ ['platform',/\b(?:platformer|platform game|platform|metroidvania)\b/i],
+ ['puzzle',/\b(?:puzzle game|puzzle)\b/i],['adventure',/\b(?:adventure game|adventure)\b/i],
+ ['survival',/\bsurvival\b/i]
+ ];
+ const categoryText=String(p.categories||''), strong=tags+' '+description;
+ const match=specific.find(([,re])=>re.test(strong));if(match)return match[0];
+ const exact=general.find(([,re])=>re.test(tags));if(exact)return exact[0];
+ // Description fallback: only infer from explicit genre phrases, not isolated
+ // words like "strategy"/"action"/"management".
+ const phrases=[['racing',/\b(?:racing game|racing simulator|driving simulator)\b/i],['sports',/\b(?:sports game|football game|soccer game)\b/i],['shooter',/\b(?:shooter|shooting game)\b/i],['card',/\b(?:card game|deckbuilder|deck.building game)\b/i],['fighting',/\bfighting game\b/i],['rpg',/\b(?:role.playing game|rpg)\b/i],['strategy',/\b(?:strategy game|real.time strategy|turn.based strategy)\b/i],['simulation',/\b(?:simulation game|simulator|management game)\b/i],['platform',/\b(?:platformer|platform game)\b/i],['puzzle',/\bpuzzle game\b/i],['adventure',/\badventure game\b/i]];
+ return phrases.find(([,re])=>re.test(description+' '+categoryText))?.[0]||'';
+}
+// Research can refine broad metadata, but never silently override a player's
+// explicit category choice or change between unrelated genres.
+function refineGenre(current,detected,manual=false){
+ const old=genreKey(current),next=genreKey(detected);
+ if(manual||!next)return old;
+ const refinements={shooter:['extraction','battleRoyale'],rpg:['arpg','mmo'],strategy:['moba','autoBattler'],adventure:['platform','roguelike'],survival:['extraction']};
+ return !old||refinements[old]?.includes(next)?next:old;
+}
+const localChallenges=[];
+function ideas(name,genre,appid){
+ // Exact reviewed packs first, including FC 27. Unreviewed football editions
+ // get their own conditional Ultimate Team pool rather than broad sports tasks.
+ const p=find(name,appid);if(p)return p.quests.map(q=>({...q}));
+ const pool=footballTitle(name)?footballPools:genrePools[genreKey(genre)]||[];
+ return pool.map(q=>({...q}));
+}
 function enrich(g){return ideas(g.name,g.genre,g.steamAppId)}
 const gameplayCatalog=profiles.map(p=>({names:p.names,quests:p.quests}));
-return {profiles,find,ideas,enrich,genrePools,normalize,gameplayCatalog,definitions:[],localChallenges,validSnapshot,install,get revision(){return revision}};
+return {profiles,find,ideas,enrich,genrePools,genreNames,genreKey,detectGenre,refineGenre,normalize,gameplayCatalog,definitions:[],localChallenges,validSnapshot,install,get revision(){return revision}};
 });

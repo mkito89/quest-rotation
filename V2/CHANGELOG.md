@@ -1,7 +1,7 @@
-## Unreleased – Challenge logic feedback pass
+## 2.4.0-beta.19 – Challenge logic feedback pass
 
 - Reworked unprofiled titles: 19 genre pools with measurable goals, explicit requirements and profile-compatible difficulty/type; no newly generated universal filler tasks.
-- Game type derives from IGDB search metadata and Steam/Wikipedia profile research, with a manual genre selector for unprofiled titles. Unknown games stay in the library while awaiting a suitable pool.
+- Game type derives from IGDB genre metadata when supplied by the search API and Steam/Wikipedia profile research, with a manual genre selector for unprofiled titles. Unknown games stay in the library while awaiting a suitable pool.
 - EA SPORTS FC 27: Ultimate Team only, including Rivals with a bronze goalkeeper, squad-building constraints and the Joker. Older FIFA/FC editions use conditional UT ideas rather than career/kick-off.
 - CS2: clutch accepts 1vX; AC EVO: precise fuel comparison and consecutive COTA improvements; PoE 2: build experimentation and an optional new class.
 - Exact reviewed objectives are preserved when unchanged; revised wording upgrades only unanswered, unstarted, unlocked quests. No change to XP/history or current protected progress.

@@ -14,7 +14,7 @@
 
 **Aktuell: 2.4.0-beta.11 · Windows 10/11 (x64) · Kostenlos · Kein Konto erforderlich**
 
-QuestRotation ist dein persönlicher Gaming-Buddy. Du wählst deine Lieblingsspiele und die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt erledigte Challenges mit virtuellen XP, wenn du deine Rotation beendest. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
+QuestRotation ist dein persönlicher Gaming-Buddy. Egal ob PC oder Konsole: Füge Spiele aus deiner persönlichen Spielesammlung hinzu, auch wenn sie gerade nicht installiert sind. Du wählst die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt erledigte Challenges mit virtuellen XP, wenn du deine Rotation beendest. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
 
 ![QuestRotation – aktuelle Rotation mit vier Challenges, Gaming-Profil, XP, Steam-Top-5 und History](docs/assets/readme/rotation.webp)
 
@@ -26,7 +26,7 @@ QuestRotation ist dein persönlicher Gaming-Buddy. Du wählst deine Lieblingsspi
 
 ## Was QuestRotation kann
 
-- **Deine Spiele:** Installierte Steam-Spiele lokal importieren sowie Spiele suchen, hinzufügen und entfernen.
+- **Deine Spiele:** Spiele jeder Plattform manuell hinzufügen, suchen und entfernen – auch nicht installierte Titel. Installierte Steam-Spiele lassen sich optional lokal importieren; weitere PC-Importe sind in Entwicklung.
 - **Challenges für jedes Spiel:** Customized Challenges für Spiele mit individuellem Profil (220 kuratierte Ideen für elf Spiele, darunter Megabonk, sowie 38 bisherige Spielprofile). Generic Challenges für alle anderen Games – gleiche XP-Regeln, keine eigenen Aufgaben nötig.
 - **Flexible Rotation:** „Erledigt“ oder „Nächstes Mal“ ohne Strafen und Pflichtwiederholung. „Spiel starten“ öffnet installierte Steam-Spiele; Tauschen, Fixieren, Fortschritt und Feedback findest du unter „Weitere Optionen“.
 - **Dein Spielstil:** Ausgewogen, Chill, Competitive, Adventure oder Zufall; persönliche Bewertungen beeinflussen zukünftige Aufgaben.
@@ -43,7 +43,7 @@ QuestRotation ist dein persönlicher Gaming-Buddy. Du wählst deine Lieblingsspi
 
 ![QuestRotation – echte Spielebibliothek mit zehn Spielen, Steam-Covern, Favoriten, Import und Verwaltung](docs/assets/readme/library.webp)
 
-Spiele hinzufügen und entfernen, installierte Steam-Titel importieren, Cover aktualisieren und den persönlichen Challenge-Pool verwalten.
+Spiele jeder Plattform hinzufügen und entfernen, optional installierte Steam-Titel importieren, Cover aktualisieren und den persönlichen Challenge-Pool verwalten.
 
 ### Optional: Streamer-Modus / Streamer mode
 
@@ -60,7 +60,7 @@ Für Creator: lokale OBS-Browserquelle, manuelle Übernahme der Zuschauerwahl un
 1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.11](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.11) herunter.
 2. Entpacke die **gesamte ZIP** in einen eigenen Ordner.
 3. Starte `QuestRotation.exe` (Windows x64, Intel/AMD).
-4. Füge deine Spiele hinzu oder importiere die installierten Steam-Titel und starte eine Rotation.
+4. Füge deine Spiele jeder Plattform hinzu oder importiere optional installierte Steam-Titel und starte eine Rotation.
 
 Das eigene Windows-Fenster benötigt Microsoft Edge WebView2 Runtime. Falls sie fehlt, bietet die App den offiziellen Microsoft-Download an. Es gibt keinen Browser-Ersatzmodus. Beta.4 behebt den Startfehler 0x8007000B durch einen passenden x64-WebView2-Loader. Die Beta ist noch unsigniert. Sicherheitsfunktionen nicht deaktivieren. Die App prüft bei Internetverbindung beim Start auf Updates; ab Beta 11 kannst du in der GitHub-Version auf „Jetzt aktualisieren“ klicken; der Download wird geprüft und die App nach der Spielstandspeicherung neu gestartet. Der manuelle Download bleibt als Alternative verfügbar. Vor einem Update empfehlen wir ein JSON-Backup.
 
@@ -135,7 +135,7 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 
 **Beta 11 – our foundation for the future (24 December 2026).** This is our base version for the time being. Our next focus is Customized Challenges: carefully designed, game-specific goals that suit each title’s mechanics and feel, including relaxed gaming. Just as with Assetto Corsa, we will develop ideas game by game. Generic Challenges remain available for other titles. New content arrives through catalog updates without requiring a new app version. Necessary bug fixes and usability improvements remain possible. No mandatory grind or pressure – Done or Next time.
 
-- Local Steam library import, manual game management and 220 curated challenges across eleven games, including Megabonk, plus 38 existing game profiles; clearly labeled Generic Challenges for all other games, with identical XP rules.
+- Build a collection of PC and console games, installed or not; optional local Steam import and 220 curated challenges across eleven games, including Megabonk, plus 38 existing game profiles; clearly labeled Generic Challenges for all other games, with identical XP rules.
 - Done or Next time without pressure. Launch your Steam game directly; swaps, lock, progress and optional feedback are grouped under More options. Existing XP and history are retained.
 - Start another session whenever you want; archive completed rotations or delete them.
 - Local saves, offline functionality, optional online research, Steam player counts and opt-in integrated portable updates with a manual download fallback.

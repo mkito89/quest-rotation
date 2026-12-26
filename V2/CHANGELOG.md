@@ -1,3 +1,9 @@
+# QuestRotation – 2.4.0-beta.13 · Neustart-Hotfix (Testfassung)
+
+- Wartet bei einem vorübergehend belegten lokalen Port auf dessen Freigabe, insbesondere nach In-App-Updates. Keine erzwungene Portfreigabe, kein Beenden fremder Anwendungen.
+- Der aktualisierte Prozess meldet einen Startfehler ohne blockierenden Dialog an den Update-Ablauf; die Wiederherstellung kann wie vorgesehen erfolgen. Lokale Diagnose im UpdateWork-Ordner.
+- Der Windows-Selbsttest prüft die Übergabe eines kurzzeitig belegten Ports und den Umgang mit einem dauerhaft belegten Port. Keine neuen Funktionen.
+
 # QuestRotation – 2.4.0-beta.12 · Plattformübergreifende Spielesammlung (Testfassung)
 
 - „Games importieren“ öffnet eine Plattformauswahl. Steam, Epic und GOG suchen lokal installierte Spiele; Riot, Battle.net, EA und Ubisoft schlagen erkannte lokale Windows-Einträge vor. Microsoft Store/Xbox PC und Konsolen (PlayStation, Xbox, Nintendo) werden zunächst manuell hinzugefügt. Jede Plattform bietet manuelle Eingabe an; eine vollständige gekaufte Online-Bibliothek wird nicht ausgelesen.
@@ -145,4 +151,5 @@ Unified **QuestRotation** branding in the app, window title and Windows product 
 
 ## English
 Start multiple rotations on the same day. Archive completed sessions to retain points and history, archive and immediately start another, or confirm deletion to remove that session and its XP. A manually closed session remains closed across restarts. History shows session times; CSV includes session identifiers and timestamps. Previous V2 saves remain compatible.
+
 

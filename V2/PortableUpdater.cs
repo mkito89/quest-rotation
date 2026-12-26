@@ -334,6 +334,15 @@ internal static partial class QuestRotation
             return 1;
         }finally{if(next!=null)next.Dispose();if(owned)mutex.ReleaseMutex();if(mutex!=null)mutex.Dispose();}
     }
+    static void RecordUpdateStartupError(Exception error)
+    {
+        try{
+            string dir=JobDir(updateReadyId);CheckNoReparse(dir);
+            var job=File.ReadAllLines(Path.Combine(dir,"job.txt"),Utf8);
+            if(job.Length==3&&job[0]=="v"+CurrentVersion&&Path.GetFullPath(job[2]).Equals(InstallDirectory,StringComparison.OrdinalIgnoreCase))
+                File.WriteAllText(Path.Combine(dir,"startup-error.txt"),error.ToString(),Utf8);
+        }catch{}
+    }
     internal static void ConfirmUpdatedStartup()
     {
         if(updateReadyId==null)return;
@@ -375,3 +384,4 @@ internal static partial class QuestRotation
         }catch(Exception ex){Debug.WriteLine(ex);return 48;}finally{try{Directory.Delete(temp,true);}catch{}}
     }
 }
+

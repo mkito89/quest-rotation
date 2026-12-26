@@ -74,7 +74,13 @@ internal static partial class QuestRotation
             if(UpdateInProgress()){MessageBox.Show("QuestRotation wird gerade aktualisiert. Bitte warte einen Moment.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
             Run();
             Environment.Exit(0);
-        } catch(Exception e) { MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error); Environment.Exit(1); }
+        } catch(Exception e) {
+            // During an update the worker owns recovery. A modal startup error would keep
+            // this process alive and can prevent safe rollback while the EXE is in use.
+            if(updateReadyId!=null)RecordUpdateStartupError(e);
+            else MessageBox.Show(e.Message,"QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Error);
+            Environment.Exit(1);
+        }
     }
     // Move the entire profile on the same volume, including state, backups and WebView2 storage.
     // Called only while owning the local port, so an older running version cannot write during migration.
@@ -119,11 +125,30 @@ internal static partial class QuestRotation
             return true;
         }catch{return false;}
     }
+    // Keep the established loopback URL (including OBS) and never force port reuse or
+    // terminate another process. A prior listener can take a moment to release its socket.
+    static TcpListener StartLocalListener(int port,int waitMs,Func<bool> activateExisting)
+    {
+        var elapsed=Stopwatch.StartNew();
+        while(true){
+            var server=new TcpListener(IPAddress.Loopback,port);
+            try{server.Start();return server;}
+            catch(SocketException ex){
+                server.Stop();
+                if(ex.SocketErrorCode!=SocketError.AddressAlreadyInUse&&ex.SocketErrorCode!=SocketError.AccessDenied)throw;
+                if(activateExisting!=null&&activateExisting())return null;
+                if(elapsed.ElapsedMilliseconds>=waitMs)throw new IOException("QuestRotation kann nicht starten, da der lokale Port "+port+" weiterhin belegt ist. Bitte schließe die bisherige QuestRotation-Version oder die andere Anwendung und starte erneut.",ex);
+                Thread.Sleep(250);
+            }
+        }
+    }
     static void Run()
     {
         string instance=Path.Combine(Data,"instance.txt");
-        TcpListener server=new TcpListener(IPAddress.Loopback,Port);
-        try {server.Start();} catch(SocketException){if(Existing(instance))return;throw new Exception("QuestRotation kann nicht starten, da der lokale Port "+Port+" belegt ist. Bitte schließe die bisherige QuestRotation-Version oder die andere Anwendung.");}
+        // A newly installed EXE must actually start, not activate a stale older instance.
+        Func<bool> activate=updateReadyId==null?(Func<bool>)(()=>Existing(instance)):null;
+        TcpListener server=StartLocalListener(Port,updateReadyId==null?5000:20000,activate);
+        if(server==null)return;
         shutdownServer=server;
         try {
         if(!QuestRotationWindow.CheckRuntime())return;
@@ -282,6 +307,16 @@ internal static partial class QuestRotation
             if(!Directory.Exists(old)||File.ReadAllText(Path.Combine(next,"state.json"),Utf8)!=Utf8.GetString(final))return 6;
             string fresh=Path.Combine(dir,"fresh","Data");MigrateProfile(Path.Combine(dir,"missing"),fresh);
             if(!Directory.Exists(fresh))return 7;
+            // Exercise a delayed listener handover and a persistently occupied port on Windows.
+            var blocker=new TcpListener(IPAddress.Loopback,0);blocker.Server.ExclusiveAddressUse=true;blocker.Start();
+            int testPort=((IPEndPoint)blocker.LocalEndpoint).Port;
+            try{
+                if(StartLocalListener(testPort,0,()=>true)!=null)return 8;
+                try{var unexpected=StartLocalListener(testPort,250,null);unexpected.Stop();return 9;}catch(IOException){}
+                var release=new Thread(()=>{Thread.Sleep(750);blocker.Stop();}){IsBackground=true};release.Start();
+                try{var replacement=StartLocalListener(testPort,5000,null);replacement.Stop();}
+                finally{release.Join();}
+            }finally{blocker.Stop();}
             return 0;
         }catch{return 5;}finally{try{Directory.Delete(dir,true);}catch{}}
     }
@@ -328,3 +363,4 @@ internal static partial class QuestRotation
         }catch{Text(stream,502,"Quelle nicht erreichbar");}
     }
 }
+

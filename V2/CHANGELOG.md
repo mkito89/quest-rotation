@@ -1,3 +1,8 @@
+## 2.4.0-beta.18 – Unified QuestRotation logo
+
+- Official wallpaper-inspired brand mark with continuous round rotation arcs, prominent connected arrowheads and the neon-green diamond star, used for the desktop icon, app, result images, OBS and website.
+- No changes to challenges, profile colors, XP or saved data.
+
 ## 2.4.0-beta.17 – Gaming profile identities
 
 - Slim, rounded dark scrollbars without arrow buttons; native wheel, keyboard and drag behavior retained, with Windows high-contrast fallback.

@@ -14,10 +14,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Store build failed' }
 Copy-Item "$out/*" $stage -Recurse
 Get-ChildItem $stage -Filter *.pdb -Recurse | Remove-Item
 Copy-Item V2/Store/AppxManifest.xml $stage
-$assets = Join-Path $stage 'Assets'
-New-Item -ItemType Directory -Force $assets | Out-Null
 Add-Type -AssemblyName System.Drawing
-$source = [System.Drawing.Image]::FromFile((Resolve-Path V2/web/icon.png))
+function New-StoreAssets([string]$icon,[string]$target) {
+$assets = Join-Path $target 'Assets'
+New-Item -ItemType Directory -Force $assets | Out-Null
+$source = [System.Drawing.Image]::FromFile($icon)
 try {
   foreach ($size in @(44,50,150)) {
     $filename = if ($size -eq 50) { 'StoreLogo.png' } else { "Square${size}x${size}Logo.png" }
@@ -31,10 +32,12 @@ try {
     } finally { $graphics.Dispose(); $image.Dispose() }
   }
 } finally { $source.Dispose() }
+}
+New-StoreAssets (Resolve-Path V2/web/icon.png).Path $stage
 [xml]$manifest = Get-Content V2/Store/AppxManifest.xml -Raw
 $version = $manifest.Package.Identity.Version
 $expected = (Get-Content V2/VERSION -Raw).Trim()
-if ($version -ne '2.4.17.0' -or $expected -ne '2.4.0-beta.17') { throw 'Unexpected Store update version' }
+if ($version -ne '2.4.18.0' -or $expected -ne '2.4.0-beta.18') { throw 'Unexpected Store update version' }
 if ($manifest.Package.Identity.Name -ne 'QuestRotation.QuestRotation' -or $manifest.Package.Identity.Publisher -ne 'CN=BA9C55EA-4D50-4719-90F6-8EF06E6F39FF') { throw 'Unexpected Store identity' }
 if ((Get-Item (Join-Path $stage 'QuestRotation.exe')).VersionInfo.ProductVersion -ne $expected) { throw 'Wrong application version' }
 $upload = Join-Path (Get-Location) "QuestRotation-Store-$version-x64.msix"
@@ -50,8 +53,7 @@ Copy-Item (Join-Path $Baseline 'V2/Store/AppxManifest.xml') $baseStage
 [xml]$baseManifest = Get-Content (Join-Path $baseStage 'AppxManifest.xml') -Raw
 if ($baseManifest.Package.Identity.Version -ne '2.4.5.0' -or $baseManifest.Package.Identity.Name -ne $manifest.Package.Identity.Name -or $baseManifest.Package.Identity.Publisher -ne $manifest.Package.Identity.Publisher) { throw 'Baseline identity mismatch' }
 if ((Get-Item (Join-Path $baseStage 'QuestRotation.exe')).VersionInfo.ProductVersion -notlike '2.4.0-beta.5*') { throw 'Wrong baseline binary' }
-if ((Get-FileHash (Join-Path $Baseline 'V2/web/icon.png')).Hash -ne (Get-FileHash 'V2/web/icon.png').Hash) { throw 'Baseline logo differs; package using baseline assets' }
-Copy-Item $assets $baseStage -Recurse
+New-StoreAssets (Join-Path $Baseline 'V2/web/icon.png') $baseStage
 $baselinePackage = Join-Path $root 'baseline-test.msix'
 & $makeappx pack /d $baseStage /p $baselinePackage /o
 if ($LASTEXITCODE -ne 0) { throw 'Baseline MakeAppx failed' }
@@ -153,8 +155,8 @@ try {
   if (-not (Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne 'persist') { throw 'Package update lost local data' }
   $null = Test-InstalledApp $pkg $true
   $restored = Get-Content $statePath -Raw | ConvertFrom-Json
-  if ($restored.data.settings.profile -ne 'chill' -or -not ($restored.data.games | Where-Object { $_.id -eq 'store-upgrade-game' })) { throw 'Beta 5 save was not preserved after Beta 17 startup' }
-  Write-Host 'Verified real 2.4.5.0 to 2.4.17.0 in-place upgrade and existing library/profile retention.'
+  if ($restored.data.settings.profile -ne 'chill' -or -not ($restored.data.games | Where-Object { $_.id -eq 'store-upgrade-game' })) { throw 'Beta 5 save was not preserved after Beta 18 startup' }
+  Write-Host 'Verified real 2.4.5.0 to 2.4.18.0 in-place upgrade and existing library/profile retention.'
   Remove-AppxPackage -Package $pkg.PackageFullName
   if (Get-AppxPackage -Name $manifest.Package.Identity.Name) { throw 'Uninstall failed' }
   Write-Host 'Store package install, UI startup, graceful shutdown, update data retention and uninstall passed.'

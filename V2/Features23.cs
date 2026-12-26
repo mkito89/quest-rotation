@@ -14,6 +14,10 @@ internal static partial class QuestRotation
     static readonly HashSet<string> CoverPending = new HashSet<string>();
     static readonly SemaphoreSlim CoverSlots = new SemaphoreSlim(3,3);
     static string obsKey, obsPage;
+    static readonly Lazy<string> ObsLogo = new Lazy<string>(() => {
+        using(var input=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.png"))
+        using(var output=new MemoryStream()){input.CopyTo(output);return Convert.ToBase64String(output.ToArray());}
+    });
     const int ImageLimit = 1024*1024;
     static byte[] FetchBytes(string url,int max,int timeout)
     {
@@ -133,7 +137,8 @@ internal static partial class QuestRotation
         try{
             var data=ParseJson(Utf8.GetString(r.Body));lock(ObsLock){
                 if(!Convert.ToBoolean(data["enabled"])){obsPage=null;Reply(stream,204,"text/plain",new byte[0],"");return;}
-                var b=new StringBuilder("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta http-equiv=refresh content=4><title>QuestRotation OBS</title><style>body{margin:0;background:transparent;color:#e9eeed;font:18px Segoe UI,sans-serif}.card{background:#121c19ed;border:1px solid #456551;border-radius:14px;padding:18px}h1{font-size:20px;margin:0;color:#b6f578}p{margin:8px 0;color:#b6f578;font-weight:600}.row{display:flex;gap:12px;padding:8px 0;border-top:1px solid #35443b}.done{color:#b6f578}small{color:#aab8b2}</style><main class=card><h1>QuestRotation</h1><p>");
+                var b=new StringBuilder("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'><meta http-equiv=refresh content=4><title>QuestRotation OBS</title><style>body{margin:0;background:transparent;color:#e9eeed;font:18px Segoe UI,sans-serif}.card{background:#121c19ed;border:1px solid #456551;border-radius:14px;padding:18px}h1{font-size:20px;margin:0;color:#e9eeed;display:flex;align-items:center;gap:8px}h1 img{width:30px;height:30px}h1 .wordmark{color:#e9eeed}h1 .wordmark span{color:#BFFD63}p{margin:8px 0;color:#b6f578;font-weight:600}.row{display:flex;gap:12px;padding:8px 0;border-top:1px solid #35443b}.done{color:#b6f578}small{color:#aab8b2}</style><main class=card><h1><img alt='' src='data:image/png;base64,");
+                b.Append(ObsLogo.Value).Append("'><span class=wordmark>Quest<span>Rotation</span></span></h1><p>");
                 b.Append(SafeObsText(data["summary"],100)).Append("</p>");
                 var rows=data["rows"] as object[];if(rows!=null)foreach(var row in rows.Take(10)){var x=row as Dictionary<string,object>;if(x==null)continue;b.Append("<div class=row><b>").Append(Convert.ToBoolean(x["done"])?"✓":(x.ContainsKey("nextTime")&&Convert.ToBoolean(x["nextTime"]))?"↗":"○").Append("</b><div>").Append(SafeObsText(x["game"],100)).Append("<br><small>").Append(SafeObsText(x["title"],160));if(x.ContainsKey("nextTime")&&Convert.ToBoolean(x["nextTime"])&&x.ContainsKey("nextTimeLabel"))b.Append(" · ").Append(SafeObsText(x["nextTimeLabel"],40));b.Append("</small></div></div>");}
                 b.Append("</main>");obsPage=b.ToString();bool temporary=!preferredAvailable;var url="http://"+(temporary?Host:PreferredHost)+"/obs/"+ObsToken();

@@ -1,0 +1,49 @@
+name: QuestRotation Microsoft Store MSIX
+on:
+  push:
+    branches: [store/msix-next]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    if: github.ref == 'refs/heads/store/msix-next'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 98a2469659e9cc3129af04de756f37a0ab2f12c4
+          path: store-baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate frontend
+        shell: pwsh
+        run: |
+          Get-ChildItem V2/web/*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          node V2/tests/engine.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/platforms.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/profile-identity.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/game-search.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/challenges.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/shutdown.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Create unsigned MSIX and test signed installation locally
+        shell: pwsh
+        run: V2/Store/BuildStore.ps1 -Baseline (Resolve-Path store-baseline).Path
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuestRotation-Microsoft-Store-2.4.18.0
+          path: |
+            QuestRotation-Store-*-x64.msix
+            QuestRotation-Store-*-x64.msix.sha256

@@ -3,7 +3,6 @@ using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
-using System.Net.NetworkInformation;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Reflection;
@@ -168,24 +167,51 @@ internal static partial class QuestRotation
             throw;
         }
     }
-    static bool HasLiveListener(int port)
+    static bool IsUpdateHelperPath(string path)
     {
-        // Fail closed on enumeration failure: an old version does not know our mutex.
-        try{return IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(e=>e.Port==port);}
-        catch{return true;}
+        if(String.IsNullOrEmpty(path))return false;
+        try{
+            string exe=Path.GetFullPath(path);
+            if(!Path.GetFileName(exe).Equals("QuestRotation.exe",StringComparison.OrdinalIgnoreCase))return false;
+            string worker=Path.GetDirectoryName(exe),job=Path.GetDirectoryName(worker);
+            return Path.GetFileName(worker).Equals("worker",StringComparison.OrdinalIgnoreCase)
+                &&IsUpdateId(Path.GetFileName(job))
+                &&Path.GetDirectoryName(job).Equals(Path.GetFullPath(UpdateRoot),StringComparison.OrdinalIgnoreCase);
+        }catch{return false;}
     }
-    static TcpListener OpenDesktopListener(int preferred,Func<bool> activateLegacy)
+    static string OtherDesktopInstance()
     {
+        // The lifetime mutex guards current versions. Legacy executables did not know
+        // that mutex, so inspect known desktop process names independently of TCP.
+        // The actual portable-update helper lives under UpdateWork/<id>/worker.
+        int self=Process.GetCurrentProcess().Id,session=Process.GetCurrentProcess().SessionId;
+        foreach(string name in new[]{"QuestRotation","QuestRotation2"}){
+            foreach(var p in Process.GetProcessesByName(name))using(p){
+                try{
+                    if(p.Id==self||p.HasExited||p.SessionId!=session)continue;
+                    string path=p.MainModule.FileName;
+                    if(IsUpdateHelperPath(path))continue;
+                    return name+" (PID "+p.Id+", "+path+")";
+                }catch(InvalidOperationException){/* Process exited during enumeration. */}
+                catch(System.ComponentModel.Win32Exception){
+                    try{if(p.HasExited)continue;}catch{}
+                    return name+" (PID "+p.Id+", Prozesspfad nicht lesbar)";
+                }
+            }
+        }
+        return null;
+    }
+    static TcpListener OpenDesktopListener(int preferred,Func<bool> activateLegacy,Func<string> otherDesktop)
+    {
+        string other=otherDesktop==null?null:otherDesktop();
+        if(other!=null){
+            if(activateLegacy!=null&&activateLegacy())return null;
+            throw new IOException("Eine weitere QuestRotation-Instanz ist aktiv. Bitte schließe sie zuerst. "+other);
+        }
         var server=TryBindLocal(preferred);
         if(server!=null)return server;
-        // Detect an actual legacy listener before changing ports. TIME_WAIT entries
-        // are not listeners. Do not start a parallel UI over the same disk profile.
-        if(HasLiveListener(preferred)){
-            if(activateLegacy!=null&&activateLegacy())return null;
-            server=TryBindLocal(preferred);
-            if(server!=null)return server;
-            if(HasLiveListener(preferred))throw new IOException("Der lokale Port "+preferred+" wird noch von einer laufenden Anwendung verwendet. Bitte schließe die bisherige QuestRotation-Version und starte erneut.");
-        }
+        // An unrelated active listener is just as safe to leave alone as TIME_WAIT.
+        // Do not steal its port or mistake it for another QuestRotation executable.
         server=TryBindLocal(0);
         if(server==null)throw new IOException("Kein freier lokaler Port verfügbar.");
         return server;
@@ -220,7 +246,7 @@ internal static partial class QuestRotation
     {
         string instance=Path.Combine(Data,"instance.txt");
         Func<bool> activate=updateReadyId==null?(Func<bool>)(()=>Existing(instance,Port)):null;
-        TcpListener server=OpenDesktopListener(Port,activate);
+        TcpListener server=OpenDesktopListener(Port,activate,OtherDesktopInstance);
         if(server==null)return;
         shutdownServer=server;
         int actualPort=((IPEndPoint)server.LocalEndpoint).Port;
@@ -384,8 +410,12 @@ internal static partial class QuestRotation
             var blocker=TryBindLocal(0);
             int testPort=((IPEndPoint)blocker.LocalEndpoint).Port;
             try{
-                if(OpenDesktopListener(testPort,()=>true)!=null)return 8;
-                try{var unexpected=OpenDesktopListener(testPort,null);unexpected.Stop();return 9;}catch(IOException){}
+                if(OpenDesktopListener(testPort,()=>true,()=>"legacy fixture")!=null)return 8;
+                try{var unexpected=OpenDesktopListener(testPort,null,()=>"legacy fixture");unexpected.Stop();return 9;}catch(IOException){}
+                var liveFallback=OpenDesktopListener(testPort,null,()=>null);
+                try{if(liveFallback==null||((IPEndPoint)liveFallback.LocalEndpoint).Port==testPort)return 14;}
+                finally{if(liveFallback!=null)liveFallback.Stop();}
+                if(!IsUpdateHelperPath(Path.Combine(UpdateRoot,new string('a',32),"worker","QuestRotation.exe"))||IsUpdateHelperPath(Path.Combine(UpdateRoot,"not-a-job","worker","QuestRotation.exe"))||IsUpdateHelperPath(Path.Combine(dir,"worker","QuestRotation.exe")))return 15;
                 using(var peer=new TcpClient(AddressFamily.InterNetwork)){
                     peer.Connect(IPAddress.Loopback,testPort);
                     using(var accepted=blocker.AcceptTcpClient()){
@@ -398,7 +428,7 @@ internal static partial class QuestRotation
                     }
                 }
                 blocker.Stop();
-                var replacement=OpenDesktopListener(testPort,null);
+                var replacement=OpenDesktopListener(testPort,null,()=>null);
                 try{if(replacement==null||((IPEndPoint)replacement.LocalEndpoint).Port<=0)return 12;}
                 finally{if(replacement!=null)replacement.Stop();}
             }finally{blocker.Stop();}
@@ -407,7 +437,7 @@ internal static partial class QuestRotation
             using(var bound=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp)){
                 bound.ExclusiveAddressUse=true;bound.Bind(new IPEndPoint(IPAddress.Loopback,0));
                 int occupied=((IPEndPoint)bound.LocalEndPoint).Port;
-                var fallback=OpenDesktopListener(occupied,null);
+                var fallback=OpenDesktopListener(occupied,null,()=>null);
                 try{if(fallback==null||((IPEndPoint)fallback.LocalEndpoint).Port==occupied)return 13;}
                 finally{if(fallback!=null)fallback.Stop();}
             }

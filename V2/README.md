@@ -1,10 +1,10 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.14`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.15`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
-- Preferred local port: 49165. If Windows is holding closed connections in TIME_WAIT, the desktop UI uses an exclusive OS-assigned loopback port and restores the original OBS address in the background. Temporary OBS links apply only to that app session. Do not run older copies in parallel. Data: `%LOCALAPPDATA%\QuestRotation\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
+- Preferred local port: 49165. If Windows is holding closed connections in TIME_WAIT or an unrelated listener uses this port, the desktop UI uses an exclusive OS-assigned loopback port and restores the original OBS address in the background. Temporary OBS links apply only to that app session. A lifetime mutex and known legacy desktop process checks prevent concurrent QuestRotation versions. Do not run manually renamed older copies in parallel. Data: `%LOCALAPPDATA%\QuestRotation\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
 - QuestRotation uses a native Windows window with its own icon and Microsoft Edge WebView2 Runtime. No browser fallback. If the runtime is missing, the app offers the official Microsoft download page; startup failures produce an explicit error and exit. Extract the entire ZIP before starting.

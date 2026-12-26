@@ -42,13 +42,26 @@ try {
     if (!$old.CloseMainWindow() -or !$old.WaitForExit(20000)) { throw 'Beta.11 did not close normally' }
     $previous = Get-Content $state -Raw | ConvertFrom-Json
     if (!$previous.data) { throw 'Missing prior state' }
-    # If the runner released the port unusually early, make a deterministic non-listening
-    # exclusive bind. This models an unavailable port with no active service to steal.
+    # Model Marco's case: a different process listens on the old port while closed
+    # IPv4 connections remain in TIME_WAIT. Use IPv6-only as a fallback fixture if
+    # Windows has not released IPv4 yet; do not steal the original socket.
     $blocker = [System.Net.Sockets.Socket]::new([System.Net.Sockets.AddressFamily]::InterNetwork,[System.Net.Sockets.SocketType]::Stream,[System.Net.Sockets.ProtocolType]::Tcp)
     $blocker.ExclusiveAddressUse = $true
-    try { $blocker.Bind([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback,49165)) }
-    catch [System.Net.Sockets.SocketException] { $blocker.Dispose(); $blocker = $null }
-    if (Get-NetTCPConnection -LocalPort 49165 -State Listen -ErrorAction SilentlyContinue) { throw 'Unexpected live listener on old port' }
+    try {
+        $blocker.Bind([System.Net.IPEndPoint]::new([System.Net.IPAddress]::Loopback,49165))
+        $blocker.Listen(4)
+    } catch [System.Net.Sockets.SocketException] {
+        $blocker.Dispose()
+        $blocker = [System.Net.Sockets.Socket]::new([System.Net.Sockets.AddressFamily]::InterNetworkV6,[System.Net.Sockets.SocketType]::Stream,[System.Net.Sockets.ProtocolType]::Tcp)
+        $blocker.DualMode = $false
+        $blocker.ExclusiveAddressUse = $true
+        $blocker.Bind([System.Net.IPEndPoint]::new([System.Net.IPAddress]::IPv6Loopback,49165))
+        $blocker.Listen(4)
+    }
+    $listener = Get-NetTCPConnection -LocalPort 49165 -State Listen -ErrorAction Stop | Where-Object OwningProcess -eq $PID
+    if (!$listener) { throw 'Unrelated live listener fixture missing' }
+    Write-Host "Foreign listener on old port: $($listener.LocalAddress), PID $PID"
+
     # Use the actual released beta.11 helper, not a mock. Its parent already closed.
     $worker = Start-Process (Join-Path $workerDir 'QuestRotation.exe') -WorkingDirectory $workerDir -ArgumentList @('--apply-portable-update',(Split-Path $job -Leaf),$old.Id) -PassThru
     if (!$worker.WaitForExit(80000)) { throw 'Beta.11 updater did not finish in time' }
@@ -58,6 +71,7 @@ try {
     if ((Get-Item $exe).VersionInfo.ProductVersion -ne $Version) { throw 'Wrong installed version' }
     $newPort = [int](Get-Content ($instance + '.port') -Raw).Trim()
     if ($newPort -eq 49165 -or $newPort -le 0) { throw 'Expected alternate port during update' }
+    if (!(Get-NetTCPConnection -LocalPort 49165 -State Listen -ErrorAction Stop | Where-Object OwningProcess -eq $PID)) { throw 'Foreign listener no longer active' }
     $newCookie = 'Cookie: qr_session=' + (Get-Content $instance -Raw).Trim()
     $loaded = & curl.exe -fsS --max-time 3 --noproxy '*' -H $newCookie "http://127.0.0.1:$newPort/api/state"
     if ($LASTEXITCODE -ne 0) { throw 'Updated local API unavailable' }

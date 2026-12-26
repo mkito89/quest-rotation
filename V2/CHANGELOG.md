@@ -1,3 +1,9 @@
+# QuestRotation – 2.4.0-beta.15 · Unabhängiger Instanzschutz (Testfassung)
+
+- Ein fremder Listener auf Port 49165 blockiert die Oberfläche nicht mehr. Die App bindet exklusiv einen freien Loopback-Port, ohne fremde Prozesse zu beenden oder deren Socket zu übernehmen.
+- Der Instanzschutz unterscheidet laufende QuestRotation-Desktopprozesse von Update-Helfern und fremden Anwendungen.
+- Der Windows-Integrationstest verwendet den veröffentlichten Beta-11-Update-Helfer mit einem fremden Listener auf dem bisherigen Port.
+
 # QuestRotation – 2.4.0-beta.14 · TCP-Neustart (Testfassung)
 
 - Windows kann beendete TCP-Verbindungen vorübergehend im TIME_WAIT-Zustand halten. Die Desktop-Oberfläche nutzt dann automatisch einen freien exklusiven Loopback-Port. Keine Registry-Änderung, keine erzwungene Portwiederverwendung.

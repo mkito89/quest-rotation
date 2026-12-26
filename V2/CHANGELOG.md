@@ -1,3 +1,9 @@
+## 2.4.0-beta.17 – Gaming profile identities
+
+- Five distinctive, accessible dark rotation themes: lime Balanced, ice-blue Chill, warm orange Competitive, violet Adventure and gold Random.
+- History and recent sessions show the profile name, symbol and matching color; new sessions snapshot the actual selected profile and CSV export includes it.
+- Selecting a new profile previews its color immediately, while started sessions and their challenge replacements keep the original style. Older saves without a recorded profile remain neutral. No XP or history changes.
+
 ## 2.4.0-beta.16 – cross-platform search preview
 
 - One Add game dialog with existing local imports; automatic cover matching replaces the manual refresh button.
@@ -171,6 +177,7 @@ Unified **QuestRotation** branding in the app, window title and Windows product 
 
 ## English
 Start multiple rotations on the same day. Archive completed sessions to retain points and history, archive and immediately start another, or confirm deletion to remove that session and its XP. A manually closed session remains closed across restarts. History shows session times; CSV includes session identifiers and timestamps. Previous V2 saves remain compatible.
+
 
 
 

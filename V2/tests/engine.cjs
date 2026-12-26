@@ -86,7 +86,7 @@ console.log('PASS: Next time, locked/started/paused tasks, persistent status, un
   typeLabel:()=>'',difficulty:()=>'',sourceLink:()=>new Element('span'),cover:()=>new Element('div'),
   empty:()=>new Element('div'),save:()=>{},render:()=>redraw(),sound:()=>{},notify:m=>notices.push(m),swap:()=>{},
   document:{createElement:()=>({getContext:()=>({fillRect(){},fillText(v){textDrawn.push(v)},measureText(v){return {width:v.length}}}),toBlob:fn=>fn({})})},download:()=>{}};
- vm.createContext(env);vm.runInContext(src.slice(src.indexOf('function renderToday(){'),src.indexOf('function swap(p,i,kind)'))+'\n'+src.slice(src.indexOf('function share(p){'),src.indexOf('function lastComplete()'))+'\nthis.redraw=renderToday;this.shareTest=share;',env);redraw=env.redraw;
+ vm.createContext(env);vm.runInContext(src.slice(src.indexOf('const profileVisuals='),src.indexOf('function swap(p,i,kind)'))+'\n'+src.slice(src.indexOf('function share(p){'),src.indexOf('function lastComplete()'))+'\nthis.redraw=renderToday;this.shareTest=share;',env);redraw=env.redraw;
  redraw();let tree=$('quests').walk(),main=tree.find(x=>x.className==='quest-main'),options=tree.find(x=>x.className==='quest-options');
  assert.equal(options.open,false);assert.equal(main.children[0].dataset.steamLaunch,'730');assert.equal(main.children[0].textContent,'▶ Spiel starten');
  assert.deepEqual(main.children[1].children.map(x=>x.textContent),['✓ Erledigt','Nächstes Mal']);
@@ -97,3 +97,4 @@ console.log('PASS: Next time, locked/started/paused tasks, persistent status, un
  ui.settings.language='en';redraw();assert($('quests').walk().some(x=>x.textContent==='Next time'));assert($('quests').walk().some(x=>x.textContent==='▶ Launch game'));assert($('quests').walk().some(x=>x.textContent==='More options'));
  console.log('PASS: collapsed optional controls, primary outcomes, Steam launch, expansion continuity, localized labels and current result-image URL');
 }
+

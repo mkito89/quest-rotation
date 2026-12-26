@@ -28,6 +28,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/platforms.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/profile-identity.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/game-search.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/challenges.cjs
@@ -160,6 +162,7 @@ jobs:
           else
             gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "QuestRotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
           fi
+
 
 
 

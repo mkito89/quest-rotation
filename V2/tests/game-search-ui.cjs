@@ -57,7 +57,39 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  await page.locator('#game-name').fill('unavailable');
  await page.locator('#search-status').filter({hasText:'Online-Spielsuche nicht verfügbar'}).waitFor();
  assert.equal(await page.locator('#add-submit').innerText(),'Manuell hinzufügen');
+ // Profile styling must react immediately; a session's history must retain the actual generated profile.
+ await page.locator('[data-close="add-dialog"]').click();
+ await page.locator('nav button[data-view="today"]').click();
+ const hero=page.locator('#rotation-hero'),colors=new Set();
+ for(const profile of ['balanced','chill','competitive','adventure','random']){
+  await page.locator('#game-profile').selectOption(profile);
+  assert.equal(await hero.getAttribute('data-profile'),profile);
+  colors.add(await hero.evaluate(e=>getComputedStyle(e).getPropertyValue('--profile-accent').trim()));
+ }
+ assert.equal(colors.size,5);
+ await page.locator('#game-profile').selectOption('chill');
+ assert.ok(await page.locator('#hero-profile-context').innerText().then(x=>x.includes('Balanced')&&x.includes('Chill')));
+ await page.locator('#generate').click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.plans.some(p=>!p.archived&&p.profile==='chill'));
+ assert.equal(await page.locator('#hero-profile-context').isVisible(),false);
+ await page.locator('#quests .quest-outcomes button').filter({hasText:'Erledigt'}).first().click();
+ await page.locator('#game-profile').selectOption('competitive');
+ assert.equal(await hero.getAttribute('data-profile'),'competitive');
+ assert.ok(await page.locator('#hero-profile-context').innerText().then(x=>x.includes('Chill')&&x.includes('Competitive')));
+ await page.locator('nav button[data-view="history"]').click();
+ const history=page.locator('.history-row[data-profile="chill"]');
+ await history.waitFor({state:'visible'});assert.ok((await history.innerText()).includes('Chill'));
+ assert.equal(await page.locator('.history-row[data-profile="competitive"]').count(),0);
+ await page.locator('nav button[data-view="today"]').click();
+ while(await page.locator('#quests .quest-outcomes button').filter({hasText:'Nächstes Mal'}).count())
+  await page.locator('#quests .quest-outcomes button').filter({hasText:'Nächstes Mal'}).first().click();
+ await page.locator('#generate').click();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.plans.some(p=>p.archived&&p.profile==='chill')&&JSON.parse(localStorage.getItem('qr-v2-backup')).data.plans.some(p=>!p.archived&&p.profile==='competitive'));
+ await page.locator('nav button[data-view="history"]').click();
+ await page.locator('.history-row[data-profile="chill"]').waitFor({state:'visible'});
+ console.log('PASS: five profile color themes, immediate selection preview, immutable history profile and next-session behavior');
  assert.deepEqual(errors,[]);
  console.log('PASS: real Chromium UI with mocked API; cover preview, titles/year/platform, Nintendo save without launch URI, unified import, unavailable search fallback');
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exit(1)});
+

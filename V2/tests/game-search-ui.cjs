@@ -3,7 +3,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  try{
  const page=await browser.newPage({viewport:{width:1250,height:800}}),errors=[];
- page.on('pageerror',e=>errors.push(e.message));
+ page.on('pageerror',e=>{errors.push(e.message);console.error('UI error:',e.message)});
  let saved=null,searches=[];
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMILTcGAAIkAQBvR3dNAAAAAElFTkSuQmCC','base64');
  await page.route('http://127.0.0.1:32123/**',async route=>{
@@ -24,6 +24,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
   return route.fulfill({path:filename});
  });
  await page.goto('http://127.0.0.1:32123/');
+ await page.waitForFunction(()=>typeof document.getElementById('add-game')?.onclick==='function'&&typeof document.querySelector('nav button[data-view=games]')?.onclick==='function');
  await page.locator('nav button[data-view="games"]').click();
  await page.locator('#add-game').click();
  assert.equal(await page.locator('#importSteam').isVisible(),true);

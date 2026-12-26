@@ -3,6 +3,7 @@ using System;
 using System.IO;
 using System.Net;
 using System.Net.Sockets;
+using System.Net.NetworkInformation;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Reflection;
@@ -16,7 +17,13 @@ using System.Web.Script.Serialization;
 internal static partial class QuestRotation
 {
     const int Port = 49165;
-    const string Host = "127.0.0.1:49165";
+    const string PreferredHost = "127.0.0.1:49165";
+    static string Host = PreferredHost;
+    const string InstanceMutexName = @"Local\QuestRotation.Desktop.Instance";
+    static readonly object ListenerLock=new object();
+    static TcpListener aliasServer;
+    static volatile bool preferredAvailable;
+    static bool listenersClosed;
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     static readonly string Data = Path.Combine(Local,"QuestRotation","Data");
     // Compatibility lookup only; no new files are written to the previous product path.
@@ -72,7 +79,18 @@ internal static partial class QuestRotation
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             if(UpdateInProgress()){MessageBox.Show("QuestRotation wird gerade aktualisiert. Bitte warte einen Moment.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
-            Run();
+            using(var instanceMutex=new Mutex(false,InstanceMutexName)){
+                bool owned=false;
+                try{
+                    try{owned=instanceMutex.WaitOne(0);}catch(AbandonedMutexException){owned=true;}
+                    if(!owned){
+                        if(updateReadyId!=null)throw new IOException("Another QuestRotation instance is still running.");
+                        if(!ActivateCurrentInstance())MessageBox.Show("QuestRotation wird bereits gestartet oder beendet. Bitte warte einen Moment.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Information);
+                        return;
+                    }
+                    Run();
+                }finally{if(owned)instanceMutex.ReleaseMutex();}
+            }
             Environment.Exit(0);
         } catch(Exception e) {
             // During an update the worker owns recovery. A modal startup error would keep
@@ -95,11 +113,15 @@ internal static partial class QuestRotation
     }
     static void ReleaseServer()
     {
-        var server=Interlocked.Exchange(ref shutdownServer,null);
-        if(server==null)return;
-        // Delete the instance marker while our listener still owns the port.
-        try{if(shutdownInstance!=null)File.Delete(shutdownInstance);}catch{}
-        try{server.Stop();}catch{}
+        lock(ListenerLock){
+            listenersClosed=true;
+            preferredAvailable=false;
+            // Delete instance markers before releasing the listeners and instance mutex.
+            try{if(shutdownInstance!=null){File.Delete(shutdownInstance);File.Delete(shutdownInstance+".port");}}catch{}
+            try{if(shutdownServer!=null)shutdownServer.Stop();}catch{}
+            try{if(aliasServer!=null)aliasServer.Stop();}catch{}
+            shutdownServer=null;aliasServer=null;
+        }
     }
     internal static void BeginNativeShutdown()
     {
@@ -115,58 +137,106 @@ internal static partial class QuestRotation
         activeWindow=null;
         // Keep the port reserved until disposal completes; a new instance cannot race pending disk writes.
     }
-    static bool Existing(string instance)
+    static bool Existing(string instance,int port)
     {
         try {
             string existing=File.ReadAllText(instance).Trim();if(!Regex.IsMatch(existing,"^[a-f0-9]{64}$"))return false;
-            HttpWebRequest r=(HttpWebRequest)WebRequest.Create("http://"+Host+"/api/activate");r.Method="POST";r.ContentLength=0;r.Timeout=1500;r.Proxy=null;
-            r.CookieContainer=new CookieContainer();r.CookieContainer.Add(new Uri("http://"+Host),new Cookie("qr_session",existing));
+            string host="127.0.0.1:"+port;
+            HttpWebRequest r=(HttpWebRequest)WebRequest.Create("http://"+host+"/api/activate");r.Method="POST";r.ContentLength=0;r.Timeout=1500;r.Proxy=null;
+            r.AllowAutoRedirect=false;
+            r.CookieContainer=new CookieContainer();r.CookieContainer.Add(new Uri("http://"+host),new Cookie("qr_session",existing));
             using(HttpWebResponse response=(HttpWebResponse)r.GetResponse())if(response.StatusCode!=HttpStatusCode.NoContent)return false;
             return true;
         }catch{return false;}
     }
-    // Keep the established loopback URL (including OBS) and never force port reuse or
-    // terminate another process. A prior listener can take a moment to release its socket.
-    static TcpListener StartLocalListener(int port,int waitMs,Func<bool> activateExisting)
+    static bool ActivateCurrentInstance()
     {
-        var elapsed=Stopwatch.StartNew();
-        while(true){
-            var server=new TcpListener(IPAddress.Loopback,port);
-            try{server.Start();return server;}
-            catch(SocketException ex){
-                server.Stop();
-                if(ex.SocketErrorCode!=SocketError.AddressAlreadyInUse&&ex.SocketErrorCode!=SocketError.AccessDenied)throw;
-                if(activateExisting!=null&&activateExisting())return null;
-                if(elapsed.ElapsedMilliseconds>=waitMs)throw new IOException("QuestRotation kann nicht starten, da der lokale Port "+port+" weiterhin belegt ist. Bitte schließe die bisherige QuestRotation-Version oder die andere Anwendung und starte erneut.",ex);
-                Thread.Sleep(250);
-            }
+        string instance=Path.Combine(Data,"instance.txt");
+        int port;
+        try{if(Int32.TryParse(File.ReadAllText(instance+".port"),out port)&&port>0&&port<=65535&&Existing(instance,port))return true;}catch{}
+        return Existing(instance,Port);
+    }
+    // Never force SO_REUSEADDR: reserve an exclusive loopback endpoint, or let Windows
+    // assign a free port. TIME_WAIT sockets cannot prevent the desktop UI from starting.
+    static TcpListener TryBindLocal(int port)
+    {
+        var server=new TcpListener(IPAddress.Loopback,port);
+        try{server.ExclusiveAddressUse=true;server.Start();return server;}
+        catch(SocketException ex){
+            server.Stop();
+            if(ex.SocketErrorCode==SocketError.AddressAlreadyInUse||ex.SocketErrorCode==SocketError.AccessDenied)return null;
+            throw;
         }
+    }
+    static bool HasLiveListener(int port)
+    {
+        // Fail closed on enumeration failure: an old version does not know our mutex.
+        try{return IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(e=>e.Port==port);}
+        catch{return true;}
+    }
+    static TcpListener OpenDesktopListener(int preferred,Func<bool> activateLegacy)
+    {
+        var server=TryBindLocal(preferred);
+        if(server!=null)return server;
+        // Detect an actual legacy listener before changing ports. TIME_WAIT entries
+        // are not listeners. Do not start a parallel UI over the same disk profile.
+        if(HasLiveListener(preferred)){
+            if(activateLegacy!=null&&activateLegacy())return null;
+            server=TryBindLocal(preferred);
+            if(server!=null)return server;
+            if(HasLiveListener(preferred))throw new IOException("Der lokale Port "+preferred+" wird noch von einer laufenden Anwendung verwendet. Bitte schließe die bisherige QuestRotation-Version und starte erneut.");
+        }
+        server=TryBindLocal(0);
+        if(server==null)throw new IOException("Kein freier lokaler Port verfügbar.");
+        return server;
+    }
+    static void StartAccepting(TcpListener server,bool alias)
+    {
+        new Thread(()=>{
+            try{while(true){TcpClient client=server.AcceptTcpClient();ThreadPool.QueueUserWorkItem(_=>Handle(client,alias));}}
+            catch(SocketException){}catch(ObjectDisposedException){}
+        }){IsBackground=true,Name=alias?"QuestRotation OBS listener":"QuestRotation desktop listener"}.Start();
+    }
+    static void RecoverPreferredPort()
+    {
+        // OBS links keep their original address once Windows releases the old sockets.
+        // The temporary desktop listener remains open for its existing WebView origin.
+        new Thread(()=>{
+            while(!shuttingDown){
+                try{
+                    lock(ListenerLock){
+                        if(listenersClosed||shuttingDown)return;
+                        var listener=TryBindLocal(Port);
+                        if(listener!=null){
+                            aliasServer=listener;StartAccepting(listener,true);preferredAvailable=true;return;
+                        }
+                    }
+                }catch(Exception e){Debug.WriteLine(e);}
+                Thread.Sleep(1000);
+            }
+        }){IsBackground=true,Name="QuestRotation preferred port recovery"}.Start();
     }
     static void Run()
     {
         string instance=Path.Combine(Data,"instance.txt");
-        // A newly installed EXE must actually start, not activate a stale older instance.
-        Func<bool> activate=updateReadyId==null?(Func<bool>)(()=>Existing(instance)):null;
-        TcpListener server=StartLocalListener(Port,updateReadyId==null?5000:20000,activate);
+        Func<bool> activate=updateReadyId==null?(Func<bool>)(()=>Existing(instance,Port)):null;
+        TcpListener server=OpenDesktopListener(Port,activate);
         if(server==null)return;
         shutdownServer=server;
+        int actualPort=((IPEndPoint)server.LocalEndpoint).Port;
+        Host="127.0.0.1:"+actualPort;
+        preferredAvailable=actualPort==Port;
         try {
         if(!QuestRotationWindow.CheckRuntime())return;
         try{MigrateProfile(PreviousData,Data);}catch(Exception e){throw new IOException("Der bisherige Spielstand konnte nicht verschoben werden. Bitte schließe alle älteren QuestRotation-Fenster und starte erneut. Deine Daten werden nicht überschrieben.\n"+e.Message,e);}
         shutdownInstance=instance;
         byte[] rnd=new byte[32];using(var gen=new System.Security.Cryptography.RNGCryptoServiceProvider())gen.GetBytes(rnd);
         token=BitConverter.ToString(rnd).Replace("-","").ToLowerInvariant();File.WriteAllText(instance,token,Utf8);
+        File.WriteAllText(instance+".port",actualPort.ToString(System.Globalization.CultureInfo.InvariantCulture),Utf8);
         ServicePointManager.DefaultConnectionLimit=12;
         ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
-            var listener = new Thread(() => {
-                try {
-                    while(true) {
-                        TcpClient client = server.AcceptTcpClient();
-                        ThreadPool.QueueUserWorkItem(Handle,client);
-                    }
-                } catch(SocketException) {} catch(ObjectDisposedException) {}
-            }) { IsBackground = true };
-            listener.Start();
+            StartAccepting(server,false);
+            if(!preferredAvailable)RecoverPreferredPort();
             string url = "http://"+Host+"/?token="+token;
             using(var window = new QuestRotationWindow(url, Data)) {
                 activeWindow = window;
@@ -203,16 +273,18 @@ internal static partial class QuestRotation
         byte[] h=Encoding.ASCII.GetBytes(head);s.Write(h,0,h.Length);if(body.Length>0)s.Write(body,0,body.Length);s.Flush();
     }
     static void Text(Stream s,int code,string text){Reply(s,code,"text/plain; charset=utf-8",Utf8.GetBytes(text),"");}
-    static void Handle(object item)
+    static void Handle(TcpClient client,bool alias)
     {
-        using(TcpClient client=(TcpClient)item) {
+        string expectedHost=alias?PreferredHost:Host;
+        using(client) {
             client.ReceiveTimeout=10000;client.SendTimeout=15000;
             using(NetworkStream stream=client.GetStream())try {
-                Request r=Parse(stream);if(Header(r,"Host")!=Host){Text(stream,403,"Invalid host");return;}
-                if(r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
+                Request r=Parse(stream);if(Header(r,"Host")!=expectedHost){Text(stream,403,"Invalid host");return;}
+                if(alias&&!r.Path.StartsWith("/obs/",StringComparison.Ordinal)&&r.Path!="/api/activate"){Text(stream,404,"OBS listener only");return;}
+                if(!alias&&r.Method=="GET"&&r.Path=="/"&&r.Query=="token="+token){Reply(stream,303,"text/plain",new byte[0],"Set-Cookie: qr_session="+token+"; Path=/; HttpOnly; SameSite=Strict\r\nLocation: /\r\n");return;}
                 if(ObsRead(stream,r))return;
                 if(!Authorized(r)){Text(stream,403,"Bitte starte QuestRotation ueber die Verknuepfung.");return;}
-                if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+Host)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
+                if(r.Method=="POST"&&((Header(r,"Origin")!=""&&Header(r,"Origin")!="http://"+expectedHost)||Header(r,"Sec-Fetch-Site")=="cross-site")){Text(stream,403,"Invalid origin");return;}
                 if(shuttingDown){Text(stream,503,"QuestRotation is closing");return;}
                 if(r.Path=="/api/activate"&&r.Method=="POST"){
                     var window=activeWindow;
@@ -307,16 +379,36 @@ internal static partial class QuestRotation
             if(!Directory.Exists(old)||File.ReadAllText(Path.Combine(next,"state.json"),Utf8)!=Utf8.GetString(final))return 6;
             string fresh=Path.Combine(dir,"fresh","Data");MigrateProfile(Path.Combine(dir,"missing"),fresh);
             if(!Directory.Exists(fresh))return 7;
-            // Exercise a delayed listener handover and a persistently occupied port on Windows.
-            var blocker=new TcpListener(IPAddress.Loopback,0);blocker.Server.ExclusiveAddressUse=true;blocker.Start();
+            // Real connections: actively close the server side so TCP can enter TIME_WAIT.
+            // Simulate the old port also being held by a live listener; do not steal it.
+            var blocker=TryBindLocal(0);
             int testPort=((IPEndPoint)blocker.LocalEndpoint).Port;
             try{
-                if(StartLocalListener(testPort,0,()=>true)!=null)return 8;
-                try{var unexpected=StartLocalListener(testPort,250,null);unexpected.Stop();return 9;}catch(IOException){}
-                var release=new Thread(()=>{Thread.Sleep(750);blocker.Stop();}){IsBackground=true};release.Start();
-                try{var replacement=StartLocalListener(testPort,5000,null);replacement.Stop();}
-                finally{release.Join();}
+                if(OpenDesktopListener(testPort,()=>true)!=null)return 8;
+                try{var unexpected=OpenDesktopListener(testPort,null);unexpected.Stop();return 9;}catch(IOException){}
+                using(var peer=new TcpClient(AddressFamily.InterNetwork)){
+                    peer.Connect(IPAddress.Loopback,testPort);
+                    using(var accepted=blocker.AcceptTcpClient()){
+                        accepted.Client.Shutdown(SocketShutdown.Send);
+                        if(peer.GetStream().ReadByte()!=-1)return 10;
+                        peer.Client.Shutdown(SocketShutdown.Send);
+                        if(accepted.GetStream().ReadByte()!=-1)return 11;
+                    }
+                }
+                blocker.Stop();
+                var replacement=OpenDesktopListener(testPort,null);
+                try{if(replacement==null||((IPEndPoint)replacement.LocalEndpoint).Port<=0)return 12;}
+                finally{if(replacement!=null)replacement.Stop();}
             }finally{blocker.Stop();}
+            // Deterministic fallback branch: port is neither a live listener nor bindable.
+            // An exclusive bound socket without Listen() represents this condition.
+            using(var bound=new Socket(AddressFamily.InterNetwork,SocketType.Stream,ProtocolType.Tcp)){
+                bound.ExclusiveAddressUse=true;bound.Bind(new IPEndPoint(IPAddress.Loopback,0));
+                int occupied=((IPEndPoint)bound.LocalEndPoint).Port;
+                var fallback=OpenDesktopListener(occupied,null);
+                try{if(fallback==null||((IPEndPoint)fallback.LocalEndpoint).Port==occupied)return 13;}
+                finally{if(fallback!=null)fallback.Stop();}
+            }
             return 0;
         }catch{return 5;}finally{try{Directory.Delete(dir,true);}catch{}}
     }
@@ -363,4 +455,5 @@ internal static partial class QuestRotation
         }catch{Text(stream,502,"Quelle nicht erreichbar");}
     }
 }
+
 

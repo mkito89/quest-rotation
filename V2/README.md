@@ -1,10 +1,10 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.11`. The current beta is deliberately isolated from the public 1.4 beta:
+Version: `2.4.0-beta.14`. The current beta is deliberately isolated from the public 1.4 beta:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
-- Local port: 49165. Data: `%LOCALAPPDATA%\QuestRotation\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
+- Preferred local port: 49165. If Windows is holding closed connections in TIME_WAIT, the desktop UI uses an exclusive OS-assigned loopback port and restores the original OBS address in the background. Temporary OBS links apply only to that app session. Do not run older copies in parallel. Data: `%LOCALAPPDATA%\QuestRotation\Data`. The original beta database is only read when the user explicitly selects **Beta-Daten übernehmen** in Settings.
 - Existing beta data is copied into an empty preview profile, including old points, dates, completed tasks and game IDs. JSON backup import/export also works. Import never overwrites the beta.
 - No login, no real-money rewards. XP are reversible if you undo a challenge.
 - QuestRotation uses a native Windows window with its own icon and Microsoft Edge WebView2 Runtime. No browser fallback. If the runtime is missing, the app offers the official Microsoft download page; startup failures produce an explicit error and exit. Extract the entire ZIP before starting.
@@ -123,3 +123,4 @@ No new feature expansion is planned for the near term. V1 stays available as a s
 ## Integrated GitHub updates
 
 From beta.11, the unpackaged Windows build shows **Update now** when a newer GitHub release has both an uploaded ZIP and its matching SHA-256 file. Only an explicit click starts the download. The local host checks the fixed release source, size, hash, package identity and x64 executable; it backs up the user state and application files, then a separate copy of the running executable installs the verified package after graceful shutdown. The updated UI must confirm startup. Only recognized application files are replaced, no elevation is requested, and user data is not part of the update archive. A failed replacement or confirmed failed startup attempts recovery; if Windows keeps files locked or recovery fails, the previous files and state backup remain in `%LOCALAPPDATA%/QuestRotation/UpdateWork/<job>`. Do not delete the recovery folder until the updated app is working. There is also a manual ZIP download. This is integrity verification over HTTPS, not Authenticode signing. Packaged Store installations use Store updates instead; the runtime detects package identity and disables this route. One last manual update is necessary from beta.10 or earlier.
+

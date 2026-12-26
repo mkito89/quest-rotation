@@ -106,6 +106,12 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "WebView2 smoke test failed: $($p.ExitCode)" }
           Write-Host "Verified x64 EXE, x64 loader, version metadata, update comparison and rendered version in WebView2 from extracted ZIP."
 
+      - name: End-to-end beta.11 update with unavailable previous TCP port
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $v = (Get-Content V2/VERSION -Raw).Trim()
+          V2/tests/update-handover.ps1 -Zip (Resolve-Path "QuestRotation-Windows-$v.zip").Path -Version $v
       - uses: actions/upload-artifact@v4
         with:
           name: QuestRotation-Beta
@@ -136,4 +142,5 @@ jobs:
           else
             gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "QuestRotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
           fi
+
 

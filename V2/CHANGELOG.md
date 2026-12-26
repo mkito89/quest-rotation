@@ -1,3 +1,9 @@
+# QuestRotation – 2.4.0-beta.14 · TCP-Neustart (Testfassung)
+
+- Windows kann beendete TCP-Verbindungen vorübergehend im TIME_WAIT-Zustand halten. Die Desktop-Oberfläche nutzt dann automatisch einen freien exklusiven Loopback-Port. Keine Registry-Änderung, keine erzwungene Portwiederverwendung.
+- Ein Instanz-Mutex schützt vor parallelen neuen App-Instanzen. Der ursprüngliche Port wird im Hintergrund wieder für OBS und authentifizierte Fensteraktivierung reserviert; OBS zeigt bis dahin einen vorübergehenden Link.
+- Spielstand, Katalog und Update-Sicherungen bleiben unverändert.
+
 # QuestRotation – 2.4.0-beta.13 · Neustart-Hotfix (Testfassung)
 
 - Wartet bei einem vorübergehend belegten lokalen Port auf dessen Freigabe, insbesondere nach In-App-Updates. Keine erzwungene Portfreigabe, kein Beenden fremder Anwendungen.
@@ -151,5 +157,6 @@ Unified **QuestRotation** branding in the app, window title and Windows product 
 
 ## English
 Start multiple rotations on the same day. Archive completed sessions to retain points and history, archive and immediately start another, or confirm deletion to remove that session and its XP. A manually closed session remains closed across restarts. History shows session times; CSV includes session identifiers and timestamps. Previous V2 saves remain compatible.
+
 
 

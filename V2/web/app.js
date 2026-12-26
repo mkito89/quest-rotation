@@ -123,11 +123,12 @@ function renderPoll(){const p=plan(),slot=$('poll-slot'),game=$('poll-game'),old
  $('poll-apply').disabled=!slot.options.length||!game.options.length;$('poll-copy').disabled=$('poll-apply').disabled;
 }
 function renderStream(){$('stream-enabled').checked=s.settings.stream;$('stream-enabled').disabled=window.questDesktop.localOnly;$('obs-copy').disabled=!$('obs-url').value||!s.settings.stream;$('stream-share').disabled=!lastComplete();renderPoll()}
-let obsSent='',obsQueue=Promise.resolve();
+let obsSent='',obsQueue=Promise.resolve(),obsTemporary=false;
 function publishObs(){
- if(window.questDesktop.localOnly)return;const p=plan(),payload={enabled:s.settings.stream,summary:p?E.count(p)+' '+t('erledigt','done')+' · '+nf(E.resolved(p)?p.reward:E.earned(p))+' XP':t('Keine aktive Rotation','No active rotation'),rows:p?.quests.map(q=>({game:q.name,title:q.title,done:q.done,nextTime:!!q.nextTime,nextTimeLabel:t('Nächstes Mal','Next time')}))||[]};const sig=JSON.stringify(payload);if(sig===obsSent)return;obsSent=sig;
- obsQueue=obsQueue.catch(()=>{}).then(async()=>{const r=await fetch('/api/obs',{method:'POST',headers:{'Content-Type':'application/json'},body:sig});if(!r.ok)throw Error();if(payload.enabled){const j=await r.json();if(s.settings.stream){$('obs-url').value=j.url;$('obs-copy').disabled=false;$('obs-status').textContent=t('Lokale Quelle bereit','Local source ready')}}else{$('obs-url').value='';$('obs-copy').disabled=true;$('obs-status').textContent=''}}).catch(()=>{obsSent='';$('obs-status').textContent=t('OBS-Quelle nicht erreichbar','OBS source unavailable')})
+ if(window.questDesktop.localOnly)return;const p=plan(),payload={enabled:s.settings.stream,summary:p?E.count(p)+' '+t('erledigt','done')+' · '+nf(E.resolved(p)?p.reward:E.earned(p))+' XP':t('Keine aktive Rotation','No active rotation'),rows:p?.quests.map(q=>({game:q.name,title:q.title,done:q.done,nextTime:!!q.nextTime,nextTimeLabel:t('Nächstes Mal','Next time')}))||[]};const sig=JSON.stringify(payload);if(sig===obsSent&&!obsTemporary)return;obsSent=sig;
+ obsQueue=obsQueue.catch(()=>{}).then(async()=>{const r=await fetch('/api/obs',{method:'POST',headers:{'Content-Type':'application/json'},body:sig});if(!r.ok)throw Error();if(payload.enabled){const j=await r.json();if(s.settings.stream){$('obs-url').value=j.url;$('obs-copy').disabled=false;obsTemporary=!!j.temporary;$('obs-status').textContent=obsTemporary?t('Vorübergehender Link – bisherige OBS-Quelle wird wiederhergestellt.','Temporary link – restoring the original OBS source.'):t('Lokale Quelle bereit','Local source ready')}}else{obsTemporary=false;$('obs-url').value='';$('obs-copy').disabled=true;$('obs-status').textContent=''}}).catch(()=>{obsSent='';$('obs-status').textContent=t('OBS-Quelle nicht erreichbar','OBS source unavailable')})
 }
+setInterval(()=>{if(obsTemporary&&s.settings.stream)publishObs()},10000);
 async function copyField(input){try{await navigator.clipboard.writeText(input.value);notify(t('Kopiert','Copied'))}catch{input.hidden=false;input.focus();input.select();notify(t('Text markieren und Strg+C drücken.','Select the text and press Ctrl+C.'))}}
 function catalogState(){const x=$('catalog-status');if(x)x.textContent=t('Katalogrevision ','Catalog revision ')+catalog.revision+' · '+({local:t('lokal verfügbar','available offline'),checking:t('prüfe…','checking…'),current:t('aktuell','current'),updated:t('aktualisiert','updated'),failed:t('Offline-Katalog bleibt aktiv','offline catalog retained')})[catalogStatus];const b=$('check-catalog');if(b)b.disabled=catalogLoading||!canOnline()}
 async function syncCatalog(manual=false){
@@ -236,4 +237,5 @@ let lastDay=E.day();setInterval(()=>{if(E.day()!==lastDay){lastDay=E.day();E.aut
 window.addEventListener('online',()=>{syncCatalog();refresh();render();checkUpdate()});window.addEventListener('offline',()=>{catalogState()});E.refreshPool(s,catalog);if(!plan()&&E.eligible(s).length)E.autoGenerate(s);
 save();render();const chart=document.createElement('script');chart.src='charts.js';document.head.append(chart);syncCatalog();refresh();checkUpdate();
 })();
+
 

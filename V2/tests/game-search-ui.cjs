@@ -87,6 +87,15 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.plans.some(p=>p.archived&&p.profile==='chill')&&JSON.parse(localStorage.getItem('qr-v2-backup')).data.plans.some(p=>!p.archived&&p.profile==='competitive'));
  await page.locator('nav button[data-view="history"]').click();
  await page.locator('.history-row[data-profile="chill"]').waitFor({state:'visible'});
+ // Result images use the actual shared app logo rather than a substitute glyph.
+ await page.evaluate(()=>{window.qrLogoDrawn=false;const original=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(img,...args){if(img instanceof HTMLImageElement&&img.classList.contains('logo'))window.qrLogoDrawn=true;return original.call(this,img,...args)}});
+ const downloadPromise=page.waitForEvent('download');
+ await page.locator('.history-row[data-profile="chill"] button').filter({hasText:'Ergebnisbild speichern'}).click();
+ const imageDownload=await downloadPromise;
+ assert.ok(/^QuestRotation-result-.*\.png$/.test(imageDownload.suggestedFilename()));
+ assert.equal(await page.evaluate(()=>window.qrLogoDrawn),true);
+ assert.equal(fs.readFileSync(await imageDownload.path()).subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+ console.log('PASS: result PNG uses the common QuestRotation icon');
  console.log('PASS: five profile color themes, immediate selection preview, immutable history profile and next-session behavior');
  // The regular WebView scrollbar is still functional, but uses the small rounded thumb without buttons.
  await page.locator('nav button[data-view="today"]').click();

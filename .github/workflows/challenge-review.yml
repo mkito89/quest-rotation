@@ -1,0 +1,35 @@
+name: Challenge logic review
+on:
+  pull_request:
+    branches: [develop/v2]
+    paths: ['V2/**', 'integrations/igdb/**', '.github/workflows/challenge-review.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate selection, persistence, search and metadata
+        shell: pwsh
+        run: |
+          Get-ChildItem V2/web/*.js | ForEach-Object {
+            node --check $_.FullName
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          foreach ($test in @('challenges','engine','game-search','platforms','profile-identity','shutdown','updater')) {
+            node "V2/tests/$test.cjs"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          node integrations/igdb/test.mjs
+      - name: Exercise title matching and genre selection in Chromium
+        shell: pwsh
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/game-search-ui.cjs

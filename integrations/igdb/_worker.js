@@ -12,6 +12,7 @@ export function normalizeGames(rows,query=""){
   igdbId:String(g.id),name:g.name.trim().slice(0,160),
   year:Number.isFinite(g.first_release_date)?new Date(g.first_release_date*1000).getUTCFullYear():null,
   platforms:(Array.isArray(g.platforms)?g.platforms:[]).map(p=>typeof p?.name==='string'?p.name.slice(0,80):'').filter(Boolean).slice(0,20),
+  genres:(Array.isArray(g.genres)?g.genres:[]).map(x=>typeof x?.name==='string'?x.name.slice(0,80):'').filter(Boolean).slice(0,20),
   coverId:restricted(g.name)?'':imageId(g.cover?.image_id)
  }));
 }
@@ -35,7 +36,7 @@ export default {async fetch(request,env,ctx){
  // No APICalypse syntax from the user; remove delimiters and escape quoted strings.
  const safe=q.replace(/["\\;{}]/g,' ').replace(/\s+/g,' ').trim();
  if(safe.length<2)return json({error:'Invalid search'},400);
- const cacheKey=new Request(url.origin+'/api/game-search?q='+encodeURIComponent(safe.toLowerCase())+'&revision=2');
+ const cacheKey=new Request(url.origin+'/api/game-search?q='+encodeURIComponent(safe.toLowerCase())+'&revision=3');
  try{
   const cache=globalThis.caches?.default;
   const cached=cache&&await cache.match(cacheKey);if(cached)return cached;
@@ -43,7 +44,7 @@ export default {async fetch(request,env,ctx){
   const scheduled=Math.max(Date.now(),nextRequest);if(scheduled-Date.now()>1500)return json({error:'Search busy'},429);
   nextRequest=scheduled+300;await new Promise(r=>setTimeout(r,Math.max(0,scheduled-Date.now())));
   const bearer=await auth(env);
-  const r=await fetch('https://api.igdb.com/v4/games',{method:'POST',headers:{'Client-ID':env.IGDB_CLIENT_ID,Authorization:'Bearer '+bearer,'Content-Type':'text/plain'},body:'search "'+safe+'"; fields name,cover.image_id,platforms.name,first_release_date,total_rating_count; limit 100;',redirect:'error',signal:AbortSignal.timeout(7000)});
+  const r=await fetch('https://api.igdb.com/v4/games',{method:'POST',headers:{'Client-ID':env.IGDB_CLIENT_ID,Authorization:'Bearer '+bearer,'Content-Type':'text/plain'},body:'search "'+safe+'"; fields name,cover.image_id,platforms.name,genres.name,first_release_date,total_rating_count; limit 100;',redirect:'error',signal:AbortSignal.timeout(7000)});
   if(r.status===401){token=null;tokenUntil=0;}if(!r.ok)return json({error:'Search unavailable'},503);
   const result=json({games:normalizeGames(await r.json(),safe)},200,'public, max-age=86400');
   if(cache)ctx.waitUntil(cache.put(cacheKey,result.clone()));return result;

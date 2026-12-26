@@ -40,11 +40,8 @@ async function steamGuides(id,fetcher){
  return {provider:'Steam-Guides',ok:/workshop|steamcommunity/i.test(html),items};
  }catch{return {provider:'Steam-Guides',ok:false,items:[]}}
 }
-function detectGenre(p){
- if(!p)return '';let text=p.genres+' '+p.description+' '+p.categories;
- const rules=[['racing',/racing|rally|motorsport|driving game/i],['sports',/football|soccer|sports game/i],['shooter',/first.person shooter|third.person shooter|tactical shooter|shooting game|battle royale|extraction shooter|shooter/i],['card',/deck.build|card game|collectible card|digital card/i],['survival',/survival|crafting|sandbox|base.building/i],['rpg',/role.playing|action rpg|\brpg\b|mmorpg|soulslike/i],['strategy',/strategy|real.time strategy|turn.based strategy|auto.?battler|battle arena/i],['simulation',/simulation|management|city.building/i],['platform',/platformer|platform game|puzzle|metroidvania/i]];
- return rules.find(r=>r[1].test(text))?.[0]||'';
-}
+const catalog=typeof module==='object'?require('./catalog.js'):window.QRCatalog;
+const detectGenre=p=>catalog.detectGenre(p);
 function profileQuests(){return []}
 async function research(game,appId,fetcher=fetch){
  let name=game.trim(),norm=canonical(name),sub=subreddits[norm],terms=aliases[norm]||[norm],search='"'+(gameAliases[normalize(name)]||name)+'" challenge gameplay';

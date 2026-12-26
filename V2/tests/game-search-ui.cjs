@@ -1,13 +1,13 @@
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),assert=require('node:assert/strict');
 (async()=>{
- const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox'],...(process.env.QR_CHROMIUM_PATH?{executablePath:process.env.QR_CHROMIUM_PATH}:{})});
  try{
  const page=await browser.newPage({viewport:{width:1250,height:800}}),errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error('UI error:',e.message)});
  page.on('console',m=>{if(m.type()==='error')console.log('Browser:',m.text())});
  page.on('requestfailed',r=>console.log('Failed request:',r.url(),r.failure()));
  const E=require('../web/engine.js'),initial=E.defaultState();
- E.addGame(initial,{name:'Metroid Prime',platforms:['nintendo'],quests:[{title:'Explore a new place'}]});
+ E.addGame(initial,{name:'Metroid Prime',genre:'shooter',platforms:['nintendo'],quests:[{title:'Explore a new place'}]});
  let saved={savedAt:1,data:initial},searches=[];
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMILTcGAAIkAQBvR3dNAAAAAElFTkSuQmCC','base64');
  await page.route('http://127.0.0.1:32123/**',async route=>{
@@ -20,7 +20,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
    const q=route.request().postDataJSON().q;searches.push(q);
    if(q==='unavailable')return route.fulfill({status:503});
    if(q==='Metroid Prime')return route.fulfill({json:{games:[{name:'Metroid Prime',igdbId:'201',coverId:'co201',year:2002,platforms:['Nintendo GameCube']}]}});
-   return route.fulfill({json:{games:[{name:'The Legend of Zelda: Breath of the Wild',igdbId:'101',coverId:'co123',year:2017,platforms:['Nintendo Switch','Wii U']},{name:'The Legend of Zelda: Tears of the Kingdom',igdbId:'102',coverId:'co124',year:2023,platforms:['Nintendo Switch']}]}})
+   return route.fulfill({json:{games:[{name:'The Legend of Zelda: Breath of the Wild',igdbId:'101',coverId:'co123',year:2017,platforms:['Nintendo Switch','Wii U'],genres:['Adventure']},{name:'The Legend of Zelda: Tears of the Kingdom',igdbId:'102',coverId:'co124',year:2023,platforms:['Nintendo Switch']}]}})
   }
   if(p.startsWith('/api/cover/'))return route.fulfill({body:png,contentType:'image/png'});
   if(p.startsWith('/api/'))return route.fulfill({status:503});
@@ -47,7 +47,7 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  await page.locator('.game-card h3').filter({hasText:'Breath of the Wild'}).waitFor();
  assert.equal(await page.locator('.game-card [data-steam-launch]').count(),0);
  assert.equal(searches.filter(x=>x==='Metroid Prime').length,1);
- await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.games.some(g=>g.igdbId==='101'&&g.coverId==='co123'&&g.platforms.includes('nintendo')));
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.games.some(g=>g.igdbId==='101'&&g.coverId==='co123'&&g.genre==='adventure'&&g.platforms.includes('nintendo')));
  await page.locator('#add-game').click();
  await page.locator('#importSteam').click();
  await page.locator('#platformImportDialog').waitFor({state:'visible'});
@@ -58,7 +58,11 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  await page.locator('#search-status').filter({hasText:'Online-Spielsuche nicht verfügbar'}).waitFor();
  assert.equal(await page.locator('#add-submit').innerText(),'Manuell hinzufügen');
  // Profile styling must react immediately; a session's history must retain the actual generated profile.
- await page.locator('[data-close="add-dialog"]').click();
+ await page.locator('#add-submit').click();
+ await page.locator('.game-card h3').filter({hasText:'unavailable'}).waitFor();
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.games.some(g=>g.name==='unavailable'&&!g.quests.length));
+ await page.getByLabel('Spieltyp für unavailable',{exact:true}).selectOption('racing');
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem('qr-v2-backup')).data.games.some(g=>g.name==='unavailable'&&g.genre==='racing'&&g.quests.length>0&&g.quests.every(q=>q.quality==='genre')));
  await page.locator('nav button[data-view="today"]').click();
  const hero=page.locator('#rotation-hero'),colors=new Set();
  for(const profile of ['balanced','chill','competitive','adventure','random']){

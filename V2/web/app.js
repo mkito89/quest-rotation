@@ -119,13 +119,13 @@ function renderStats(){const st=E.stats(s);$('balance').textContent=nf(st.points
 function renderSettings(){catalogState();updateUi();$('language').value=s.settings.language;$('mode').value=s.settings.mode;$('volume').value=s.settings.volume;$('sound-setting').checked=s.settings.sound;$('online-setting').checked=s.settings.online;$('sound').textContent=s.settings.sound?'♫':'♩';$('sound').setAttribute('aria-pressed',String(s.settings.sound));$('migrate').disabled=s.games.length>0||s.plans.length>0||window.questDesktop.localOnly}
 function render(){translate();renderToday();renderGames();renderHistory();renderStats();renderSettings();renderStream();publishObs()}
 function download(name,content,type){const url=URL.createObjectURL(new Blob([content],{type})),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
-async function share(p){
+function share(p){
  if(!E.resolved(p)){notify(t('Noch keine fertige Session.','No completed session yet.'));return}
  const canvas=document.createElement('canvas'),rows=p.quests.slice(0,10);canvas.width=1080;canvas.height=300+rows.length*82;const ctx=canvas.getContext('2d');
  function fit(value,width){let str=String(value);while(str.length>1&&ctx.measureText(str).width>width)str=str.slice(0,-2)+'…';return str}
  ctx.fillStyle='#10171b';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='#243b2a';ctx.fillRect(0,0,1080,225);
- const logo=document.querySelector('.brand .logo');let logoX=48;
- if(logo){try{await logo.decode();ctx.drawImage(logo,48,25,48,48);logoX=108}catch{}}
+ const logo=document.querySelector?.('.brand .logo');let logoX=48;
+ if(logo?.complete&&logo.naturalWidth){try{ctx.drawImage(logo,48,25,48,48);logoX=108}catch{}}
  ctx.font='bold 34px Segoe UI, sans-serif';ctx.fillStyle='#e9eeed';ctx.fillText('Quest',logoX,60);ctx.fillStyle='#BFFD63';ctx.fillText('Rotation',logoX+ctx.measureText('Quest').width,60);
  ctx.fillStyle='#e9eeed';ctx.font='bold 48px Segoe UI, sans-serif';ctx.fillText(t('Deine Gaming-Session','Your gaming session'),48,128);
  ctx.fillStyle='#b6f578';ctx.font='bold 38px Segoe UI, sans-serif';ctx.fillText('+'+nf(p.reward)+' XP  ·  '+rows.length+' Games',48,190);

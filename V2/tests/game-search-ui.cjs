@@ -88,6 +88,17 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  await page.locator('nav button[data-view="history"]').click();
  await page.locator('.history-row[data-profile="chill"]').waitFor({state:'visible'});
  console.log('PASS: five profile color themes, immediate selection preview, immutable history profile and next-session behavior');
+ // The regular WebView scrollbar is still functional, but uses the small rounded thumb without buttons.
+ await page.locator('nav button[data-view="today"]').click();
+ await page.setViewportSize({width:1250,height:500});
+ const scrollbar=await page.evaluate(()=>({width:getComputedStyle(document.documentElement,'::-webkit-scrollbar').width,button:getComputedStyle(document.documentElement,'::-webkit-scrollbar-button').display,thumb:getComputedStyle(document.documentElement,'::-webkit-scrollbar-thumb').backgroundColor,overflow:document.scrollingElement.scrollHeight>innerHeight}));
+ assert.equal(scrollbar.width,'10px');assert.equal(scrollbar.button,'none');assert.equal(scrollbar.thumb,'rgb(70, 84, 79)');assert.equal(scrollbar.overflow,true);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await page.mouse.move(900,400);await page.mouse.wheel(0,350);
+ await page.waitForFunction(()=>window.scrollY>0);
+ await page.keyboard.press('Home');
+ await page.waitForFunction(()=>window.scrollY===0);
+ console.log('PASS: slim arrowless scrollbar, wheel and keyboard scrolling');
  assert.deepEqual(errors,[]);
  console.log('PASS: real Chromium UI with mocked API; cover preview, titles/year/platform, Nintendo save without launch URI, unified import, unavailable search fallback');
  }finally{await browser.close()}

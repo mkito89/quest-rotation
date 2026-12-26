@@ -1,5 +1,6 @@
 ## 2.4.0-beta.17 – Gaming profile identities
 
+- Slim, rounded dark scrollbars without arrow buttons; native wheel, keyboard and drag behavior retained, with Windows high-contrast fallback.
 - Five distinctive, accessible dark rotation themes: lime Balanced, ice-blue Chill, warm orange Competitive, violet Adventure and gold Random.
 - History and recent sessions show the profile name, symbol and matching color; new sessions snapshot the actual selected profile and CSV export includes it.
 - Selecting a new profile previews its color immediately, while started sessions and their challenge replacements keep the original style. Older saves without a recorded profile remain neutral. No XP or history changes.

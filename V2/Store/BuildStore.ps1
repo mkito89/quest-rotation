@@ -62,10 +62,20 @@ $cert = New-SelfSignedCertificate -Type Custom -Subject $manifest.Package.Identi
 $public = Join-Path $root 'local-test.cer'
 Export-Certificate -Cert $cert -FilePath $public | Out-Null
 Import-Certificate -FilePath $public -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
-function Install-TestPackage($path) {
+function Install-TestPackage($path, [bool]$Upgrade = $false) {
   & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /s My $path
   if ($LASTEXITCODE -ne 0) { throw 'Temporary test signature failed' }
-  Add-AppxPackage -Path $path
+  if ($Upgrade) {
+    # Hosted CI only: the app has closed and its state was saved. Windows may retain
+    # package-associated WebView2 processes briefly. Only target this test package.
+    Start-Sleep -Seconds 4
+    try { Add-AppxPackage -Path $path }
+    catch {
+      if ($_ -notmatch '0x80073D02') { throw }
+      Write-Host 'Package still in use after graceful close; retry targeted CI deployment.'
+      Add-AppxPackage -Path $path -ForceTargetApplicationShutdown
+    }
+  } else { Add-AppxPackage -Path $path }
 }
 Add-Type -TypeDefinition @'
 using System;
@@ -137,7 +147,7 @@ try {
   $state.savedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
   $state | ConvertTo-Json -Depth 100 -Compress | Set-Content $statePath -Encoding utf8NoBOM
   # The existing Store app has been closed. Upgrade in place, with the same test certificate.
-  Install-TestPackage $test
+  Install-TestPackage $test $true
   $pkg = Get-AppxPackage -Name $manifest.Package.Identity.Name
   if ($pkg.PackageFamilyName -ne 'QuestRotation.QuestRotation_6zez2d36c2fvm' -or $pkg.Version -ne $version) { throw 'Real Store upgrade did not install the new version' }
   if (-not (Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne 'persist') { throw 'Package update lost local data' }

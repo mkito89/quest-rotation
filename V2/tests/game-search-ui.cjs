@@ -4,13 +4,15 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  try{
  const page=await browser.newPage({viewport:{width:1250,height:800}}),errors=[];
  page.on('pageerror',e=>{errors.push(e.message);console.error('UI error:',e.message)});
+ page.on('console',m=>{if(m.type()==='error')console.log('Browser:',m.text())});
+ page.on('requestfailed',r=>console.log('Failed request:',r.url(),r.failure()));
  let saved=null,searches=[];
  const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMILTcGAAIkAQBvR3dNAAAAAElFTkSuQmCC','base64');
  await page.route('http://127.0.0.1:32123/**',async route=>{
   const url=new URL(route.request().url()),p=url.pathname;
   if(p==='/api/state'){
    if(route.request().method()==='POST'){saved=route.request().postDataJSON();return route.fulfill({status:204})}
-   return route.fulfill({json:saved});
+   return route.fulfill({body:JSON.stringify(saved),contentType:'application/json'});
   }
   if(p==='/api/games/search'){
    const q=route.request().postDataJSON().q;searches.push(q);
@@ -21,10 +23,10 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
   if(p.startsWith('/api/'))return route.fulfill({status:503});
   const filename=path.join(__dirname,'../web',p==='/'?'index.html':p);
   if(!fs.existsSync(filename))return route.fulfill({status:404});
-  return route.fulfill({path:filename});
+  return route.fulfill({body:fs.readFileSync(filename),contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.png')?'image/png':'text/html'});
  });
  await page.goto('http://127.0.0.1:32123/');
- await page.waitForFunction(()=>typeof document.getElementById('add-game')?.onclick==='function'&&typeof document.querySelector('nav button[data-view=games]')?.onclick==='function');
+ try{await page.waitForFunction(()=>typeof document.getElementById('add-game')?.onclick==='function'&&typeof document.querySelector('nav button[data-view=games]')?.onclick==='function',{},{timeout:10000})}catch(e){console.error('Startup:',await page.evaluate(()=>({desktop:!!window.questDesktop,engine:!!window.QR,catalog:!!window.QRCatalog,error:document.getElementById('desktopError')?.textContent,scripts:Array.from(document.scripts).map(x=>x.src)})));throw e}
  await page.locator('nav button[data-view="games"]').click();
  await page.locator('#add-game').click();
  assert.equal(await page.locator('#importSteam').isVisible(),true);

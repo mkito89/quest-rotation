@@ -5,14 +5,14 @@
 <h1 align="center">QuestRotation</h1>
 <p align="center"><strong>Mehr Abwechslung. Weniger Grind. / More variety. Less grind.</strong></p>
 <p align="center">
-  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.17"><strong>⬇ Windows-Beta 2.4 herunterladen</strong></a> ·
+  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.18"><strong>⬇ Windows-Beta 2.4 herunterladen</strong></a> ·
   <a href="https://quest-rotation.pages.dev/">Website</a> ·
   <a href="https://quest-rotation.pages.dev/#demo">Trailer ansehen</a> ·
   <a href="https://discord.gg/V7kdTdmUNq">Discord</a> ·
   <a href="#english">English</a>
 </p>
 
-**Aktuell: 2.4.0-beta.17 · Windows 10/11 (x64) · Kostenlos · Kein Konto erforderlich**
+**Aktuell: 2.4.0-beta.18 · Windows 10/11 (x64) · Kostenlos · Kein Konto erforderlich**
 
 QuestRotation ist dein persönlicher Gaming-Buddy. Egal ob PC oder Konsole: Füge Spiele aus deiner persönlichen Spielesammlung hinzu, auch wenn sie gerade nicht installiert sind. Du wählst die Anzahl der Games für deine nächste Session. Die App erstellt konkrete Ziele, sorgt für Abwechslung und belohnt erledigte Challenges mit virtuellen XP, wenn du deine Rotation beendest. Kein täglicher Pflichtgrind, keine Echtgeldgewinne.
 
@@ -21,6 +21,8 @@ QuestRotation ist dein persönlicher Gaming-Buddy. Egal ob PC oder Konsole: Füg
 *Original-Screenshot einer früheren Windows-Beta: vier Challenges, 700 XP und ein Multiplikator von 1,75×. Die Steam-Spielerzahlen zeigen den Stand zum Aufnahmezeitpunkt.*
 
 ## Unser nächster Schritt
+
+**Beta 18 – Ein Logo für QuestRotation (26.12.2026).** Einheitliches Logo nach dem Wallpaper-Design in App, Windows-Icon, Ergebnisbildern, OBS, Website und Media Kit. Die Gaming-Profile und Funktionen bleiben unverändert. [Media Kit](https://quest-rotation.pages.dev/assets/QuestRotation-Media-Kit-2026-Beta18.zip).
 
 **Beta 17 – Gaming-Profile mit eigener Identität (26.12.2026).** Fünf farblich abgestimmte Rotationsdesigns und eindeutig erkennbare Profile in der History. Eine schmale Scrollleiste ohne Pfeile fügt sich dezent in die Oberfläche ein.
 
@@ -55,13 +57,13 @@ Spiele jeder Plattform hinzufügen und entfernen, optional lokal erkannte PC-Tit
 
 Für Creator: lokale OBS-Browserquelle, manuelle Übernahme der Zuschauerwahl und freiwilliges Teilen der Ergebnisse. Alle Funktionen bleiben optional.
 
-*Alle drei Screenshots zeigen die echte Windows-Beta. Der neue 32-Sekunden-Trailer kombiniert einen App-Screenshot mit animierten Produktansichten.*
+*Die Screenshots dokumentieren frühere Windows-Betas. Der 32-Sekunden-Trailer kombiniert eine frühere App-Beispielansicht mit animierten Produktansichten und dem neuen Logo.*
 
 [▶ QuestRotation-Trailer ansehen](https://quest-rotation.pages.dev/#demo) · [Gaming-Challenge-Ideen](https://quest-rotation.pages.dev/challenges/) · [English challenge guide](https://quest-rotation.pages.dev/en/challenges/)
 
 ## Download & Start
 
-1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.17](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.17) herunter.
+1. Lade die Windows-ZIP unter [QuestRotation 2.4.0-beta.18](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.18) herunter.
 2. Entpacke die **gesamte ZIP** in einen eigenen Ordner.
 3. Starte `QuestRotation.exe` (Windows x64, Intel/AMD).
 4. Füge deine Spiele jeder Plattform hinzu oder importiere optional lokal erkannte PC-Titel und starte eine Rotation.
@@ -147,7 +149,7 @@ Die Software ist eine öffentliche Beta. Für manche Spiele sind Quellen oder Co
 - Local saves, offline functionality, optional online research, Steam player counts and opt-in integrated portable updates with a manual download fallback.
 - Optional creator tools: copyable viewer-vote choices, local OBS browser source and shareable PNG results. No live Twitch API or in-game overlay.
 
-[Download the Windows 2.4 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.17) · [Watch the trailer](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
+[Download the Windows 2.4 beta](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.18) · [Watch the trailer](https://quest-rotation.pages.dev/#demo) · [Website](https://quest-rotation.pages.dev/) · [Discord](https://discord.gg/V7kdTdmUNq)
 
 Extract the complete ZIP and run `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. Existing desktop profiles migrate to the new data directory when no new profile exists. Export a JSON backup before updating. Builds are unsigned; do not disable security protections. See [V2 documentation](https://github.com/mkito89/quest-rotation/tree/develop/v2/V2) for setup, limitations, and the anti-cheat FAQ. V1 remains available separately.
 

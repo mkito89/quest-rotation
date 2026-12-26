@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const E=require('../web/engine.js'),P=require('../web/steam-library.js'),C=require('../web/catalog.js');
+const s=E.defaultState(),add=(name,id,platform)=>E.addGame(s,{name,steamAppId:id,platforms:[platform],quests:C.ideas(name,'',id)});
+const a=add('Elden Ring','','playstation');
+assert(a.quests.length);assert.equal(a.steamAppId,'');assert.deepEqual(a.platforms,['playstation']);
+const b=add('Elden Ring','1245620','steam');assert.equal(a,b);assert.deepEqual(b.platforms,['playstation','steam']);assert.equal(s.games.length,1);
+const tft=add('Teamfight Tactics','','riot');assert(tft.quests.every(q=>q.quality==='game'));assert.equal(tft.steamAppId,'');
+const session=E.generate(s);assert(session.quests.every(q=>q.platforms.length));E.toggle(session,0);
+const reload=E.restore(JSON.parse(JSON.stringify(s)));assert.equal(reload.games[0].id,a.id);assert.deepEqual(reload.games[0].platforms,['playstation','steam']);assert.deepEqual(reload.plans[0].quests.map(q=>q.platforms),session.quests.map(q=>q.platforms));assert.equal(E.count(reload.plans[0]),E.count(session));
+const old=E.defaultState();old.games.push({id:'old',name:'Old',steamAppId:'730',quests:[]});const migrated=E.restore(old);assert.equal(migrated.games[0].steamAppId,'730');assert.deepEqual(migrated.games[0].platforms,[]);
+assert.deepEqual(E.platformList(['steam','steam','unknown','xbox']),['steam','xbox']);
+assert.deepEqual(P.normalize([{name:'Counter-Strike 2',appid:'730'},{name:'invalid',appid:'bad'}]),[{id:'730',name:'Counter-Strike 2',appid:'730',platform:'steam'}]);
+assert.deepEqual(P.normalize([{name:'Example Game',appid:'730'},{name:' Example Game '}],'epic'),[{id:'example game',name:'Example Game',appid:'',platform:'epic'}]);
+assert.equal(P.normalize([{name:'Game'}],'playstation').length,0);
+assert(!P.linked(s.games,{name:'Elden Ring',platform:'epic',appid:''}));assert(P.linked(s.games,{name:'Elden Ring',platform:'playstation',appid:''}));
+assert(P.platforms.filter(x=>x.group==='console').every(x=>!x.scan));assert(P.platform('xboxpc')&&!P.platform('xboxpc').scan);
+assert(P.platform('riot').scan&&P.platform('riot').suggestions);
+console.log('PASS: platform selection, imports, duplicate merge, legacy save, platform persistence, console manual path and Steam-only linking');

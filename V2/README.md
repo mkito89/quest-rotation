@@ -22,7 +22,7 @@ Version: `2.4.0-beta.11`. The current beta is deliberately isolated from the pub
 - Rebuilt responsive dashboard, game library, history, profile/stats and settings.
 - German/English navigation and key controls; actual legacy/local challenge text and existing source adapters remain German in this preview.
 - Game-first daily selection, preference for games absent from recent rotations, pinning, independent quest/game swaps, quest locks, pause/resume, Done / Next time / undo. Optional controls (lock, swap, manual progress and feedback) are grouped under More options; Launch game stays directly accessible for Steam titles. Multiple sessions per day: archive finished rotations and retain XP/history, archive and start again immediately, or delete a finished session (including its XP) after confirmation. A manually closed session stays closed after restarting the app.
-- Automatic challenge pool on adding a game; optional genre, local suggestions for known titles, Steam search and installed-library import.
+- Platform-independent game collection: add games you own or want to play, even if not installed. Choose platforms in Games import; Steam and Epic/GOG scan local installation metadata, Riot/Battle.net/EA/Ubisoft offer conservative local Windows installed-game suggestions. Xbox PC, Xbox, PlayStation, Nintendo and other platforms support manual addition. No account login, cloud library access or automatic launch outside Steam. One title can have multiple platforms; existing progress and IDs are preserved. Optional online searches and challenge research still follow the existing online setting.
 - 220 original source-linked challenge ideas for 11 games (20 each), plus 241 legacy tasks for 38 other profiles. Customized Challenges use game mechanics; Generic Challenges are accessible, offline ideas for titles without a matching profile. No automatic headline-to-quest conversion. Both categories use identical XP rules. Unanswered, unstarted, unlocked tasks are upgraded when a compatible newer catalog is available; protected progress, XP and history remain intact. Evidence documents mechanics, not official quests or tested compatibility. Reddit/news/Steam/Wikipedia are research leads only.
 - Steam top-five numbers from the existing Steam charts adapter, not scraped from SteamDB; link to SteamDB for independent comparison. No fabricated ranking if sources fail.
 - XP, levels, seven ranks, badges, activity and estimated minutes, recent 10/history filter and CSV. Manual progress in 25% steps. Once every suggestion has been answered with Done or Next time, XP are granted for the games with completed challenges, using the existing multiplier for those games. Next time never removes previously earned XP or rates a challenge; no mandatory retry. Four local feedback options (interesting, boring, unsuitable, too hard) are available before or after completion; unsuitable/too-hard tasks are skipped, with per-game rating reset.
@@ -50,7 +50,7 @@ Based on a source-code review of V2.0.0-beta.3, we estimate a low risk of confli
 | Automated keyboard or mouse inputs | No |
 | In-game overlay | No |
 | Custom kernel drivers | No |
-| Reading local Steam library information | Yes |
+| Reading local game installation metadata when requested | Yes |
 | Launching games via the Steam protocol | Yes |
 | Manually confirming challenges | Yes |
 
@@ -85,7 +85,7 @@ Nach einer Quellcode-Sichtung von V2.0.0-beta.3 schätzen wir das Konfliktrisiko
 | Automatisierte Tastatur- oder Mauseingaben | Nein |
 | Ingame-Overlay | Nein |
 | Eigene Kernel-Treiber | Nein |
-| Lesen lokaler Steam-Bibliotheksinformationen | Ja |
+| Lesen lokaler Spiele-Installationsdaten auf Anfrage | Ja |
 | Spielstart über das Steam-Protokoll | Ja |
 | Manuelles Bestätigen von Challenges | Ja |
 

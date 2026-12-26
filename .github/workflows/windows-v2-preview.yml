@@ -1,7 +1,7 @@
 name: QuestRotation Windows Beta
 on:
   push:
-    branches: [develop/v2]
+    branches: [develop/v2, feature/platform-library]
     paths:
       - 'V2/**'
       - '.github/workflows/windows-v2-preview.yml'
@@ -10,7 +10,7 @@ permissions:
   contents: read
 jobs:
   preview:
-    if: github.ref == 'refs/heads/develop/v2'
+    if: github.ref == 'refs/heads/develop/v2' || github.ref == 'refs/heads/feature/platform-library'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
           node V2/tests/engine.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/platforms.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/challenges.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -44,6 +46,8 @@ jobs:
       - name: Test native V2.3 features
         shell: pwsh
         run: |
+          $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test-platforms" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Platform import self-test failed: $($p.ExitCode)" }
           $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test23" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Native test failed: $($p.ExitCode)" }
           $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test-shutdown" -Wait -PassThru
@@ -132,3 +136,4 @@ jobs:
           else
             gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "QuestRotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
           fi
+

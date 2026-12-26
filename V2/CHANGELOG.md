@@ -1,3 +1,9 @@
+# In Entwicklung · Plattformübergreifende Spielesammlung
+
+- „Games importieren“ öffnet eine Plattformauswahl. Steam, Epic und GOG suchen lokal installierte Spiele; Riot, Battle.net, EA und Ubisoft schlagen erkannte lokale Windows-Einträge vor. Microsoft Store/Xbox PC und Konsolen (PlayStation, Xbox, Nintendo) werden zunächst manuell hinzugefügt. Jede Plattform bietet manuelle Eingabe an; eine vollständige gekaufte Online-Bibliothek wird nicht ausgelesen.
+- Spiele können mehreren Plattformen zugeordnet sein, ohne doppelte Rotationen oder Verlust bestehender Daten. Direkter Spielstart bleibt für Steam verknüpft; keine automatische Anmeldung oder Ausführung anderer Launcher.
+- Vor Veröffentlichung: lokale Erkennung, Paket, Store-Kompatibilität und Datenmigration unter Windows testen.
+
 # QuestRotation – 2.4.0-beta.11 · Integrierter GitHub-Updater
 
 - „Jetzt aktualisieren“ lädt ein neueres GitHub-Release auf ausdrücklichen Klick herunter, zeigt den Downloadstatus und startet die App nach bestätigter Spielstandspeicherung neu.

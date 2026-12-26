@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.IO;
 using System.Net;
@@ -62,6 +63,7 @@ internal static partial class QuestRotation
         if(args.Length==3&&args[0]=="--apply-portable-update"){int pid;if(!IsUpdateId(args[1])||!Int32.TryParse(args[2],out pid)||pid<=0){Environment.Exit(2);return;}Environment.Exit(ApplyUpdateWorker(args[1],pid));return;}
         if(args.Length==2&&args[0]=="--update-ready"&&IsUpdateId(args[1]))updateReadyId=args[1];
         if(args.Length==2&&args[0]=="--self-test-version"){Environment.Exit(VersionSelfTest(args[1]));return;}
+        if(args.Length==1&&args[0]=="--self-test-platforms"){Environment.Exit(PlatformLibrary.SelfTest());return;}
         if(args.Length==1&&args[0]=="--self-test23"){Environment.Exit(FeatureSelfTest());return;}
         if(args.Length==1&&args[0]=="--self-test-webview2"){Environment.Exit(QuestRotationWindow.WebViewSmokeTest());return;}
         if(args.Length==1&&args[0]=="--self-test-shutdown"){Environment.Exit(ShutdownSelfTest());return;}
@@ -204,6 +206,13 @@ internal static partial class QuestRotation
                 if(r.Method=="POST"&&r.Path=="/api/obs"){ObsUpdate(stream,r);return;}
                 if(r.Path=="/api/feed"&&r.Method=="POST"){Feed(stream,r);return;}
                 if(r.Path=="/api/steam/library"&&r.Method=="GET"){SteamInstalled(stream);return;}
+                if(r.Method=="GET"&&r.Path.StartsWith("/api/games/library/",StringComparison.Ordinal)){
+                    string platform=r.Path.Substring("/api/games/library/".Length);
+                    if(!PlatformLibrary.Supported.Contains(platform)){Text(stream,400,"Unsupported platform");return;}
+                    var games=PlatformLibrary.Scan(platform);string json;
+                    lock(Json)json=Json.Serialize(new {found=games.Count>0,games=games});
+                    Reply(stream,200,"application/json; charset=utf-8",Utf8.GetBytes(json),"");return;
+                }
                 if(r.Path=="/api/steam/launch"&&r.Method=="POST"){SteamLaunch(stream,r);return;}
                 string file;if(r.Method!="GET"||!Assets.TryGetValue(r.Path,out file)){Text(stream,404,"Not found");return;}
                 if(file=="index.html"){Reply(stream,200,"text/html; charset=utf-8",Utf8.GetBytes(ReadIndexHtml()),"");return;}

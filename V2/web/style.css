@@ -30,3 +30,13 @@
 @media(max-width:550px){.quest-outcomes{width:100%;margin:0}.quest-outcomes-resolved{justify-content:flex-start}.quest-main{gap:8px}}
 
 .update-progress{display:block;width:min(380px,100%);height:9px;accent-color:var(--accent);margin-bottom:14px}.update-progress[hidden]{display:none}#update-notice .update-action{margin-left:10px}#update-notice progress{margin:8px 0 0}
+
+.platform-import-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.platform-import-list .platform-group-title{grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:600;margin-top:8px}
+.platform-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:12px;border:1px solid var(--line);border-radius:9px;background:#1b2527;min-width:0}
+.platform-choice:hover,.platform-choice:focus-visible{border-color:var(--accent);background:#253630}
+.platform-choice small{font-size:11px;color:var(--muted)}
+.platform-tags{font-size:12px;color:var(--accent);display:block;margin:4px 0}
+#platformImportDialog{width:min(640px,calc(100vw - 24px));max-height:90vh;overflow:auto}
+#steamImportDialog .actions{flex-wrap:wrap}
+@media(max-width:450px){.platform-import-list{grid-template-columns:1fr}}

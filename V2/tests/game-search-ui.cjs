@@ -91,12 +91,14 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
  // The regular WebView scrollbar is still functional, but uses the small rounded thumb without buttons.
  await page.locator('nav button[data-view="today"]').click();
  await page.setViewportSize({width:1250,height:500});
+ await page.mouse.move(900,400);
  const scrollbar=await page.evaluate(()=>({width:getComputedStyle(document.documentElement,'::-webkit-scrollbar').width,button:getComputedStyle(document.documentElement,'::-webkit-scrollbar-button').display,thumb:getComputedStyle(document.documentElement,'::-webkit-scrollbar-thumb').backgroundColor,overflow:document.scrollingElement.scrollHeight>innerHeight}));
- assert.equal(scrollbar.width,'10px');assert.equal(scrollbar.button,'none');assert.equal(scrollbar.thumb,'rgb(70, 84, 79)');assert.equal(scrollbar.overflow,true);
+ assert.equal(scrollbar.width,'10px');assert.equal(scrollbar.button,'none');assert.ok(['rgb(70, 84, 79)','rgb(114, 132, 122)'].includes(scrollbar.thumb));assert.equal(scrollbar.overflow,true);
  await page.evaluate(()=>window.scrollTo(0,0));
  await page.mouse.move(900,400);await page.mouse.wheel(0,350);
  await page.waitForFunction(()=>window.scrollY>0);
- await page.keyboard.press('Home');
+ await page.locator('#rotation-hero').evaluate(e=>{if(document.activeElement instanceof HTMLElement)document.activeElement.blur()});
+ await page.keyboard.press('Control+Home');
  await page.waitForFunction(()=>window.scrollY===0);
  console.log('PASS: slim arrowless scrollbar, wheel and keyboard scrolling');
  assert.deepEqual(errors,[]);

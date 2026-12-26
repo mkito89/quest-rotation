@@ -1,6 +1,7 @@
 ## 2.4.0-beta.16 – cross-platform search preview
 
-- One Add game dialog with existing local imports.
+- One Add game dialog with existing local imports; automatic cover matching replaces the manual refresh button.
+- Dark native Windows title bar with unchanged window controls and high-contrast fallback.
 - IGDB game search with title, year, platform and artwork previews; separate metadata IDs, local cover cache and explicit matching of ambiguous old entries.
 - Existing Steam launch IDs and local library preserved; Riot artwork remains pending approval.
 - Preview only until live search, artwork and Windows integration are verified.

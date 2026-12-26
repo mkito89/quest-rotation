@@ -23,6 +23,7 @@ const r=await worker.fetch(req('zelda"; fields *;'),env,context);
 assert.equal(r.status,200);
 assert.equal((await r.json()).games[0].coverId,'co123');
 assert.equal(upstream.length,2);
-assert.equal(upstream[1].opts.body,'search "zelda fields *"; fields name,cover.image_id,platforms.name,first_release_date; limit 12;');
+assert.equal(upstream[1].opts.body,'search "zelda fields *"; fields name,cover.image_id,platforms.name,first_release_date,total_rating_count; limit 100;');
 assert.ok(!upstream[1].opts.body.includes('fixture-secret'));
+assert.equal(normalizeGames([{id:1,name:'Zelda',total_rating_count:1},{id:2,name:'The Legend of Zelda: Breath of the Wild',total_rating_count:1000}], 'zelda')[0].name,'The Legend of Zelda: Breath of the Wild');
 console.log('IGDB worker tests passed');

@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
@@ -51,6 +52,7 @@ internal sealed class QuestRotationWindow : Form
             using (var control = new WebView2 { Dock = DockStyle.Fill })
             using (var timeout = new System.Windows.Forms.Timer { Interval = 30000 }) {
                 form.Controls.Add(control);
+                if(ApplyCaptionTheme(form.Handle)<0)return 18;
                 timeout.Tick += (sender, args) => { timeout.Stop(); result = 13; form.Close(); };
                 form.Shown += async (sender, args) => {
                     try {
@@ -104,6 +106,42 @@ internal sealed class QuestRotationWindow : Form
         Controls.Add(startup);
         startup.BringToFront();
         Shown += Initialize;
+    }
+
+    // Keep the real Windows caption and system buttons. DWM colors only; no custom hit-testing.
+    const int DwmDarkMode=20, DwmBorderColor=34, DwmCaptionColor=35, DwmTextColor=36;
+    [DllImport("dwmapi.dll", PreserveSig=true)]
+    static extern int DwmSetWindowAttribute(IntPtr hwnd,int attribute,ref int value,int size);
+    [DllImport("dwmapi.dll", PreserveSig=true)]
+    static extern int DwmGetWindowAttribute(IntPtr hwnd,int attribute,out int value,int size);
+    static int SetDwm(IntPtr hwnd,int attribute,int value) {
+        return DwmSetWindowAttribute(hwnd,attribute,ref value,sizeof(int));
+    }
+    static int ApplyCaptionTheme(IntPtr hwnd) {
+        try {
+            bool highContrast=SystemInformation.HighContrast;
+            if(SetDwm(hwnd,DwmDarkMode,highContrast?0:1)<0)
+                SetDwm(hwnd,19,highContrast?0:1); // Older Windows 10 fallback.
+            int defaultColor=unchecked((int)0xffffffff);
+            int caption=highContrast?defaultColor:ColorTranslator.ToWin32(Color.FromArgb(14,17,20));
+            int text=highContrast?defaultColor:ColorTranslator.ToWin32(Color.FromArgb(233,238,237));
+            int border=highContrast?defaultColor:ColorTranslator.ToWin32(Color.FromArgb(40,51,58));
+            SetDwm(hwnd,DwmBorderColor,border);
+            SetDwm(hwnd,DwmTextColor,text);
+            int result=SetDwm(hwnd,DwmCaptionColor,caption);
+            if(result>=0&&!highContrast) {
+                int actual;
+                if(DwmGetWindowAttribute(hwnd,DwmCaptionColor,out actual,sizeof(int))>=0)
+                    return actual==caption?1:-1;
+            }
+        } catch(DllNotFoundException) { } catch(EntryPointNotFoundException) { }
+        return 0; // Unsupported system: native defaults remain available.
+    }
+    protected override void OnHandleCreated(EventArgs e) {
+        base.OnHandleCreated(e);ApplyCaptionTheme(Handle);
+    }
+    protected override void OnSystemColorsChanged(EventArgs e) {
+        base.OnSystemColorsChanged(e);if(IsHandleCreated)ApplyCaptionTheme(Handle);
     }
 
     async void Initialize(object sender, EventArgs e)
@@ -243,3 +281,4 @@ internal sealed class QuestRotationWindow : Form
         } catch (InvalidOperationException) { }
     }
 }
+

@@ -45,6 +45,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/game-search-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify live IGDB endpoint and cover
+        shell: pwsh
+        run: node V2/tests/igdb-live.cjs
       - name: Test Steam parser
         shell: cmd
         run: Test.cmd

@@ -124,3 +124,10 @@ No new feature expansion is planned for the near term. V1 stays available as a s
 
 From beta.11, the unpackaged Windows build shows **Update now** when a newer GitHub release has both an uploaded ZIP and its matching SHA-256 file. Only an explicit click starts the download. The local host checks the fixed release source, size, hash, package identity and x64 executable; it backs up the user state and application files, then a separate copy of the running executable installs the verified package after graceful shutdown. The updated UI must confirm startup. Only recognized application files are replaced, no elevation is requested, and user data is not part of the update archive. A failed replacement or confirmed failed startup attempts recovery; if Windows keeps files locked or recovery fails, the previous files and state backup remain in `%LOCALAPPDATA%/QuestRotation/UpdateWork/<job>`. Do not delete the recovery folder until the updated app is working. There is also a manual ZIP download. This is integrity verification over HTTPS, not Authenticode signing. Packaged Store installations use Store updates instead; the runtime detects package identity and disables this route. One last manual update is necessary from beta.10 or earlier.
 
+
+
+### Cross-platform search preview (2.4.0-beta.16)
+
+One **Add game** dialog offers online game search, installed PC imports and manual entry. Game identities and cover IDs from IGDB are separate from Steam launcher IDs. Cover images are cached locally; online lookup may be disabled in Settings. Existing titles without covers can be matched explicitly; bulk cover refresh only attaches a unique exact title and never guesses a franchise. Riot artwork remains disabled pending approval. IGDB is credited in the search and library UI.
+
+The HTTPS search endpoint must be deployed and verified separately before releasing this preview. It accepts a search term only and uses server-side Twitch application credentials. No key is included in the Windows app. If the endpoint is unavailable, the UI shows the error and retains local suggestions and manual entry.

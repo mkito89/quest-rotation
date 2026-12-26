@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+const source=fs.readFileSync(new URL('./_worker.js',import.meta.url),'utf8');
+const {default:worker,normalizeGames}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const games=[{id:1,name:'The Legend of Zelda: Breath of the Wild',cover:{image_id:'co123'},platforms:[{name:'Nintendo Switch'}],first_release_date:1488499200},{id:2,name:'Teamfight Tactics',cover:{image_id:'co234'}},{id:3,name:'League of Legends',cover:{image_id:'co345'}},{id:4,name:'Test',cover:{image_id:'../../bad'}}];
+assert.equal(normalizeGames(games)[0].coverId,'co123');
+assert.equal(normalizeGames(games)[0].year,2017);
+assert.equal(normalizeGames(games)[1].coverId,'');
+assert.equal(normalizeGames(games)[2].coverId,'');
+assert.equal(normalizeGames(games)[3].coverId,'');
+let upstream=[];
+globalThis.fetch=async (url,opts)=>{
+ upstream.push({url,opts});
+ return url.includes('/oauth2/token')?Response.json({access_token:'fixture-token',expires_in:3600}):Response.json(games);
+};
+const env={IGDB_CLIENT_ID:'fixture-client',IGDB_CLIENT_SECRET:'fixture-secret',ASSETS:{fetch:()=>new Response('static')}};
+const context={waitUntil(){}};
+const req=q=>new Request('https://quest-rotation.pages.dev/api/game-search?q='+encodeURIComponent(q));
+assert.equal((await worker.fetch(req('Zelda'),{},context)).status,503);
+assert.equal((await worker.fetch(req('a'),env,context)).status,400);
+assert.equal(await (await worker.fetch(new Request('https://quest-rotation.pages.dev/'),env,context)).text(),'static');
+const r=await worker.fetch(req('zelda"; fields *;'),env,context);
+assert.equal(r.status,200);
+assert.equal((await r.json()).games[0].coverId,'co123');
+assert.equal(upstream.length,2);
+assert.equal(upstream[1].opts.body,'search "zelda fields *"; fields name,cover.image_id,platforms.name,first_release_date; limit 12;');
+assert.ok(!upstream[1].opts.body.includes('fixture-secret'));
+console.log('IGDB worker tests passed');

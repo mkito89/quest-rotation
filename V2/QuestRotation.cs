@@ -320,6 +320,7 @@ internal static partial class QuestRotation
                 if(r.Path=="/api/legacy"&&r.Method=="GET"){Legacy(stream);return;}
                 if(r.Path=="/api/state"){State(stream,r);return;}
                 if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
+                if(r.Path=="/api/games/search"&&r.Method=="POST"){GameSearch(stream,r);return;}
                 if(r.Method=="GET"&&r.Path.StartsWith("/api/cover/")){Cover(stream,r);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update"){UpdateCheck(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update/prepare"){PreparePortableUpdate(stream);return;}
@@ -490,5 +491,6 @@ internal static partial class QuestRotation
         }catch{Text(stream,502,"Quelle nicht erreichbar");}
     }
 }
+
 
 

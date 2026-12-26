@@ -11,11 +11,12 @@ const text=(v,max=200)=>String(v??'').trim().slice(0,max);
 const platforms=['steam','epic','gog','riot','battlenet','ea','ubisoft','xboxpc','playstation','xbox','nintendo','other'];
 const platformList=v=>[...new Set((Array.isArray(v)?v:[]).filter(x=>platforms.includes(x)))];
 const appid=v=>/^[1-9]\d{0,9}$/.test(String(v))&&Number(v)<=4294967295?String(v):'';
+const igdbCover=v=>/^co[a-z0-9]{1,30}$/.test(String(v))?String(v):'';
 const source=s=>{try{if(!s||new URL(s.url).protocol!=='https:')return null;return {url:text(s.url,1000),title:text(s.title),provider:text(s.provider,60),kind:s.kind==='mechanic'?'mechanic':s.kind==='profile'?'profile':'community',date:text(s.date,60)}}catch{return null}};
 const quest=q=>({title:text(Array.isArray(q)?q[1]:q?.title),description:text(Array.isArray(q)?q[2]:q?.description,1400),anchor:text(q?.anchor,100),requirement:text(q?.requirement,200),revision:Number.isSafeInteger(q?.revision)?q.revision:0,minutes:Math.max(1,Math.min(180,Number(Array.isArray(q)?q[0]:q?.minutes)||20)),source:source(Array.isArray(q)?q[3]:q?.source),difficulty:['easy','normal','hard'].includes(q?.difficulty)?q.difficulty:'normal',quality:['game','genre','fallback'].includes(q?.quality)?q.quality:'fallback',type:['win','skill','progress','discovery','experiment'].includes(q?.type)?q.type:'progress'});
 const unique=(arr,key)=>[...new Map(arr.map(x=>[key(x),x])).values()];
-function game(g){return {id:text(g.id)||uid(),name:text(g.name,160),steamAppId:appid(g.steamAppId),platforms:platformList(g.platforms),enabled:g.enabled!==false,pinned:g.pinned===true,genre:text(g.genre,80),quests:unique((Array.isArray(g.quests)?g.quests:[]).map(quest).filter(q=>q.title),q=>norm(q.title)),research:g.research&&typeof g.research==='object'?{status:text(g.research.status,40),checkedAt:text(g.research.checkedAt,60)}:null}}
-function addGame(s,g){const x=game(g);if(!x.name)return null;const dup=s.games.find(y=>(x.steamAppId&&y.steamAppId===x.steamAppId)||titleKey(y.name)===titleKey(x.name));if(dup){if(!dup.steamAppId)dup.steamAppId=x.steamAppId;dup.platforms=platformList([...(dup.platforms||[]),...x.platforms]);return dup} s.games.push(x);return x}
+function game(g){return {id:text(g.id)||uid(),name:text(g.name,160),steamAppId:appid(g.steamAppId),igdbId:appid(g.igdbId),coverId:igdbCover(g.coverId),platforms:platformList(g.platforms),enabled:g.enabled!==false,pinned:g.pinned===true,genre:text(g.genre,80),quests:unique((Array.isArray(g.quests)?g.quests:[]).map(quest).filter(q=>q.title),q=>norm(q.title)),research:g.research&&typeof g.research==='object'?{status:text(g.research.status,40),checkedAt:text(g.research.checkedAt,60)}:null}}
+function addGame(s,g){const x=game(g);if(!x.name)return null;const dup=s.games.find(y=>(x.steamAppId&&y.steamAppId===x.steamAppId)||(x.igdbId&&y.igdbId===x.igdbId)||((!x.igdbId||!y.igdbId)&&titleKey(y.name)===titleKey(x.name)));if(dup){if(!dup.steamAppId)dup.steamAppId=x.steamAppId;if(!dup.igdbId)dup.igdbId=x.igdbId;if(!dup.coverId)dup.coverId=x.coverId;dup.platforms=platformList([...(dup.platforms||[]),...x.platforms]);return dup} s.games.push(x);return x}
 const eligible=s=>s.games.filter(g=>g.enabled&&g.quests.some(q=>![-2,-3].includes(s.ratings[ratingKey(g.id,q.title)])));
 const current=s=>s.plans.find(p=>p.date===day()&&!p.archived)||null;
 const count=p=>p?.quests.filter(q=>q.done).length||0;
@@ -104,6 +105,7 @@ function refreshPool(s,catalog){
 }
 const history=s=>s.plans.filter(p=>p.quests.some(answered)).slice().reverse().sort((a,b)=>String(b.endedAt||b.startedAt||b.date).localeCompare(String(a.endedAt||a.startedAt||a.date)));
 function stats(s){const qs=s.plans.flatMap(p=>p.quests.filter(q=>q.done));return {points:balance(s),level:1+Math.floor(balance(s)/1000),xp:balance(s)%1000,done:qs.length,games:new Set(qs.map(q=>q.game)).size,rotations:s.plans.filter(resolved).length,minutes:qs.reduce((a,q)=>a+q.minutes,0),bestReward:Math.max(0,...s.plans.map(p=>p.reward||0)),rank:rank(balance(s))}}
-return {uid,norm,day,reward,platformList,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,answered,resolved,earned,balance,progress,rating,rate,setProgress,rank,ranks,chooseGame,generate,closeSession,startNext,autoGenerate,swap,toggle,nextTime,undoNextTime,restore,refreshPool,history,stats};
+return {uid,norm,day,reward,platformList,igdbCover,multiplier,defaultState,appid,source,quest,game,addGame,eligible,current,count,completed,answered,resolved,earned,balance,progress,rating,rate,setProgress,rank,ranks,chooseGame,generate,closeSession,startNext,autoGenerate,swap,toggle,nextTime,undoNextTime,restore,refreshPool,history,stats};
 });
+
 

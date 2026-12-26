@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id), E=window.QR, catalog=window.QRCatalog;
-let s, view='today',toastTimer,queryCounter=0,selectedSteam=null,searchTimer,ac;
+let s, view='today',toastTimer,queryCounter=0,selectedResult=null,repairGame=null,searchTimer,ac;
 const running=new Set();
 const CATALOG_KEY='qr-reviewed-catalog-v1';
 try{const cached=JSON.parse(localStorage.getItem(CATALOG_KEY)||'null');if(cached)catalog.install(cached)}catch{}
@@ -23,10 +23,13 @@ const covers=new Map();
 function cover(g){
  const x=el('div','cover',g.name.split(/\s+/).slice(0,3).map(w=>w[0]).join('').toUpperCase());
  const linked=s.games.find(item=>item.id===(g.game||g.id));
- const id=E.appid(g.steamAppId||linked?.steamAppId||catalog.find(g.name)?.ids?.[0]);
+ const steamId=E.appid(g.steamAppId||linked?.steamAppId||catalog.find(g.name)?.ids?.[0]);
+ const igdbId=E.igdbCover(g.coverId||linked?.coverId);
+ const id=steamId||(!restrictedArtwork(g.name)&&igdbId?'igdb-'+igdbId:'');
+ if(id.startsWith('igdb-'))x.classList.add('igdb');
  if(!id)return x;
  const attach=url=>{if(!url)return;const img=el('img');img.alt='';img.onerror=()=>img.remove();img.src=url;x.append(img)};
- if(window.questDesktop.localOnly){if(s.settings.online)attach('https://cdn.cloudflare.steamstatic.com/steam/apps/'+id+'/header.jpg');return x}
+ if(window.questDesktop.localOnly){if(s.settings.online&&steamId)attach('https://cdn.cloudflare.steamstatic.com/steam/apps/'+steamId+'/header.jpg');return x}
  let entry=covers.get(id),online=canOnline();
  if(!entry||(!entry.url&&!entry.pending&&online&&(entry.online!==online||Date.now()-entry.time>600000))){
   entry={pending:true,time:Date.now(),online};covers.set(id,entry);
@@ -73,11 +76,11 @@ function renderToday(){
 }
 function swap(p,i,kind){if(E.swap(s,p,i,kind)){save();sound('swap');render()}else notify(t('Keine passende Alternative verfügbar.','No suitable alternative available.'))}
 function ideas(name,genre,appid){return catalog.ideas(name,genre,appid).map(E.quest)}
-function add(name,steamAppId='',genre='',defer=false,platform=''){const g=E.addGame(s,{name,steamAppId,genre,platforms:platform?[platform]:[],quests:ideas(name,genre,steamAppId)});if(g&&!defer){save();render();if(canOnline())research(g)}return g}
+function add(name,steamAppId='',genre='',defer=false,platform='',metadata={}){const g=E.addGame(s,{name,steamAppId,genre,igdbId:metadata.igdbId,coverId:restrictedArtwork(name)?'':metadata.coverId,platforms:platform?[platform]:[],quests:ideas(name,genre,steamAppId)});if(g&&!defer){save();render();if(canOnline())research(g)}return g}
 function renderGames(){const q=E.norm($('game-filter').value),grid=$('game-grid');grid.replaceChildren();$('library-count').textContent=E.eligible(s).length+' / '+s.games.length+' '+t('aktiv','active');$('nav-count').textContent=s.games.length;
  const games=s.games.filter(g=>E.norm(g.name).includes(q));if(!games.length){grid.append(empty(t('Keine passenden Spiele','No matching games'),t('Füge einen Titel hinzu oder importiere installierte Games.','Add a title or import installed games.')));return}
  for(const g of games){const c=el('article','game-card'+(g.enabled?'':' off')),head=el('div','section-head');head.append(el('h3','',g.name),button(g.pinned?'★':'☆','icon',()=>{g.pinned=!g.pinned;save();render()},!g.enabled));let status=running.has(g.id)?t('Recherche läuft …','Researching…'):g.research?.status==='leads'?t('Quellen gefunden · keine automatische Freigabe','Sources found · not auto-approved'):g.research?.status==='profile'?t('Spielprofil gefunden','Game profile found'):g.research?.status==='no-match'?t('Keine neuen passenden Quellen','No new matching sources'):g.research?.status==='unavailable'?t('Quellen nicht erreichbar','Sources unavailable'):t('Lokale Ideen verfügbar','Local ideas available');
- c.append(cover(g),head);const platformNames=(g.platforms||[]).map(id=>window.QRSteam.platform(id)?.name).filter(Boolean);if(platformNames.length)c.append(el('span','platform-tags',platformNames.join(' · ')));c.append(el('small','',(g.quests.some(q=>q.quality==='game')?'Customized Challenges':'Generic Challenges')+' · '+g.quests.length+' '+t('Ideen','ideas')+' · '+status+(g.research?.checkedAt?' · '+g.research.checkedAt.slice(0,10):'')));
+ c.append(cover(g),head);if(!g.steamAppId&&!g.coverId&&!catalog.find(g.name)?.ids?.[0]&&!restrictedArtwork(g.name))c.append(button(t('Cover / Spiel zuordnen','Match game / cover'),'link-button match-game',()=>openAddGame(g.platforms?.[0]||'',g)));if(g.coverId&&!g.steamAppId)c.append(el('small','igdb-attribution','IGDB'));const platformNames=(g.platforms||[]).map(id=>window.QRSteam.platform(id)?.name).filter(Boolean);if(platformNames.length)c.append(el('span','platform-tags',platformNames.join(' · ')));c.append(el('small','',(g.quests.some(q=>q.quality==='game')?'Customized Challenges':'Generic Challenges')+' · '+g.quests.length+' '+t('Ideen','ideas')+' · '+status+(g.research?.checkedAt?' · '+g.research.checkedAt.slice(0,10):'')));
  const a=el('div','actions');if(g.steamAppId){const b=button(t('▶ Spiel starten','▶ Launch game'),'secondary',()=>{});b.dataset.steamLaunch=g.steamAppId;a.append(b)}
  if(Object.keys(s.ratings).some(k=>k.startsWith(g.id+'|')))a.append(button(t('Bewertungen zurücksetzen','Reset ratings'),'secondary',()=>{if(confirm(t('Bewertungen für dieses Spiel löschen?','Reset ratings for this game?'))){for(const k of Object.keys(s.ratings))if(k.startsWith(g.id+'|'))delete s.ratings[k];save();render()}}));
  a.append(button(g.enabled?t('Aktiv','Active'):t('Inaktiv','Inactive'),'secondary',()=>{g.enabled=!g.enabled;save();render()}),button('↻ '+t('Recherche','Research'),'secondary',()=>research(g),running.has(g.id)||!canOnline()),button(t('Entfernen','Remove'),'secondary',()=>{if(confirm(g.name+' '+t('entfernen? History bleibt erhalten.','remove? History stays intact.'))){s.games=s.games.filter(x=>x!==g);save();render()}}));c.append(a);
@@ -198,7 +201,7 @@ $('poll-copy').onclick=()=>{const field=$('poll-text');field.hidden=false;field.
 $('poll-apply').onclick=()=>{const p=plan(),i=Number($('poll-slot').value);if(E.chooseGame(s,p,i,$('poll-game').value)){save();render();notify(t('Zuschauerwahl übernommen.','Viewer choice applied.'))}};
 $('share-session').onclick=()=>share(plan());$('stream-share').onclick=()=>share(lastComplete());
 $('check-update').onclick=()=>checkUpdate(true);$('check-catalog').onclick=()=>syncCatalog(true);
-$('repair-covers').onclick=async()=>{if(!canOnline()){notify(t('Online-Verbindung nötig.','Internet connection required.'));return}try{const r=await fetch('/api/cover/retry',{method:'POST'});if(!r.ok)throw Error();for(const [id,v] of covers)if(!v.url&&!v.pending)covers.delete(id);render();notify(t('Fehlende Cover werden erneut geladen.','Retrying missing covers.'))}catch{notify(t('Cover-Aktualisierung momentan nicht möglich.','Cover refresh unavailable.'))}};
+$('repair-covers').onclick=async()=>{if(!canOnline()){notify(t('Online-Verbindung nötig.','Internet connection required.'));return}const b=$('repair-covers');b.disabled=true;try{const r=await fetch('/api/cover/retry',{method:'POST'});if(!r.ok)throw Error();for(const [id,v] of covers)if(!v.url&&!v.pending)covers.delete(id);const updated=await matchCovers(s.games);render();notify(updated?t(updated+' Spiele zugeordnet.',updated+' games matched.'):t('Cover erneut geladen. Nicht eindeutige Titel kannst du einzeln zuordnen.','Cover retry started. Match ambiguous titles individually.'))}catch{notify(t('Cover-Suche momentan nicht möglich.','Cover search unavailable.'))}finally{b.disabled=false}};
 $('target').onchange=()=>{s.settings.target=Number($('target').value);save();render()};
 $('generate').onclick=()=>{const p=plan(),next=E.resolved(p)?E.startNext(s):E.generate(s,{force:true});if(next){save();sound('swap');render()}};
 $('archive-session').onclick=()=>{if(E.closeSession(s,plan(),'archive')){save();render();notify(t('Session archiviert. Deine XP bleiben erhalten.','Session archived. Your XP are preserved.'))}};
@@ -214,28 +217,92 @@ $('backup-file').onchange=async e=>{try{const f=e.target.files[0];if(!f)return;i
 $('migrate').onclick=async()=>{try{if(s.games.length||s.plans.length)return;const r=await fetch('/api/legacy');if(!r.ok)throw Error();const raw=await r.json();if(!raw?.data){notify(t('Keine Beta-Daten gefunden.','No beta data found.'));return}importData(raw)}catch{notify(t('Beta-Import nicht möglich.','Beta import failed.'))}};
 $('export-history').onclick=()=>{const cell=x=>'"'+String(x??'').replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';const lines=[['date','game','challenge','done','rotation_reward','session_id','started_at','ended_at','status'],...E.history(s).flatMap(p=>p.quests.map((q,i)=>[p.date,q.name,q.title,q.done,i===0?p.reward:0,p.id,p.startedAt,p.endedAt,q.done?'done':q.nextTime?'next_time':'open']))];download('QuestRotation-history.csv','\uFEFF'+lines.map(r=>r.map(cell).join(';')).join('\r\n'),'text/csv')};
 const canonicalTitle=name=>({'lol':'League of Legends','tft':'Teamfight Tactics'}[E.norm(name)]||name);
-function openAddGame(platform=''){
- $('add-form').reset();selectedSteam=null;queryCounter++;clearTimeout(searchTimer);$('suggestions').replaceChildren();
+function restrictedArtwork(name){return /^(leagueoflegends|teamfighttactics|tft$|lol$)/.test(E.norm(name).replace(/ /g,''))}
+function normalizeSearch(raw){
+ return (Array.isArray(raw?.games)?raw.games:[]).filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&E.appid(x.igdbId)).slice(0,12).map(x=>({name:x.name.trim().slice(0,160),igdbId:E.appid(x.igdbId),coverId:restrictedArtwork(x.name)?'':E.igdbCover(x.coverId),year:Number.isInteger(x.year)&&x.year>=1950&&x.year<=2100?x.year:null,platforms:Array.isArray(x.platforms)?x.platforms.filter(y=>typeof y==='string').slice(0,20):[]}));
+}
+async function searchGames(name){
+ const r=await fetch('/api/games/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({q:name.slice(0,100)}),signal:AbortSignal.timeout(14000)});
+ if(!r.ok)throw Error('Search unavailable');
+ const data=await r.json();if(!Array.isArray(data?.games))throw Error('Search unavailable');return normalizeSearch(data);
+}
+let matching=false;
+async function matchCovers(games){
+ if(matching||!canOnline())return 0;matching=true;let count=0;
+ try{for(const g of games.filter(g=>!g.steamAppId&&!g.coverId&&!catalog.find(g.name)?.ids?.[0]&&!restrictedArtwork(g.name)).slice(0,50)){
+  if(!canOnline())break;
+  // Never guess a title for a franchise or choose between distinct releases.
+  const results=await searchGames(g.name);
+  const hits=results.filter(x=>x.coverId&&(g.igdbId?x.igdbId===g.igdbId:E.norm(x.name)===E.norm(g.name)));
+  if(hits.length===1&&s.games.includes(g)&&!s.games.some(y=>y!==g&&y.igdbId===hits[0].igdbId)){
+   g.igdbId=hits[0].igdbId;g.coverId=hits[0].coverId;count++;save();
+  }
+  await new Promise(resolve=>setTimeout(resolve,350));
+ }}finally{matching=false;render()}
+ return count;
+}
+function openAddGame(platform='',game=null){
+ $('add-form').reset();selectedResult=null;repairGame=game;queryCounter++;clearTimeout(searchTimer);$('suggestions').replaceChildren();$('igdb-credit').hidden=true;
+ $('search-status').textContent=t('Suche nach einem Titel.','Search for a title.');
+ $('add-title').textContent=game?t('Spiel / Cover zuordnen','Match game / cover'):t('Spiel hinzufügen','Add game');$('importSteam').hidden=!!game;$('genre').hidden=!!game;$('genre-label').hidden=!!game;
  const select=$('game-platform');select.replaceChildren();
  const all=el('option','',t('Nicht angegeben','Not specified'));all.value='';select.append(all);
  for(const p of window.QRSteam.platforms){const o=el('option','',p.id==='other'?t('Andere Plattform','Other platform'):p.name);o.value=p.id;select.append(o)}
- select.value=platform;$('add-dialog').showModal();$('game-name').focus();
+ select.value=platform;
+ $('add-dialog').showModal();$('game-name').value=game?.name||'';$('game-name').focus();if(game)queueSuggestions();
+ updateAddLabel();
 }
+function updateAddLabel(){$('add-submit').textContent=repairGame?t('Zuordnung speichern','Save match'):selectedResult?t('Spiel hinzufügen','Add game'):t('Manuell hinzufügen','Add manually');$('add-submit').disabled=!!repairGame&&!selectedResult}
 $('add-game').onclick=()=>openAddGame();
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
-function queueSuggestions(){selectedSteam=null;clearTimeout(searchTimer);let id=++queryCounter;const name=$('game-name').value.trim();$('suggestions').replaceChildren();if(name.length<2)return;searchTimer=setTimeout(()=>suggest(name,id),350)}
-$('game-name').oninput=queueSuggestions;$('game-platform').onchange=queueSuggestions;
+$('add-dialog').addEventListener('close',()=>{if(!$('add-dialog').open){queryCounter++;clearTimeout(searchTimer);repairGame=null;selectedResult=null}});
+function queueSuggestions(){selectedResult=null;clearTimeout(searchTimer);let id=++queryCounter;const name=$('game-name').value.trim();$('suggestions').replaceChildren();$('igdb-credit').hidden=true;updateAddLabel();$('search-status').textContent=name.length<2?t('Mindestens zwei Zeichen eingeben.','Enter at least two characters.'):t('Suche läuft …','Searching…');if(name.length<2)return;searchTimer=setTimeout(()=>suggest(name,id),500)}
+$('game-name').oninput=queueSuggestions;$('game-platform').onchange=()=>{if(!selectedResult)queueSuggestions();else updateAddLabel()};
 async function suggest(name,id){
- const query=E.norm(name),names=[...catalog.profiles.filter(p=>p.names.some(x=>E.norm(x).includes(query))).map(p=>p.names[0]),...catalog.definitions.map(d=>d[1]).filter(x=>E.norm(x).includes(query))].slice(0,6).map(name=>({name}));let items=names;
+ const query=E.norm(name),names=[...catalog.profiles.filter(p=>p.names.some(x=>E.norm(x).includes(query))).map(p=>p.names[0]),...catalog.definitions.map(d=>d[1]).filter(x=>E.norm(x).includes(query))].slice(0,6).map(name=>({name,local:true}));
+ let items=[],onlineAvailable=false;
  const source=$('game-platform').value;
- if(canOnline()&&source==='steam')try{const r=await fetch('/api/feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://store.steampowered.com/api/storesearch/?term='+encodeURIComponent(name)+'&l=english&cc=DE'}),signal:AbortSignal.timeout(10000)});if(r.ok){const j=JSON.parse(await r.text());items=[...(j.items||[]).filter(x=>E.appid(x.id)&&typeof x.name==='string').slice(0,6).map(x=>({name:x.name,id:String(x.id)})),...names]}}catch{}
- if(id!==queryCounter||!$('add-dialog').open)return;const seen=new Set();$('suggestions').replaceChildren(...items.filter(x=>{const k=E.norm(x.name);if(seen.has(k))return false;seen.add(k);return true}).map(x=>button(x.name+(x.id?' · Steam':''),'',()=>{$('game-name').value=x.name;selectedSteam=x;queryCounter++;$('suggestions').replaceChildren()})));
+ if(canOnline()){
+  try{items=await searchGames(name);onlineAvailable=true;}catch{}
+  if(source==='steam'&&id===queryCounter)try{
+   const r=await fetch('/api/feed',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:'https://store.steampowered.com/api/storesearch/?term='+encodeURIComponent(name)+'&l=english&cc=DE'}),signal:AbortSignal.timeout(10000)});
+   if(r.ok){const j=await r.json();const steam=(j.items||[]).filter(x=>E.appid(x.id)&&typeof x.name==='string').slice(0,6).map(x=>({name:x.name,steamAppId:String(x.id)}));
+    for(const x of steam){const exact=items.find(y=>E.norm(y.name)===E.norm(x.name)&&items.filter(z=>E.norm(z.name)===E.norm(x.name)).length===1);if(exact)exact.steamAppId=x.steamAppId;else items.push(x)}
+   }
+  }catch{}
+ }
+ if(id!==queryCounter||!$('add-dialog').open)return;
+ const seen=new Set(items.map(x=>E.norm(x.name)));if(!repairGame)for(const x of names){const k=E.norm(x.name);if(!seen.has(k)){seen.add(k);items.push(x)}}
+ if(repairGame)items=items.filter(x=>x.igdbId&&x.coverId);
+ $('igdb-credit').hidden=!items.some(x=>x.igdbId);
+ $('search-status').textContent=onlineAvailable?(items.length?t('Wähle deinen Titel aus.','Choose your game.'):t('Keine passenden Treffer.','No matching results.')):t('Online-Spielsuche nicht verfügbar. Lokale Vorschläge oder manuelle Eingabe möglich.','Online game search unavailable. Local suggestions or manual entry are available.');
+ for(const x of items){
+  const b=button('','search-result',()=>{
+   $('game-name').value=x.name;selectedResult=x;queryCounter++;$('suggestions').replaceChildren();$('search-status').textContent=x.name+(x.year?' · '+x.year:'');updateAddLabel();
+  });
+  const text=el('div','result-info');text.append(el('strong','',x.name));
+  const info=[x.year,x.platforms?.join(' · '),x.steamAppId?'Steam':'',x.local?t('Lokaler Challenge-Katalog','Local challenge catalogue'):''].filter(Boolean).join(' · ');
+  if(info)text.append(el('small','',info));b.append(cover(x),text);$('suggestions').append(b);
+ }
 }
-$('add-form').onsubmit=e=>{e.preventDefault();const name=$('game-name').value.trim(),platform=$('game-platform').value;if(name){const canonical=canonicalTitle(name);add(canonical,platform==='steam'?selectedSteam?.id||'':'',$('genre').value,false,platform);$('add-dialog').close();notify(t('Spiel hinzugefügt.','Game added.'))}};
-window.QRSteam.init({getGames:()=>s.games,onManual:openAddGame,onImport:async items=>{items.forEach(g=>add(canonicalTitle(g.name),g.appid,'',true,g.platform));save();render();refresh();notify(items.length+' '+t('Spiele importiert','games imported'))},notify,t,localOnly:window.questDesktop.localOnly});
+$('add-form').onsubmit=e=>{
+ e.preventDefault();const name=$('game-name').value.trim(),platform=$('game-platform').value;if(!name)return;
+ const canonical=canonicalTitle(name),result=selectedResult;
+ if(repairGame){
+  const g=repairGame;if(!result?.igdbId||!result.coverId||!s.games.includes(g))return;
+  if(s.games.some(y=>y!==g&&y.igdbId===result.igdbId)){notify(t('Dieser Titel ist bereits in deiner Bibliothek.','This game is already in your library.'));return}
+  if(E.norm(g.name)!==E.norm(canonical)&&!confirm(t('„'+g.name+'“ durch „'+canonical+'“ präzisieren? XP und History bleiben erhalten.','Match “'+g.name+'” to “'+canonical+'”? XP and history remain intact.')))return;
+  if(E.norm(g.name)!==E.norm(canonical)){g.name=canonical;g.quests=ideas(canonical,g.genre,g.steamAppId)}
+  g.igdbId=result.igdbId;g.coverId=result.coverId;g.platforms=E.platformList([...(g.platforms||[]),platform]);save();render();$('add-dialog').close();notify(t('Spiel und Cover zugeordnet.','Game and cover matched.'));return;
+ }
+ add(canonical,platform==='steam'?result?.steamAppId||'':'',$('genre').value,false,platform,result||{});
+ $('add-dialog').close();notify(t('Spiel hinzugefügt.','Game added.'));
+};
+window.QRSteam.init({getGames:()=>s.games,onManual:openAddGame,onImport:async items=>{const added=items.map(g=>add(canonicalTitle(g.name),g.appid,'',true,g.platform)).filter(Boolean);save();render();refresh();notify(items.length+' '+t('Spiele importiert','games imported'));if(canOnline())try{await matchCovers(added)}catch{}},notify,t,localOnly:window.questDesktop.localOnly});
 let lastDay=E.day();setInterval(()=>{if(E.day()!==lastDay){lastDay=E.day();E.autoGenerate(s);save();render()}},30000);
 window.addEventListener('online',()=>{syncCatalog();refresh();render();checkUpdate()});window.addEventListener('offline',()=>{catalogState()});E.refreshPool(s,catalog);if(!plan()&&E.eligible(s).length)E.autoGenerate(s);
 save();render();const chart=document.createElement('script');chart.src='charts.js';document.head.append(chart);syncCatalog();refresh();checkUpdate();
 })();
+
 
 

@@ -40,3 +40,16 @@
 #platformImportDialog{width:min(640px,calc(100vw - 24px));max-height:90vh;overflow:auto}
 #steamImportDialog .actions{flex-wrap:wrap}
 @media(max-width:450px){.platform-import-list{grid-template-columns:1fr}}
+
+
+#add-dialog{width:min(640px,94vw)}
+#add-dialog .suggestions{max-height:300px}
+.suggestions .search-result{min-height:74px;padding:8px 12px;gap:12px}
+.search-result:hover{background:#304237}
+.search-result .cover{width:60px;height:76px;aspect-ratio:auto;flex-shrink:0;font-size:16px}
+.search-result .cover img{object-fit:contain}
+.search-result .result-info{display:grid;gap:5px;min-width:0;overflow-wrap:anywhere}
+.cover.igdb img{object-fit:contain;background:#12191d}
+#igdb-credit a{color:var(--accent)}
+.match-game{text-align:left;padding:0;justify-self:start}
+.igdb-attribution{font-size:10px;justify-self:end}

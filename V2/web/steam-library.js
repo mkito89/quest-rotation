@@ -75,7 +75,7 @@
    }catch{if(id===requestId)failed=true}
    finally{if(id===requestId){pending=false;render()}}
   }
-  $('importSteam').onclick=showChooser;$('platformImportClose').onclick=()=>chooser.close();
+  $('importSteam').onclick=()=>{document.getElementById('add-dialog').close();showChooser()};$('platformImportClose').onclick=()=>{chooser.close();onManual()};
   $('steamImportClose').onclick=$('steamImportCancel').onclick=()=>{dialog.close();showChooser()};
   dialog.addEventListener('close',()=>{if(!dialog.open){requestId++;pending=false}});
   $('steamAddManual').onclick=manual;scanAgain.onclick=scan;search.oninput=render;
@@ -99,3 +99,4 @@
  }
  return {init,validId,normalize,platforms,platform,linked};
 });
+

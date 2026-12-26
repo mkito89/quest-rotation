@@ -28,11 +28,22 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/platforms.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/game-search.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/challenges.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/shutdown.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/updater.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Exercise game search dialog with mock API
+        shell: pwsh
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/game-search-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Test Steam parser
         shell: cmd
@@ -146,5 +157,6 @@ jobs:
           else
             gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "QuestRotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
           fi
+
 
 

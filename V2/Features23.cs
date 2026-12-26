@@ -60,7 +60,7 @@ internal static partial class QuestRotation
     }
     static void Cover(Stream stream,Request r)
     {
-        string id=r.Path.Substring("/api/cover/".Length);if(!SteamLibrary.ValidId(id)){Text(stream,400,"Invalid app ID");return;}
+        string id=r.Path.Substring("/api/cover/".Length);bool igdb=id.StartsWith("igdb-")&&ValidIgdbCover(id.Substring(5));if(!igdb&&!SteamLibrary.ValidId(id)){Text(stream,400,"Invalid app ID");return;}
         string folder=Path.Combine(Data,"Covers"),file=Path.Combine(folder,id+".img");byte[] body=null;
         try{if(File.Exists(file)&&new FileInfo(file).Length<=ImageLimit)body=File.ReadAllBytes(file);}catch{}
         if(ImageType(body)!=null){Reply(stream,200,ImageType(body),body,"");return;}
@@ -69,7 +69,7 @@ internal static partial class QuestRotation
         bool slot=false;
         try {
             slot=CoverSlots.Wait(6000);if(!slot){Text(stream,404,"Cover busy");return;}
-            body=CoverFetch(id);
+            body=igdb?FetchBytes("https://images.igdb.com/igdb/image/upload/t_cover_big/"+id.Substring(5)+".jpg",ImageLimit,5000):CoverFetch(id);
             if(ImageType(body)==null){lock(CoverLock){if(CoverFailures.Count>1000)CoverFailures.Clear();CoverFailures[id]=DateTime.UtcNow.AddMinutes(10);}Text(stream,404,"Cover unavailable");return;}
             try{lock(CoverLock){Directory.CreateDirectory(folder);File.WriteAllBytes(file,body);foreach(var old in new DirectoryInfo(folder).GetFiles("*.img").OrderByDescending(x=>x.LastWriteTimeUtc).Skip(256))try{old.Delete();}catch{}}}catch{}
             Reply(stream,200,ImageType(body),body,"");
@@ -157,5 +157,6 @@ internal static partial class QuestRotation
         lock(ObsLock){if(r.Method!="GET"||obsPage==null||obsKey==null||r.Path!="/obs/"+obsKey){Text(stream,404,"OBS source disabled");return true;}Reply(stream,200,"text/html; charset=utf-8",Utf8.GetBytes(obsPage),"");return true;}
     }
 }
+
 
 

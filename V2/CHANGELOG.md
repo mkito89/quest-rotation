@@ -1,3 +1,10 @@
+## 2.4.0-beta.16 – cross-platform search preview
+
+- One Add game dialog with existing local imports.
+- IGDB game search with title, year, platform and artwork previews; separate metadata IDs, local cover cache and explicit matching of ambiguous old entries.
+- Existing Steam launch IDs and local library preserved; Riot artwork remains pending approval.
+- Preview only until live search, artwork and Windows integration are verified.
+
 # QuestRotation – 2.4.0-beta.15 · Unabhängiger Instanzschutz (Testfassung)
 
 - Ein fremder Listener auf Port 49165 blockiert die Oberfläche nicht mehr. Die App bindet exklusiv einen freien Loopback-Port, ohne fremde Prozesse zu beenden oder deren Socket zu übernehmen.
@@ -163,6 +170,7 @@ Unified **QuestRotation** branding in the app, window title and Windows product 
 
 ## English
 Start multiple rotations on the same day. Archive completed sessions to retain points and history, archive and immediately start another, or confirm deletion to remove that session and its XP. A manually closed session remains closed across restarts. History shows session times; CSV includes session identifiers and timestamps. Previous V2 saves remain compatible.
+
 
 
 

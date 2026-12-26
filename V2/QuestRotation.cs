@@ -389,10 +389,12 @@ internal static partial class QuestRotation
                 using(var peer=new TcpClient(AddressFamily.InterNetwork)){
                     peer.Connect(IPAddress.Loopback,testPort);
                     using(var accepted=blocker.AcceptTcpClient()){
+                        // Acquire streams before either socket starts closing.
+                        var serverStream=accepted.GetStream();var peerStream=peer.GetStream();
                         accepted.Client.Shutdown(SocketShutdown.Send);
-                        if(peer.GetStream().ReadByte()!=-1)return 10;
-                        peer.Client.Shutdown(SocketShutdown.Send);
-                        if(accepted.GetStream().ReadByte()!=-1)return 11;
+                        if(peerStream.ReadByte()!=-1)return 10;
+                        peer.Close();
+                        if(serverStream.ReadByte()!=-1)return 11;
                     }
                 }
                 blocker.Stop();
@@ -410,7 +412,10 @@ internal static partial class QuestRotation
                 finally{if(fallback!=null)fallback.Stop();}
             }
             return 0;
-        }catch{return 5;}finally{try{Directory.Delete(dir,true);}catch{}}
+        }catch(Exception e){
+            try{File.WriteAllText(Path.Combine(Path.GetTempPath(),"QuestRotation-shutdown-test-error.txt"),e.ToString(),Utf8);}catch{}
+            return 5;
+        }finally{try{Directory.Delete(dir,true);}catch{}}
     }
     static void SteamInstalled(Stream stream)
     {

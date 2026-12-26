@@ -51,7 +51,11 @@ jobs:
           $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test23" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "Native test failed: $($p.ExitCode)" }
           $p = Start-Process -FilePath (Resolve-Path V2/dist/QuestRotation.exe).Path -ArgumentList "--self-test-shutdown" -Wait -PassThru
-          if ($p.ExitCode -ne 0) { throw "Shutdown test failed: $($p.ExitCode)" }
+          if ($p.ExitCode -ne 0) {
+            $log = Join-Path ([System.IO.Path]::GetTempPath()) "QuestRotation-shutdown-test-error.txt"
+            if (Test-Path $log) { Get-Content $log }
+            throw "Shutdown test failed: $($p.ExitCode)"
+          }
       - name: Package V2
         shell: pwsh
         run: |
@@ -111,7 +115,7 @@ jobs:
         timeout-minutes: 5
         run: |
           $v = (Get-Content V2/VERSION -Raw).Trim()
-          V2/tests/update-handover.ps1 -Zip (Resolve-Path "QuestRotation-Windows-$v.zip").Path -Version $v
+          & ./V2/tests/update-handover.ps1 -Zip (Resolve-Path "QuestRotation-Windows-$v.zip").Path -Version $v
       - uses: actions/upload-artifact@v4
         with:
           name: QuestRotation-Beta

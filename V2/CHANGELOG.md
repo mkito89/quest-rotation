@@ -1,3 +1,9 @@
+## 2.4.0-beta.20 – Expanded challenge catalog
+
+- 1,003 game-specific challenges across 49 profiles (866 source-linked suggestions in 26 reviewed profiles and 137 existing tasks); 78 genre and 20 conditional older FIFA/EA FC Ultimate Team ideas.
+- More varied, measurable game-specific objectives, from CS2 Deathmatch Top 5 and favorite-club Ultimate Team squads to new classes, racing goals, team modes and exploration.
+- Explicit mechanics, mode requirements and difficulty; no changes to selection rules, XP, UI or protected progress. Sources document mechanics, not playtest certification.
+
 ## 2.4.0-beta.19 – Challenge logic feedback pass
 
 - Reworked unprofiled titles: 19 genre pools with measurable goals, explicit requirements and profile-compatible difficulty/type; no newly generated universal filler tasks.

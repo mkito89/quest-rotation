@@ -461,7 +461,22 @@ const footballPools=[
  generic('win','normal',20,'UT-Matchsieg','Gewinne ein vollständiges Ultimate-Team-Match.','Ultimate Team','Ultimate Team und spielbarer Matchmodus verfügbar'),
  generic('experiment','normal',20,'Bronze trifft','Erziele in einem Ultimate-Team-Match ein Tor mit einem Bronze-Feldspieler.','Ultimate Team','Ultimate Team verfügbar; Bronze-Feldspieler im Verein'),
  generic('win','hard',20,'Bronze-Torwart','Gewinne ein Ultimate-Team-Match mit einem Bronze-Torwart, der bis zum Abpfiff im Tor bleibt.','Ultimate Team','Ultimate Team verfügbar; Bronze-Torwart im Verein'),
- generic('experiment','normal',20,'Gleiche Nation','Gewinne ein Ultimate-Team-Match mit mindestens sieben Spielern derselben Nation in der Startelf.','Ultimate Team','Ultimate Team verfügbar; sieben passende Spieler im Verein')
+ generic('experiment','normal',20,'Gleiche Nation','Gewinne ein Ultimate-Team-Match mit mindestens sieben Spielern derselben Nation in der Startelf.','Ultimate Team','Ultimate Team verfügbar; sieben passende Spieler im Verein'),
+ generic("experiment","easy",15,"Lieblingsverein","Integriere einen Spieler deines Lieblingsvereins in deine aktuelle Ultimate-Team-Startelf und spiele mit ihm eine vollständige Partie.","Ultimate Team","Ultimate Team verfügbar; passender Spieler im Verein oder bezahlbar mit vorhandenen Münzen"),
+ generic("experiment","easy",15,"Heimatelf","Setze einen Spieler aus deiner Heimatnation in die Startelf und spiele eine Partie mit ihm.","Ultimate Team","Ultimate Team verfügbar; passender Spieler"),
+ generic("skill","normal",20,"Verteidiger trifft","Erziele in einer Partie ein Tor mit einem Karten-Innenverteidiger.","Ultimate Team","Ultimate Team verfügbar; Innenverteidiger"),
+ generic("skill","normal",20,"Kopfball-Finale","Erziele ein Kopfballtor.","Ultimate Team","Ultimate Team verfügbar; Ultimate Team verfügbar"),
+ generic("skill","normal",20,"Eckball-Tor","Erziele im selben Angriff nach einer Ecke ein Tor.","Ultimate Team","Ultimate Team verfügbar; Ecke"),
+ generic("experiment","normal",20,"Lieblingsliga","Spiele eine Partie mit mindestens sechs Startern aus einer Liga deiner Wahl.","Ultimate Team","Ultimate Team verfügbar; sechs passende Spieler"),
+ generic("experiment","normal",20,"Vereinsblock","Gewinne ein Ultimate-Team-Match mit mindestens vier Spielern desselben realen Vereins in der Startelf.","Ultimate Team","Ultimate Team verfügbar; vier passende Spieler"),
+ generic("experiment","easy",10,"Chemie-Feinschliff","Verbessere die Gesamtchemie der aktuellen Elf ohne Spielerkauf.","Ultimate Team","Ultimate Team verfügbar; Chemie nicht maximal"),
+ generic("experiment","easy",15,"Doppelspitze","Spiele eine Partie mit einer Formation mit zwei Mittelstürmern.","Ultimate Team","Ultimate Team verfügbar; passende Formation"),
+ generic("win","hard",20,"Rückstand gedreht","Gewinne ein Ultimate-Team-Match, nachdem du mindestens ein Tor zurückgelegen hast.","Ultimate Team","Ultimate Team verfügbar; spielbarer Modus; spielbarer Modus; Rückstand muss entstehen"),
+ generic("experiment","normal",20,"Silberstreifen","Starte ein Ultimate-Team-Match mit mindestens drei Silber-Spielern und gewinne es, ohne diese drei auszuwechseln.","Ultimate Team","Ultimate Team verfügbar; Squad Battles verfügbar; Drei einsetzbare Silber-Spieler im Verein"),
+ generic("win","hard",20,"Weiße Weste","Gewinne ein Ultimate-Team-Match ohne Gegentor.","Ultimate Team","Ultimate Team verfügbar; Ultimate Team und spielbarer Modus"),
+ generic("skill","normal",20,"Drei Torschützen","Erziele in einem Ultimate-Team-Match Tore mit drei verschiedenen Spielern.","Ultimate Team","Ultimate Team verfügbar; Ultimate Team und Squad Battles verfügbar"),
+ generic("skill","easy",20,"Vorlagen-Duo","Spiele in einem Ultimate-Team-Match zwei Torvorlagen mit demselben Spieler.","Ultimate Team","Ultimate Team verfügbar; Ultimate Team und Squad Battles verfügbar"),
+ generic("experiment","normal",20,"Ohne Verkauf","Ersetze zwei Starter durch vorhandene Club-Items ohne Münzen auszugeben und gewinne eine Partie mit dieser Elf.","Ultimate Team","Ultimate Team verfügbar; zwei Ersatzspieler")
 ];
 const footballTitle=name=>/^(?:(?:ea sports |ea )?fc|(?:ea sports )?fifa) (?:\d{2}|20\d{2})$/.test(normalize(name));
 const genreKey=value=>Object.hasOwn(genrePools,value)?value:'';

@@ -21,7 +21,7 @@ for(const [genre,pool] of Object.entries(C.genrePools)){
  assert(pool.some(q=>q.type==='experiment'||q.type==='discovery'),genre);
  const state=E.defaultState();E.addGame(state,{name:'Unprofiled '+genre,genre,quests:C.ideas('Unprofiled '+genre,genre)});
  for(const profile of ['balanced','chill','competitive','adventure','random']){
-  state.settings.profile=profile;const rotation=E.generate(state,{date:'2099-01-0'+(['balanced','chill','competitive','adventure','random'].indexOf(profile)+1),rng:()=>.1});assert(rotation.quests.every(q=>q.quality==='genre'&&pool.some(x=>x.title===q.title)));
+  state.settings.profile=profile;const rotation=E.generate(state,{date:'2099-01-0'+(['balanced','chill','competitive','adventure','random'].indexOf(profile)+1),rng:()=>.1,force:true});assert.equal(rotation.profile,profile);assert(rotation.quests.every(q=>q.quality==='genre'&&pool.some(x=>x.title===q.title)));
  }
 }
 assert.equal(R.detectGenre({genres:'Action',description:'A tactical extraction shooter'}),'extraction');

@@ -111,6 +111,14 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
 - Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V2/VERSION also drives executable metadata, UI and update comparison; the extracted ZIP is tested against that version before publication. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
+## Beta 20 stability & usability review (unreleased)
+
+- Profile preferences now weight eligible objectives instead of narrowing Competitive or Adventure to a few tasks; Chill still avoids hard tasks where alternatives exist. The last eight distinct suggestions per game are considered, including when many other titles have rotated in between. Unsuitable and too-hard feedback still excludes tasks.
+- Unfinished sessions survive midnight/restart. An untouched session can be redrawn; a started or paused session keeps its progress. Closing a carried session on the next day honours that day's explicit closure. XP and existing save schema stay unchanged.
+- Only the visible panel and global badges are refreshed, and challenge-pool details are populated when opened. Existing controls retain their expansion and keyboard focus; open challenge estimates, pin and enable labels are clearer.
+- Known reviewed games do not repeatedly trigger automatic research unless Steam launch metadata is missing. Manual research remains available. The latest local backup and native close snapshot are recorded immediately, while redundant queued disk writes are coalesced.
+- Review tests: `node V2/tests/polish.cjs` (200 synthetic games, 250 rotations and 2,500 tasks), `node V2/tests/polish-ui.cjs` (Chromium, mocked local API, no external traffic), plus the existing tests. The review workflow builds and validates the Windows executable without creating a release.
+
 ## Near-term roadmap / acceptance gates
 
 1. Challenge quality: accessible, concrete, game-specific suggestions, realistic effort and accurate prerequisites.

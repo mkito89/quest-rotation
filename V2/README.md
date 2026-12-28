@@ -111,6 +111,14 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
 - Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V2/VERSION also drives executable metadata, UI and update comparison; the extracted ZIP is tested against that version before publication. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
+## Game Mastery (development branch)
+
+- Existing rotation XP is attributed to the completed game IDs in each rotation, including the original multiplier. Game levels use 500 game XP per level. This does not issue additional XP or change the global rank, rotation rewards or the save format.
+- The Profile & Stats page lists game progress and expandable achievements, including games removed from the library when history remains. My Games shows a small progress summary. Known titles are reconciled on re-add only through an unambiguous exact name or Steam ID; editions remain separate.
+- Raw completed challenge counts and XP reflect the existing self-reported history, not actual gaming time. Mastery achievements only count completed objectives from settled rotations, at most once per title/game/rotation date. Higher goals require a variety of objectives and multiple days; no streak decay, account, time verification, telemetry, in-game integration or new data transfers. Undo/delete recomputes rewards and unlocks directly from the surviving state; archive does not award twice. No claims of verified in-game achievements.
+- Four general achievement definitions cover any game; 25 additional game-specific definitions across 12 reviewed profiles, with two reused for older conditional FIFA/EA FC Ultimate Team editions. Specific achievements require exact reviewed objective matches (title, anchor and description), including historical matches. Unknown or materially changed historical challenges contribute to general progress only. `web/mastery-data.js` is the frozen reviewed objective mapping: append verified new signatures, retain previously approved historical entries, and update the selectors/tests in `web/mastery.js` when adding definitions. Do not infer game modes from unverified titles or online metadata.
+- All progress is derived from existing local plans; no new saved fields or migration needed. `node V2/tests/mastery.cjs` and `node V2/tests/mastery-ui.cjs` exercise the logic and browser UI. The public beta and Store submission are unchanged until release approval.
+
 ## Near-term roadmap / acceptance gates
 
 1. Challenge quality: accessible, concrete, game-specific suggestions, realistic effort and accurate prerequisites.

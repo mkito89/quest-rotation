@@ -38,6 +38,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/updater.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/mastery.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise game search dialog with mock API
         shell: pwsh
         run: |
@@ -46,6 +48,8 @@ jobs:
           npx playwright install chromium
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/game-search-ui.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/mastery-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify live IGDB endpoint and cover
         shell: pwsh

@@ -25,7 +25,7 @@ Du hast eine volle Spielebibliothek, aber keine Idee, was du zocken sollst? Ques
 
 | Ausgabe | Version | Download |
 | --- | --- | --- |
-| Microsoft Store (empfohlen) | **2.4.21.0** | [Kostenlos installieren](https://apps.microsoft.com/detail/9NTW8QHRF2SW) |
+| Microsoft Store (empfohlen) | **2.4.22.0** | [Kostenlos installieren](https://apps.microsoft.com/detail/9NTW8QHRF2SW) |
 | Portable Windows-Beta | **2.4.0-beta.20** | [ZIP herunterladen](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20) |
 
 ### Neue Challenge-Logik
@@ -45,6 +45,15 @@ Beispiele aus dem Challenge-Konzept:
 | Path of Exile 2 | Probiere einen neuen Build oder eine andere Klasse aus. |
 
 Die Store-Ausgabe enthält zusätzlich eine verbesserte Challenge-Auswahl, weniger Wiederholungen, fortsetzbare Rotationen über Mitternacht hinweg, schnellere Aktualisierungen der Oberfläche und Verbesserungen bei Bedienung und Datenspeicherung. Die portable Beta 20 enthält die erweiterte Challenge-Sammlung, aber noch nicht alle Store-Optimierungen.
+
+### Neu in Store 2.4.22.0: Game Mastery
+
+- Sammle XP und Level für jedes einzelne Spiel. Deine bisherigen Rotationen werden berücksichtigt.
+- Schalte 25 spielspezifische und 4 allgemeine Achievements frei. Fortschritt basiert auf selbst bestätigten Challenges; dieselbe Aufgabe zählt pro Spiel und Tag nur einmal für Achievements.
+- Deine globale XP, Rotationen und Spielstände bleiben erhalten. Fortschritte werden lokal gespeichert, ohne zusätzliche Telemetrie, Konten oder Ingame-Überwachung.
+- In der Store-Ausgabe führt „Update im Store prüfen“ direkt zum Microsoft Store. Die portable Beta behält ihren GitHub-Updater.
+
+Game Mastery ist derzeit exklusiv in der Store-Ausgabe verfügbar.
 
 [Änderungen der Store-Version](https://github.com/mkito89/quest-rotation/blob/store/msix-next/V2/CHANGELOG.md) · [Beta-20-Release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20)
 
@@ -85,7 +94,7 @@ Die Store-Ausgabe enthält zusätzlich eine verbesserte Challenge-Auswahl, wenig
 
 ## Installation & Updates
 
-**Empfohlen:** [QuestRotation kostenlos im Microsoft Store herunterladen](https://apps.microsoft.com/detail/9NTW8QHRF2SW). Updates kommen direkt über den Store.
+**Empfohlen:** [QuestRotation kostenlos im Microsoft Store herunterladen](https://apps.microsoft.com/detail/9NTW8QHRF2SW). Updates kommen direkt über den Store. Der Button „Update im Store prüfen“ öffnet die Store-Seite.
 
 **Portable Beta:**
 
@@ -162,8 +171,8 @@ Unser Fokus: bessere und abwechslungsreichere Challenges, Stabilität, Bedienbar
 
 ### Latest releases · 29 December 2026
 
-- **Microsoft Store 2.4.21.0** ([recommended download](https://apps.microsoft.com/detail/9NTW8QHRF2SW)): improved challenge selection, fewer repeats, rotation continuity across midnight, faster UI updates and improved usability and persistence.
-- **Portable Beta 2.4.0-beta.20** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Not all Store improvements are included in this portable release.
+- **Microsoft Store 2.4.22.0** ([recommended download](https://apps.microsoft.com/detail/9NTW8QHRF2SW)): improved challenge selection, fewer repeats, rotation continuity across midnight, faster UI updates and improved usability and persistence. Game Mastery adds per-game XP and levels, 25 game-specific and 4 general achievements, and local progress based on completed challenges. The same objective counts at most once per game and day toward achievements. Existing global XP, rotations and saves remain intact. No additional tracking, accounts or in-game monitoring. The Store edition now includes a native “Check for updates in Store” button.
+- **Portable Beta 2.4.0-beta.20** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Game Mastery and the latest Store improvements are not included in this portable release.
 
 ### Features
 

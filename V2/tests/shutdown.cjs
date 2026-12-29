@@ -32,5 +32,24 @@ const path = require('node:path');
  assert.deepEqual(beacons.map(x=>x.url),['/api/state']);
  assert.equal(JSON.parse(await beacons[0].body.text()).data.xp,150);
  assert.ok(!beacons.some(x=>x.url==='/api/browser-close'));
- console.log('Shutdown frontend tests passed.');
+ // Deliberately keep a disk write in flight, then issue rapid snapshots.
+ let release;const posts=[];
+ ctx.fetch=async(url,options)=>{
+  if(options?.method==='POST'){
+   posts.push(JSON.parse(options.body));
+   if(posts.length===1)await new Promise(r=>release=r);
+  }
+  return {ok:true,headers:{get:()=> 'application/json'},json:async()=>null};
+ };
+ // Drain any earlier writes before exercising a fresh VM.
+ await new Promise(r=>setImmediate(r));
+ const ctx2={...ctx,window:{addEventListener(){}},localStorage:{getItem:()=>null,setItem(){}}};
+ await vm.runInNewContext(fs.readFileSync(path.join(__dirname,'../web/desktop.js'),'utf8'),ctx2);
+ const second=ctx2.window.questDesktop;
+ second.save({xp:1});second.save({xp:2});second.save({xp:3});second.save({xp:4});
+ assert.equal(posts.length,1);assert.equal(second.prepareClose().data.xp,4);second.resumeAfterClose();
+ release();await new Promise(r=>setImmediate(r));
+ assert.deepEqual(posts.map(p=>p.data.xp),[1,4]);assert(posts[1].savedAt>posts[0].savedAt);
+ console.log('PASS: shutdown snapshot and rapid save coalescing keep the most recent data.');
+
 })().catch(err=>{console.error(err);process.exitCode=1});

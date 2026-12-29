@@ -40,7 +40,7 @@ internal static partial class QuestRotation
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
     static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
-        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/brand-mark.png","brand-mark.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/mastery-data.js","mastery-data.js"},{"/mastery.js","mastery.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
     internal static string CurrentVersion {
         get {
             var info=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(),typeof(AssemblyInformationalVersionAttribute));
@@ -59,8 +59,18 @@ internal static partial class QuestRotation
         if(FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location).ProductVersion!=expected)return 32;
         var html=ReadIndexHtml();
         if(!html.Contains("id=\"app-version\">Version "+expected+"</")||html.Contains("__QR_APP_VERSION__"))return 33;
+        // Canonical transparent website/media-kit mark: sidebar, export PNG and OBS.
+        if(!html.Contains("src=\"brand-mark.png\"")||!Assets.TryGetValue("/brand-mark.png",out string brandResource)||brandResource!="brand-mark.png")return 39;
+        using(Stream brand=Assembly.GetExecutingAssembly().GetManifestResourceStream(brandResource))
+        using(var sha=System.Security.Cryptography.SHA256.Create())
+            if(brand==null||BitConverter.ToString(sha.ComputeHash(brand)).Replace("-","")!="71730C23E40FE73D56722ECDFEB01F88CAC714D4C54C7928F3B9ADBAD0E7CCF0")return 40;
         if(ShouldOfferUpdate("v"+expected)||ShouldOfferUpdate("invalid")||ShouldOfferUpdate("v1.0.0"))return 34;
         if(!ShouldOfferUpdate("v9999.0.0"))return 35;
+        foreach(string name in new[]{"mastery-data.js","mastery.js"}){
+            if(!Assets.TryGetValue("/"+name,out string resource)||resource!=name||!html.Contains("src=\""+name+"\""))return 36;
+            using(Stream asset=Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
+                if(asset==null||asset.Length==0)return 37;
+        }
         return 0;
     }
     [STAThread] static void Main(string[] args)

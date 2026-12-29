@@ -1,3 +1,10 @@
+## 2.4.0-beta.21 - Game Mastery and rotation polish
+
+- Game Mastery: game XP and 29 achievement definitions; local progress derived from existing saves, with duplicate-completion protection.
+- Continue incomplete rotations across midnight, broaden challenge choice by profile, preserve keyboard focus and reduce unnecessary rendering and research.
+- One canonical transparent QuestRotation brand mark in the app sidebar, result image export and OBS; Windows package icons retain the matching tile variant.
+- Original WebView2 SDK license and notice texts accompany the portable app; GitHub updater remains unchanged.
+
 ## 2.4.0-beta.20 – Expanded challenge catalog
 
 - 1,003 game-specific challenges across 49 profiles (866 source-linked suggestions in 26 reviewed profiles and 137 existing tasks); 78 genre and 20 conditional older FIFA/EA FC Ultimate Team ideas.

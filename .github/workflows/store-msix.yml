@@ -1,7 +1,5 @@
 name: QuestRotation Microsoft Store MSIX
 on:
-  push:
-    branches: [store/msix-next]
   workflow_dispatch:
 permissions:
   contents: read
@@ -33,6 +31,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/challenges.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/polish.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/shutdown.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/setup-dotnet@v4
@@ -43,7 +43,7 @@ jobs:
         run: V2/Store/BuildStore.ps1 -Baseline (Resolve-Path store-baseline).Path
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestRotation-Microsoft-Store-2.4.17.0
+          name: QuestRotation-Microsoft-Store-2.4.21.0
           path: |
             QuestRotation-Store-*-x64.msix
             QuestRotation-Store-*-x64.msix.sha256

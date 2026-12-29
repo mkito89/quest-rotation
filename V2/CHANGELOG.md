@@ -1,3 +1,23 @@
+## 2.4.0-beta.21 – Store candidate / Beta 20 polish
+
+- Preserve active rotations across midnight, improve profile-aware selection and reduce repeated suggestions per game.
+- Improve usability, keyboard navigation, timely persistence and library rendering.
+- Store edition: same package family and local profile, Microsoft Store updates only. No Game Mastery in this candidate.
+
+## 2.4.0-beta.20 – Expanded challenge catalog
+
+- 1,003 game-specific challenges across 49 profiles (866 source-linked suggestions in 26 reviewed profiles and 137 existing tasks); 78 genre and 20 conditional older FIFA/EA FC Ultimate Team ideas.
+- More varied, measurable game-specific objectives, from CS2 Deathmatch Top 5 and favorite-club Ultimate Team squads to new classes, racing goals, team modes and exploration.
+- Explicit mechanics, mode requirements and difficulty; no changes to selection rules, XP, UI or protected progress. Sources document mechanics, not playtest certification.
+
+## 2.4.0-beta.19 – Challenge logic feedback pass
+
+- Reworked unprofiled titles: 19 genre pools with measurable goals, explicit requirements and profile-compatible difficulty/type; no newly generated universal filler tasks.
+- Game type derives from IGDB genre metadata when supplied by the search API and Steam/Wikipedia profile research, with a manual genre selector for unprofiled titles. Unknown games stay in the library while awaiting a suitable pool.
+- EA SPORTS FC 27: Ultimate Team only, including Rivals with a bronze goalkeeper, squad-building constraints and the Joker. Older FIFA/FC editions use conditional UT ideas rather than career/kick-off.
+- CS2: clutch accepts 1vX; AC EVO: precise fuel comparison and consecutive COTA improvements; PoE 2: build experimentation and an optional new class.
+- Exact reviewed objectives are preserved when unchanged; revised wording upgrades only unanswered, unstarted, unlocked quests. No change to XP/history or current protected progress.
+
 ## 2.4.0-beta.18 – Unified QuestRotation logo
 
 - Official wallpaper-inspired brand mark with continuous round rotation arcs, prominent connected arrowheads and the neon-green diamond star, used for the desktop icon, app, result images, OBS and website.

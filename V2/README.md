@@ -106,7 +106,7 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 </details>
 
 ## SDK notices
-The included WebView2 SDK 1.0.4402.50 license and notices are under `licenses/` in every portable build.
+The original WebView2 SDK 1.0.4402.50 license and notice texts are under `licenses/` in the source/build folder, and reproduced verbatim in the portable ZIP's README.md. Using the already-supported README.md path keeps updates compatible with older portable versions.
 
 ## Build / test
 - `node V2/tests/engine.cjs` from the repo root.

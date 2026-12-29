@@ -103,8 +103,11 @@ jobs:
             $packaged = Join-Path 'V2/dist/licenses' $name
             if (!(Test-Path $packaged) -or (Get-FileHash $packaged).Hash -ne (Get-FileHash (Join-Path 'V2/licenses' $name)).Hash) { throw "Missing or modified SDK notice $name" }
           }
-          Copy-Item V2/dist/* -Recurse -Destination package
+          # Old portable updater versions allow only known package paths, including README.md.
+          Get-ChildItem V2/dist | Where-Object Name -ne 'licenses' | Copy-Item -Recurse -Destination package
           Copy-Item V2/README.md,V2/CHANGELOG.md -Destination package
+          & ./V2/PackageNotices.ps1 -Readme package/README.md -NoticeDirectory V2/dist/licenses
+          if (Test-Path package/licenses) { throw 'Unexpected notices directory in portable package' }
           Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"
           $hash = (Get-FileHash "QuestRotation-Windows-$v.zip" -Algorithm SHA256).Hash.ToLowerInvariant()
           "$hash  QuestRotation-Windows-$v.zip" | Set-Content "QuestRotation-Windows-$v.zip.sha256" -Encoding ascii
@@ -115,6 +118,8 @@ jobs:
           $v = (Get-Content V2/VERSION -Raw).Trim()
           $testDir = Join-Path $env:RUNNER_TEMP "QuestRotation-extracted-$v"
           Expand-Archive "QuestRotation-Windows-$v.zip" -DestinationPath $testDir -Force
+          if (Test-Path (Join-Path $testDir 'licenses')) { throw 'Older updater cannot accept new package paths' }
+          & ./V2/PackageNotices.ps1 -Readme (Join-Path $testDir 'README.md') -NoticeDirectory V2/licenses -VerifyOnly
           function Get-PEMachine($path) {
             $bytes = [System.IO.File]::ReadAllBytes($path)
             $offset = [BitConverter]::ToInt32($bytes, 0x3c)
@@ -140,6 +145,22 @@ jobs:
           if ($p.ExitCode -ne 0) { throw "WebView2 smoke test failed: $($p.ExitCode)" }
           Write-Host "Verified x64 EXE, x64 loader, version metadata, update comparison and rendered version in WebView2 from extracted ZIP."
 
+      - name: Verify actual released beta.20 updater accepts new ZIP
+        shell: pwsh
+        timeout-minutes: 3
+        run: |
+          $v = (Get-Content V2/VERSION -Raw).Trim()
+          $oldZip = Join-Path $env:RUNNER_TEMP 'QuestRotation-released-beta20.zip'
+          $oldDir = Join-Path $env:RUNNER_TEMP 'QuestRotation-released-beta20'
+          Invoke-WebRequest -Uri 'https://github.com/mkito89/quest-rotation/releases/download/v2.4.0-beta.20/QuestRotation-Windows-2.4.0-beta.20.zip' -OutFile $oldZip -TimeoutSec 60
+          if ((Get-FileHash $oldZip -Algorithm SHA256).Hash.ToLowerInvariant() -ne '31928fcdef73cfa8dfc1ec5b427bc00609a077f032303fb140c24ef812de64e5') { throw 'Unexpected released beta.20 package hash' }
+          Expand-Archive $oldZip -DestinationPath $oldDir
+          $oldExe = Join-Path $oldDir 'QuestRotation.exe'
+          if ((Get-Item $oldExe).VersionInfo.ProductVersion -ne '2.4.0-beta.20') { throw 'Unexpected beta.20 executable identity' }
+          $zip = (Resolve-Path "QuestRotation-Windows-$v.zip").Path
+          $p = Start-Process -FilePath $oldExe -WorkingDirectory $oldDir -ArgumentList @('--self-test-updater-package', ('"' + $zip + '"'), $v) -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Released beta.20 updater rejected candidate ZIP: $($p.ExitCode)" }
+          Write-Host 'PASS: real released beta.20 updater extracted, validated and exercised replacement/rollback on the candidate ZIP.'
       - name: End-to-end beta.11 update with unavailable previous TCP port
         shell: pwsh
         timeout-minutes: 5

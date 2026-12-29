@@ -3,7 +3,7 @@
 - Game Mastery: game XP and 29 achievement definitions; local progress derived from existing saves, with duplicate-completion protection.
 - Continue incomplete rotations across midnight, broaden challenge choice by profile, preserve keyboard focus and reduce unnecessary rendering and research.
 - One canonical transparent QuestRotation brand mark in the app sidebar, result image export and OBS; Windows package icons retain the matching tile variant.
-- Original WebView2 SDK license and notice texts accompany the portable app; GitHub updater remains unchanged.
+- Complete original WebView2 SDK license and notice texts are included verbatim in the portable ZIP README.md, preserving compatibility with the GitHub updater in older releases.
 
 ## 2.4.0-beta.20 – Expanded challenge catalog
 

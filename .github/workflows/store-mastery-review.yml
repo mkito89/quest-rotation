@@ -1,0 +1,47 @@
+name: Store Game Mastery review (no publishing)
+on:
+  push:
+    branches: [review/store-game-mastery]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: 4060d25197534acd6d554e0646d286972a83a74a
+          path: store-baseline
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate frontend logic, existing data and updater separation
+        shell: pwsh
+        run: |
+          Get-ChildItem V2/web/*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
+          foreach ($test in @('challenges','engine','game-search','platforms','profile-identity','shutdown','updater','polish','mastery')) {
+            node "V2/tests/$test.cjs"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+      - name: Exercise actual Chromium UI in both editions with mocked data
+        shell: pwsh
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npx playwright install chromium
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          foreach ($test in @('game-search-ui','polish-ui','mastery-ui')) {
+            node "V2/tests/$test.cjs"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          }
+          $env:QR_TEST_STORE='1'
+          node V2/tests/mastery-ui.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build and verify signed CI-only MSIX upgrade from Store 2.4.21.0
+        shell: pwsh
+        run: V2/Store/BuildStore.ps1 -Baseline (Resolve-Path store-baseline).Path

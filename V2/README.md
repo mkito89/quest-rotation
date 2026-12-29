@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.21` (Store candidate, MSIX 2.4.21.0). The Windows beta uses the shared wallpaper-inspired QuestRotation mark:
+Version: `2.4.0-beta.22` (review-only Store candidate, MSIX 2.4.22.0). The Windows beta uses the shared wallpaper-inspired QuestRotation mark:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -111,13 +111,22 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
 - Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V2/VERSION also drives executable metadata, UI and update comparison; the extracted ZIP is tested against that version before publication. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
-## Beta 20 stability & usability review (unreleased)
+## Beta 20 stability & usability (available in Store 2.4.21.0)
 
 - Profile preferences now weight eligible objectives instead of narrowing Competitive or Adventure to a few tasks; Chill still avoids hard tasks where alternatives exist. The last eight distinct suggestions per game are considered, including when many other titles have rotated in between. Unsuitable and too-hard feedback still excludes tasks.
 - Unfinished sessions survive midnight/restart. An untouched session can be redrawn; a started or paused session keeps its progress. Closing a carried session on the next day honours that day's explicit closure. XP and existing save schema stay unchanged.
 - Only the visible panel and global badges are refreshed, and challenge-pool details are populated when opened. Existing controls retain their expansion and keyboard focus; open challenge estimates, pin and enable labels are clearer.
 - Known reviewed games do not repeatedly trigger automatic research unless Steam launch metadata is missing. Manual research remains available. The latest local backup and native close snapshot are recorded immediately, while redundant queued disk writes are coalesced.
 - Review tests: `node V2/tests/polish.cjs` (200 synthetic games, 250 rotations and 2,500 tasks), `node V2/tests/polish-ui.cjs` (Chromium, mocked local API, no external traffic), plus the existing tests. The review workflow builds and validates the Windows executable without creating a release.
+
+## Game Mastery and Store updater (review candidate)
+
+- Existing rotation XP is attributed to the completed game IDs in each rotation, including the original multiplier. Game levels use 500 game XP per level. This does not issue additional XP or change the global rank, rotation rewards or the save format.
+- The Profile & Stats page lists game progress and expandable achievements, including games removed from the library when history remains. My Games shows a small progress summary. Known titles are reconciled on re-add only through an unambiguous exact name or Steam ID; editions remain separate.
+- Raw completed challenge counts and XP reflect the existing self-reported history, not actual gaming time. Mastery achievements only count completed objectives from settled rotations, at most once per title/game/rotation date. Higher goals require a variety of objectives and multiple days; no streak decay, account, time verification, telemetry, in-game integration or new data transfers. Undo/delete recomputes rewards and unlocks directly from the surviving state; archive does not award twice. No claims of verified in-game achievements.
+- Four general achievement definitions cover any game; 25 additional game-specific definitions across 12 reviewed profiles, with two reused for older conditional FIFA/EA FC Ultimate Team editions. Specific achievements require exact reviewed objective matches (title, anchor and description), including historical matches. Unknown or materially changed historical challenges contribute to general progress only. `web/mastery-data.js` is the frozen reviewed objective mapping: append verified new signatures, retain previously approved historical entries, and update the selectors/tests in `web/mastery.js` when adding definitions. Do not infer game modes from unverified titles or online metadata.
+- All progress is derived from existing local plans; no new saved fields or migration needed. `node V2/tests/mastery.cjs` and `node V2/tests/mastery-ui.cjs` exercise the logic and browser UI. The public beta and Store submission are unchanged until release approval.
+- Store builds expose “Update im Store prüfen” / “Check for updates in Store”, opening the fixed QuestRotation product page only on explicit click. The portable updater is unchanged.
 
 ## Near-term roadmap / acceptance gates
 

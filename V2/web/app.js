@@ -1,7 +1,8 @@
 (()=>{
 'use strict';
-const $=id=>document.getElementById(id), E=window.QR, catalog=window.QRCatalog;
-let s, view='today',toastTimer,queryCounter=0,selectedResult=null,repairGame=null,searchTimer,ac;
+const $=id=>document.getElementById(id), E=window.QR, catalog=window.QRCatalog, M=window.QRMastery;
+const storeBuild=document.documentElement.dataset.updateChannel==='store';
+let s, view='today',masteryFocus=null,toastTimer,queryCounter=0,selectedResult=null,repairGame=null,searchTimer,ac;
 const running=new Set();
 const CATALOG_KEY='qr-reviewed-catalog-v1';
 try{const cached=JSON.parse(localStorage.getItem(CATALOG_KEY)||'null');if(cached)catalog.install(cached)}catch{}
@@ -83,7 +84,7 @@ function renderToday(){
   lock.setAttribute('aria-pressed',String(q.locked));lock.dataset.action='lock';const swapQuest=button(t('Challenge tauschen','Swap challenge'),'secondary',()=>swap(p,i,'quest'),disabled),swapGame=button(t('Spiel tauschen','Swap game'),'secondary',()=>swap(p,i,'game'),disabled);swapQuest.dataset.action='swap-quest';swapGame.dataset.action='swap-game';tools.append(lock,swapQuest,swapGame);optional.append(tools);
   const progressRow=el('div','quest-progress'),sel=el('select');sel.setAttribute('aria-label',t('Manueller Fortschritt','Manual progress'));sel.dataset.action='progress';for(const v of [0,25,50,75]){const opt=el('option','',v+' %');opt.value=v;sel.append(opt)}sel.value=E.progress(q);sel.disabled=p.paused;sel.onchange=()=>{if(E.setProgress(p,i,Number(sel.value))){save();render()}};progressRow.append(el('span','',t('Fortschritt','Progress')),sel);optional.append(progressRow);
   const indicators=[q.locked?t('Fixiert','Locked'):'',E.progress(q)>0?E.progress(q)+' %':''].filter(Boolean);if(indicators.length)info.append(el('small','quest-indicators',indicators.join(' · ')));
-  const doneButton=button(t('✓ Erledigt','✓ Done'),'check',()=>{if(E.toggle(p,i)){save();sound(E.completed(p)?'win':'check');notify(E.resolved(p)?t('Schöne Runde!','Nice session!'):t('Gut gemacht!','Nice work!'));render()}},p.paused),laterButton=button(t('Nächstes Mal','Next time'),'secondary',()=>{if(E.nextTime(p,i)){save();render();notify(t('Für später zurückgestellt.','Saved for next time.'))}});doneButton.dataset.action='done';laterButton.dataset.action='later';outcomes.append(doneButton,laterButton);
+  const doneButton=button(t('✓ Erledigt','✓ Done'),'check',()=>{const before=p.quests.filter(q=>!E.answered(q)).length===1?M.calculate(s):null;if(E.toggle(p,i)){save();sound(E.completed(p)?'win':'check');notifyMastery(before,E.resolved(p)?t('Schöne Runde!','Nice session!'):t('Gut gemacht!','Nice work!'));render()}},p.paused),laterButton=button(t('Nächstes Mal','Next time'),'secondary',()=>{const before=p.quests.filter(q=>!E.answered(q)).length===1?M.calculate(s):null;if(E.nextTime(p,i)){save();render();notifyMastery(before,t('Für später zurückgestellt.','Saved for next time.'))}});doneButton.dataset.action='done';laterButton.dataset.action='later';outcomes.append(doneButton,laterButton);
  }else{outcomes.classList.add('quest-outcomes-resolved');const status=el('span','quest-outcome-label',q.done?t('✓ Erledigt','✓ Done'):t('Nächstes Mal','Next time'));const undo=button(t('Rückgängig','Undo'),'secondary',()=>{if(q.nextTime?E.undoNextTime(p,i):E.toggle(p,i)){save();render()}},p.paused);undo.dataset.action='undo';outcomes.append(status,undo)}
  const feedback=el('div','quest-rating'),choices=el('div','feedback-choices');feedback.append(el('span','muted',t('Challenge bewerten','Rate challenge')));
  for(const [value,label] of [[1,t('Interessant','Interesting')],[-1,t('Langweilig','Boring')],[-2,t('Unpassend','Does not fit')],[-3,t('Zu schwer','Too hard')]]){const b=button(label,'secondary'+(E.rating(s,q)===value?' rating-active':''),()=>{E.rate(s,q,E.rating(s,q)===value?0:value);save();render();notify(t('Bewertung lokal gespeichert.','Rating saved locally.'))});b.setAttribute('aria-pressed',String(E.rating(s,q)===value));b.dataset.action='rate-'+value;choices.append(b)}feedback.append(choices);optional.append(feedback);
@@ -96,13 +97,14 @@ function renderToday(){
   next?.focus?.({preventScroll:true});
  }
 }
+function notifyMastery(before,fallback){if(!before){notify(fallback);return}const unlocked=M.newUnlocks(before,M.calculate(s));if(!unlocked.length){notify(fallback);return}const first=unlocked[0];notify('🏅 '+t('Erfolg freigeschaltet: ','Achievement unlocked: ')+t(first.de,first.en)+' · '+first.game+(unlocked.length>1?' (+'+(unlocked.length-1)+')':''))}
 function swap(p,i,kind){const wasOpen=$('quests').querySelectorAll('details.quest-options')[i]?.open;if(E.swap(s,p,i,kind)){save();sound('swap');render();if(wasOpen){const next=$('quests').querySelectorAll('details.quest-options')[i];if(next)next.open=true}}else notify(t('Keine passende Alternative verfügbar.','No suitable alternative available.'))}
 function ideas(name,genre,appid){return catalog.ideas(name,genre,appid).map(E.quest)}
 function add(name,steamAppId='',genre='',defer=false,platform='',metadata={}){const genreManual=!!catalog.genreKey(genre);genre=catalog.genreKey(genre)||catalog.detectGenre(metadata);const g=E.addGame(s,{name,steamAppId,genre,genreManual,igdbId:metadata.igdbId,coverId:restrictedArtwork(name)?'':metadata.coverId,platforms:platform?[platform]:[],quests:ideas(name,genre,steamAppId)});if(g&&!defer){E.refreshPool(s,catalog,g.id);save();render();if(canOnline()){if(researchNeeded(g))research(g);scheduleCoverMatching([g])}}return g}
-function renderGames(){if(view!=='games')return;const q=E.norm($('game-filter').value),grid=$('game-grid'),expanded=new Set([...grid.querySelectorAll('details[open]')].map(d=>d.dataset.game));grid.replaceChildren();$('library-count').textContent=E.eligible(s).length+' / '+s.games.length+' '+t('aktiv','active');$('nav-count').textContent=s.games.length;
+function renderGames(){if(view!=='games')return;const mastery=new Map(M.calculate(s).map(r=>[r.id,r]));const q=E.norm($('game-filter').value),grid=$('game-grid'),expanded=new Set([...grid.querySelectorAll('details[open]')].map(d=>d.dataset.game));grid.replaceChildren();$('library-count').textContent=E.eligible(s).length+' / '+s.games.length+' '+t('aktiv','active');$('nav-count').textContent=s.games.length;
  const games=s.games.filter(g=>E.norm(g.name).includes(q));if(!games.length){grid.append(empty(t('Keine passenden Spiele','No matching games'),t('Füge einen Titel hinzu oder importiere installierte Games.','Add a title or import installed games.')));return}
  for(const g of games){const c=el('article','game-card'+(g.enabled?'':' off')),head=el('div','section-head');const pin=button(g.pinned?'★':'☆','icon',()=>{g.pinned=!g.pinned;save();render()},!g.enabled);pin.setAttribute('aria-label',t('Spiel bevorzugen: ','Prioritize game: ')+g.name);pin.setAttribute('aria-pressed',String(g.pinned));pin.title=t('Bei Rotationen bevorzugen','Prioritize in rotations');head.append(el('h3','',g.name),pin);let status=running.has(g.id)?t('Recherche läuft …','Researching…'):g.research?.status==='leads'?t('Quellen gefunden · keine automatische Freigabe','Sources found · not auto-approved'):g.research?.status==='profile'?t('Spielprofil gefunden','Game profile found'):g.research?.status==='no-match'?t('Keine neuen passenden Quellen','No new matching sources'):g.research?.status==='unavailable'?t('Quellen nicht erreichbar','Sources unavailable'):t('Lokale Ideen verfügbar','Local ideas available');
- c.append(cover(g),head);if(!g.steamAppId&&!g.coverId&&!catalog.find(g.name)?.ids?.[0]&&!restrictedArtwork(g.name))c.append(button(t('Cover / Spiel zuordnen','Match game / cover'),'link-button match-game',()=>openAddGame(g.platforms?.[0]||'',g)));if(g.coverId&&!g.steamAppId)c.append(el('small','igdb-attribution','IGDB'));const platformNames=(g.platforms||[]).map(id=>window.QRSteam.platform(id)?.name).filter(Boolean);if(platformNames.length)c.append(el('span','platform-tags',platformNames.join(' · ')));c.append(el('small','',(g.quests.some(q=>q.quality==='game')?'Customized Challenges':g.quests.length?'Genre Challenges':t('Noch kein Challenge-Pool','No challenge pool yet'))+' · '+g.quests.length+' '+t('Ideen','ideas')+' · '+status+(g.research?.checkedAt?' · '+g.research.checkedAt.slice(0,10):'')));
+ c.append(cover(g),head);const progress=mastery.get(g.id);if(progress){const mini=el('div','mastery-mini');mini.append(masteryBar(progress),button(t('Erfolge ansehen','View achievements')+' · '+progress.unlocked+'/'+progress.achievements.length,'link-button mastery-link',()=>{masteryFocus=g.id;$('mastery-filter').value='';show('profile');$('mastery-grid').scrollIntoView({block:'start'})}));c.append(mini)}if(!g.steamAppId&&!g.coverId&&!catalog.find(g.name)?.ids?.[0]&&!restrictedArtwork(g.name))c.append(button(t('Cover / Spiel zuordnen','Match game / cover'),'link-button match-game',()=>openAddGame(g.platforms?.[0]||'',g)));if(g.coverId&&!g.steamAppId)c.append(el('small','igdb-attribution','IGDB'));const platformNames=(g.platforms||[]).map(id=>window.QRSteam.platform(id)?.name).filter(Boolean);if(platformNames.length)c.append(el('span','platform-tags',platformNames.join(' · ')));c.append(el('small','',(g.quests.some(q=>q.quality==='game')?'Customized Challenges':g.quests.length?'Genre Challenges':t('Noch kein Challenge-Pool','No challenge pool yet'))+' · '+g.quests.length+' '+t('Ideen','ideas')+' · '+status+(g.research?.checkedAt?' · '+g.research.checkedAt.slice(0,10):'')));
  if(!catalog.find(g.name,g.steamAppId)){
   const genreLabel=el('label','muted',t('Spieltyp','Game type')),select=el('select');select.setAttribute('aria-label',t('Spieltyp für ','Game type for ')+g.name);
   const automatic=el('option','',t('Nicht erkannt / Auto','Unknown / Auto'));automatic.value='';select.append(automatic);
@@ -129,12 +131,17 @@ function historyRow(p,compact=false){const x=el('article',compact?'recent-row':'
 function renderHistory(){const query=E.norm($('history-filter').value);let rows=E.history(s).filter(p=>p.quests.some(q=>E.norm(q.name+' '+q.title).includes(query)));if(!$('history-all').checked)rows=rows.slice(0,10);$('history-list').replaceChildren(...rows.map(p=>historyRow(p)));if(!rows.length)$('history-list').append(empty(t('Noch keine Einträge','No entries yet'),t('Deine Gaming-Sessions erscheinen hier.','Your gaming sessions appear here.')));}
 function renderRecent(){$('recent').replaceChildren(...E.history(s).slice(0,3).map(p=>historyRow(p,true)));if(!$('recent').children.length)$('recent').append(el('p','muted',t('Noch keine Rotationen.','No rotations yet.')))}
 function renderProgress(st){$('balance').textContent=nf(st.points);$('mini-level').textContent=st.level;$('mini-rank').textContent=st.rank.name+' · Level '+st.level;$('xp-progress').style.width=st.xp/10+'%';$('xp-label').textContent=nf(st.xp)+' / '+nf(1000)+' XP';}
+function masteryBar(r){const box=el('div','mastery-progress'),head=el('div','mastery-meta'),track=el('div','progress-track'),fill=el('div');head.append(el('strong','accent','Level '+r.level),el('small','',nf(r.xp)+' XP'));track.setAttribute('role','progressbar');track.setAttribute('aria-label',t('Spiellevel-Fortschritt','Game level progress'));track.setAttribute('aria-valuemin','0');track.setAttribute('aria-valuemax',String(r.nextXP));track.setAttribute('aria-valuenow',String(r.levelXP));fill.style.width=r.levelXP/r.nextXP*100+'%';track.append(fill);box.append(head,track,el('small','muted',nf(r.levelXP)+' / '+nf(r.nextXP)+' XP · '+nf(r.done)+' '+t('Challenges erledigt','challenges completed')));return box}
+function renderMastery(){if(view!=='profile')return;const grid=$('mastery-grid'),filter=E.norm($('mastery-filter').value),open=new Set([...grid.querySelectorAll('details[open]')].map(x=>x.dataset.game));const records=M.calculate(s).filter(r=>E.norm(r.name).includes(filter));grid.replaceChildren();if(!records.length){grid.append(empty(t('Noch keine Spiele','No games yet'),t('Füge Spiele hinzu und schließe Challenges ab.','Add games and complete challenges.')));return}
+ for(const r of records){const card=el('article','mastery-card'),head=el('div','mastery-title'),info=el('div');info.append(el('h3','',r.name),el('small','muted',r.active?t('Spielbibliothek','Game library'):t('Aus deiner History','From your history')));head.append(cover(r),info);card.append(head,masteryBar(r));const details=el('details','mastery-achievements');details.dataset.game=r.id;details.open=open.has(r.id)||masteryFocus===r.id;details.append(el('summary','',t('Erfolge','Achievements')+' · '+r.unlocked+' / '+r.achievements.length));for(const a of r.achievements){const row=el('div','mastery-achievement'+(a.unlocked?' unlocked':'')),icon=el('span','mastery-medal',a.unlocked?'🏅':'◇'),text=el('div','mastery-achievement-text');icon.setAttribute('aria-hidden','true');text.append(el('strong','',t(a.de,a.en)),el('small','',t(a.detailDe,a.detailEn)));const metrics=[a.value+'/'+a.target];if(a.daysTarget>1)metrics.push(a.days+'/'+a.daysTarget+' '+t('Tage','days'));if(a.uniqueTarget)metrics.push(a.unique+'/'+a.uniqueTarget+' '+t('versch.','different'));if(a.modes!==undefined)metrics.push(a.modes+'/3 '+t('Modi','modes'));text.append(el('small','mastery-metric',a.unlocked?t('Freigeschaltet','Unlocked'):metrics.join(' · ')));const bar=el('div','progress-track'),fill=el('div');fill.style.width=a.percent+'%';bar.append(fill);text.append(bar);row.append(icon,text);details.append(row)}card.append(details);grid.append(card)}masteryFocus=null;
+}
 function renderStats(st=E.stats(s)){$('level').textContent=st.level;
  const vals=[[t('Punkte','Points'),nf(st.points)],[t('Challenges','Challenges'),st.done],[t('Spiele','Games'),st.games],[t('Rotationen','Rotations'),st.rotations],[t('Geschätzte Minuten','Estimated minutes'),st.minutes],[t('Beste Rotation','Best rotation'),nf(st.bestReward)+' XP'],[t('Rang','Rank'),st.rank.name]];
  $('stat-grid').replaceChildren(...vals.map(([l,v])=>{const x=el('article','panel');x.append(el('span','muted',l),el('strong','stat-val',v));return x}));
  const days=Array.from({length:7},(_,i)=>{let d=new Date();d.setDate(d.getDate()-6+i);const date=E.day(d);return {label:d.toLocaleDateString(s.settings.language,{weekday:'short'}),count:s.plans.filter(p=>p.date===date).reduce((a,p)=>a+E.count(p),0)}}),max=Math.max(1,...days.map(d=>d.count));
  $('week').replaceChildren(...days.map(d=>{const x=el('div','column'),b=el('div','bar');b.style.height=(d.count/max*75)+'%';x.append(el('span','',d.count),b,el('small','',d.label));return x}));
  $('badges').replaceChildren(...[[st.done>=1,'✦',t('Erster Schritt','First step')],[st.games>=5,'◇',t('Weltenbummler','Explorer')],[st.rotations>=10,'★',t('Rotation Veteran','Rotation veteran')],[st.points>=5000,'⬡',t('5.000 XP','5,000 XP')]].map(([yes,icon,name])=>{const x=el('div','badge-row'+(yes?'':' locked'));x.append(el('strong','accent',icon),el('span','',name),el('small','',yes?t('Freigeschaltet','Unlocked'):t('Gesperrt','Locked')));return x}))
+ renderMastery();
 }
 function renderSettings(){catalogState();updateUi();$('language').value=s.settings.language;$('mode').value=s.settings.mode;$('volume').value=s.settings.volume;$('sound-setting').checked=s.settings.sound;$('online-setting').checked=s.settings.online;$('sound').textContent=s.settings.sound?'♫':'♩';$('sound').setAttribute('aria-pressed',String(s.settings.sound));$('migrate').disabled=s.games.length>0||s.plans.length>0||window.questDesktop.localOnly}
 function render(){
@@ -187,6 +194,12 @@ async function syncCatalog(manual=false){
 }
 let checkingUpdate=false,updateInfo=null,updatePhase='idle',updateProgress=0,updateIndeterminate=false,updatePollRunning=false;
 function updateUi(){
+ if(storeBuild){
+  const check=$('check-update');check.textContent=t('Update im Store prüfen','Check for updates in Store');check.disabled=checkingUpdate;
+  $('update-link').hidden=true;$('update-install').hidden=true;$('update-progress').hidden=true;$('update-notice').classList.add('hidden');
+  if(!checkingUpdate)$('update-status').textContent=t('Updates werden vom Microsoft Store verwaltet.','Updates are managed by the Microsoft Store.');
+  return;
+ }
  const j=updateInfo,available=!!j?.available,integrated=!!j?.integrated,busy=['downloading','verifying','applying'].includes(updatePhase);
  const manual=$('update-link'),install=$('update-install'),notice=$('update-notice'),progress=$('update-progress');
  manual.hidden=!available||busy;install.hidden=!available||!integrated;install.disabled=busy||!canOnline();
@@ -208,6 +221,16 @@ function updateUi(){
  }
 }
 async function checkUpdate(manual=false){
+ if(storeBuild){
+  if(!manual||checkingUpdate)return;
+  checkingUpdate=true;updateUi();
+  try{
+   const r=await fetch('/api/store/open',{method:'POST',signal:AbortSignal.timeout(10000)});
+   if(!r.ok)throw Error();
+   $('update-status').textContent=t('Microsoft Store geöffnet.','Microsoft Store opened.');
+  }catch{$('update-status').textContent=t('Microsoft Store konnte nicht geöffnet werden.','Microsoft Store could not be opened.')}finally{checkingUpdate=false;$('check-update').disabled=false}
+  return;
+ }
  if(checkingUpdate||updatePollRunning)return;if(!canOnline()){if(manual)$('update-status').textContent=t('Online-Verbindung nötig.','Internet connection required.');return}checkingUpdate=true;$('check-update').disabled=true;$('update-status').textContent=t('Suche läuft …','Checking…');
  try{
   const r=await fetch('/api/update',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const j=await r.json();
@@ -216,7 +239,7 @@ async function checkUpdate(manual=false){
  }catch{$('update-status').textContent=t('Update-Suche momentan nicht möglich.','Update check unavailable.')}finally{checkingUpdate=false;$('check-update').disabled=false}
 }
 async function startPortableUpdate(){
- if(updatePollRunning||!updateInfo?.available||!updateInfo?.integrated||!canOnline())return;
+ if(storeBuild||updatePollRunning||!updateInfo?.available||!updateInfo?.integrated||!canOnline())return;
  // Explicit click only; never auto-install during a background update check.
  updatePollRunning=true;updatePhase='downloading';updateProgress=0;updateIndeterminate=true;updateUi();
  let applySent=false;
@@ -251,7 +274,7 @@ $('generate').onclick=()=>{const p=plan(),next=E.resolved(p)?E.startNext(s):E.ge
 $('archive-session').onclick=()=>{if(E.closeSession(s,plan(),'archive')){save();render();notify(t('Session archiviert. Deine XP bleiben erhalten.','Session archived. Your XP are preserved.'))}};
 $('delete-session').onclick=()=>{const p=plan();if(!E.resolved(p))return;if(!confirm(t('Diese Session wirklich löschen? '+nf(p.reward)+' XP und der History-Eintrag gehen verloren.','Really delete this session? '+nf(p.reward)+' XP and its history entry will be lost.')))return;if(E.closeSession(s,p,'delete')){save();render();notify(t('Session gelöscht.','Session deleted.'))}};
 $('pause').onclick=()=>{const p=plan();if(p){p.paused=!p.paused;save();render()}};
-$('game-filter').oninput=renderGames;$('history-filter').oninput=renderHistory;$('history-all').onchange=renderHistory;
+$('mastery-filter').oninput=renderMastery;$('game-filter').oninput=renderGames;$('history-filter').oninput=renderHistory;$('history-all').onchange=renderHistory;
 $('refresh-all').onclick=()=>refresh(true);
 $('sound').onclick=()=>{s.settings.sound=!s.settings.sound;save();sound('check');renderSettings()};
 for(const [id,key] of [['language','language'],['mode','mode'],['volume','volume'],['sound-setting','sound'],['online-setting','online']])$(id).onchange=e=>{const a=e.target;s.settings[key]=a.type==='checkbox'?a.checked:a.type==='range'?Number(a.value):a.value;save();render();if(key==='online'){if(a.checked){syncCatalog();refresh();$('chartsRefresh').click();if(view==='games')scheduleCoverMatching(s.games)}else coverQueue.clear()}};

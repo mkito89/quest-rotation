@@ -6,7 +6,7 @@
 <p align="center"><strong>Mehr Abwechslung. Weniger Grind. / More variety. Less grind.</strong></p>
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9NTW8QHRF2SW"><strong>⬇ Microsoft Store</strong></a> ·
-  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20">Portable Windows-Beta 20</a> ·
+  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21">Portable Windows-Beta 21</a> ·
   <a href="https://quest-rotation.pages.dev/">Website</a> ·
   <a href="https://quest-rotation.pages.dev/#demo">Trailer ansehen</a> ·
   <a href="https://discord.gg/V7kdTdmUNq">Discord</a> ·
@@ -26,7 +26,7 @@ Du hast eine volle Spielebibliothek, aber keine Idee, was du zocken sollst? Ques
 | Ausgabe | Version | Download |
 | --- | --- | --- |
 | Microsoft Store (empfohlen) | **2.4.22.0** | [Kostenlos installieren](https://apps.microsoft.com/detail/9NTW8QHRF2SW) |
-| Portable Windows-Beta | **2.4.0-beta.20** | [ZIP herunterladen](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20) |
+| Portable Windows-Beta | **2.4.0-beta.21** | [ZIP herunterladen](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) |
 
 ### Neue Challenge-Logik
 
@@ -44,18 +44,18 @@ Beispiele aus dem Challenge-Konzept:
 | Assetto Corsa EVO | Verbessere deine Rundenzeit in aufeinanderfolgenden gültigen Runden. |
 | Path of Exile 2 | Probiere einen neuen Build oder eine andere Klasse aus. |
 
-Die Store-Ausgabe enthält zusätzlich eine verbesserte Challenge-Auswahl, weniger Wiederholungen, fortsetzbare Rotationen über Mitternacht hinweg, schnellere Aktualisierungen der Oberfläche und Verbesserungen bei Bedienung und Datenspeicherung. Die portable Beta 20 enthält die erweiterte Challenge-Sammlung, aber noch nicht alle Store-Optimierungen.
+Beide Ausgaben enthalten die verbesserte Challenge-Auswahl, weniger Wiederholungen, fortsetzbare Rotationen über Mitternacht hinweg, schnellere Aktualisierungen der Oberfläche und Verbesserungen bei Bedienung und Datenspeicherung.
 
-### Neu in Store 2.4.22.0: Game Mastery
+### Game Mastery – jetzt in beiden Ausgaben
 
 - Sammle XP und Level für jedes einzelne Spiel. Deine bisherigen Rotationen werden berücksichtigt.
 - Schalte 25 spielspezifische und 4 allgemeine Achievements frei. Fortschritt basiert auf selbst bestätigten Challenges; dieselbe Aufgabe zählt pro Spiel und Tag nur einmal für Achievements.
 - Deine globale XP, Rotationen und Spielstände bleiben erhalten. Fortschritte werden lokal gespeichert, ohne zusätzliche Telemetrie, Konten oder Ingame-Überwachung.
 - In der Store-Ausgabe führt „Update im Store prüfen“ direkt zum Microsoft Store. Die portable Beta behält ihren GitHub-Updater.
 
-Game Mastery ist derzeit exklusiv in der Store-Ausgabe verfügbar.
+Die portable Beta 21 übernimmt die Store-Verbesserungen und verwendet das einheitliche Markenlogo in der App, in Ergebnisbildern und in der OBS-Browserquelle. Die originalen WebView2-Lizenzhinweise liegen dem Paket bei.
 
-[Änderungen der Store-Version](https://github.com/mkito89/quest-rotation/blob/store/msix-next/V2/CHANGELOG.md) · [Beta-20-Release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20)
+[Änderungen der Store-Version](https://github.com/mkito89/quest-rotation/blob/store/msix-next/V2/CHANGELOG.md) · [Beta-21-Release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21)
 
 ## So funktioniert's
 
@@ -98,7 +98,7 @@ Game Mastery ist derzeit exklusiv in der Store-Ausgabe verfügbar.
 
 **Portable Beta:**
 
-1. Lade die [Windows-ZIP der Beta 20](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20) herunter.
+1. Lade die [Windows-ZIP der Beta 21](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) herunter.
 2. Entpacke die gesamte ZIP in einen eigenen Ordner.
 3. Starte `QuestRotation.exe`.
 
@@ -172,7 +172,7 @@ Unser Fokus: bessere und abwechslungsreichere Challenges, Stabilität, Bedienbar
 ### Latest releases · 29 December 2026
 
 - **Microsoft Store 2.4.22.0** ([recommended download](https://apps.microsoft.com/detail/9NTW8QHRF2SW)): improved challenge selection, fewer repeats, rotation continuity across midnight, faster UI updates and improved usability and persistence. Game Mastery adds per-game XP and levels, 25 game-specific and 4 general achievements, and local progress based on completed challenges. The same objective counts at most once per game and day toward achievements. Existing global XP, rotations and saves remain intact. No additional tracking, accounts or in-game monitoring. The Store edition now includes a native “Check for updates in Store” button.
-- **Portable Beta 2.4.0-beta.20** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Game Mastery and the latest Store improvements are not included in this portable release.
+- **Portable Beta 2.4.0-beta.21** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Includes Game Mastery and the Store usability and performance improvements, unified branding in the app, result images and OBS output, and bundled WebView2 license notices.
 
 ### Features
 
@@ -184,7 +184,7 @@ Unser Fokus: bessere und abwechslungsreichere Challenges, Stabilität, Bedienbar
 
 ### Installation
 
-Use the [Microsoft Store](https://apps.microsoft.com/detail/9NTW8QHRF2SW) for Store-managed updates, or extract the entire [portable Windows Beta ZIP](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.20) and launch `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. The portable beta is unsigned; do not disable security protections. Store and portable editions keep separate local profiles. Export a JSON backup before updating.
+Use the [Microsoft Store](https://apps.microsoft.com/detail/9NTW8QHRF2SW) for Store-managed updates, or extract the entire [portable Windows Beta ZIP](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) and launch `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. The portable beta is unsigned; do not disable security protections. Store and portable editions keep separate local profiles. Export a JSON backup before updating.
 
 QuestRotation is not an in-game overlay, and compatibility with anti-cheat systems is not guaranteed. See the [anti-cheat FAQ](https://quest-rotation.pages.dev/#anticheat) and the technical notes above.
 

@@ -1,7 +1,7 @@
-name: Store Game Mastery review (no publishing)
+name: Store branding review (no publishing)
 on:
   push:
-    branches: [review/store-game-mastery]
+    branches: [review/unify-logo-store]
 permissions:
   contents: read
 jobs:
@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: 4060d25197534acd6d554e0646d286972a83a74a
+          ref: c335e911288aa8bc9bd020d1e9b05f2db57d3441
           path: store-baseline
       - uses: actions/setup-node@v4
         with:
@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           Get-ChildItem V2/web/*.js | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
-          foreach ($test in @('challenges','engine','game-search','platforms','profile-identity','shutdown','updater','polish','mastery')) {
+          foreach ($test in @('challenges','engine','game-search','platforms','profile-identity','shutdown','updater','polish','mastery','branding')) {
             node "V2/tests/$test.cjs"
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
@@ -42,6 +42,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - name: Build and verify signed CI-only MSIX upgrade from Store 2.4.21.0
+      - name: Build and verify signed CI-only MSIX upgrade from Store 2.4.22.0
         shell: pwsh
         run: V2/Store/BuildStore.ps1 -Baseline (Resolve-Path store-baseline).Path
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QuestRotation-Microsoft-Store-2.4.23.0-review
+          path: |
+            QuestRotation-Store-*-x64.msix
+            QuestRotation-Store-*-x64.msix.sha256

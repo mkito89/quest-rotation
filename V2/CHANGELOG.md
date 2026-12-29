@@ -1,3 +1,8 @@
+## 2.4.0-beta.23 - Unified brand mark (Store review candidate)
+
+- Use the exact official transparent QuestRotation mark in the app sidebar, result PNG and OBS, served locally as an embedded asset.
+- Preserve the existing correct Windows executable and package tile icons, and verify brand identity in offline and native tests.
+
 ## 2.4.0-beta.22 – Store Game Mastery review candidate (not published)
 
 - Local per-game XP and achievement progress from existing rotation history. Global XP and save schema unchanged.

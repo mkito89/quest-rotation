@@ -1,7 +1,7 @@
 # QuestRotation – Microsoft Store update candidate
 
-- Published Store version: MSIX 2.4.21.0 (app beta.21), source commit 4060d25197534acd6d554e0646d286972a83a74a.
-- Review-only candidate: MSIX 2.4.22.0, app 2.4.0-beta.22, x64, same package name, publisher and package family. Not approved for submission or publication.
+- Published Store version: MSIX 2.4.22.0 (app beta.22), source commit c335e911288aa8bc9bd020d1e9b05f2db57d3441.
+- Review-only candidate: MSIX 2.4.23.0, app 2.4.0-beta.23, x64, same package name, publisher and package family. Not approved for submission or publication.
 - Microsoft signs the submission package after certification. The unsigned upload is NOT a public sideload installer.
 - Store data remain in the existing package LocalState directory. Portable profile remains separate; no automatic migration.
 - No GitHub binary update in Store builds. Challenge catalog and IGDB metadata/cover lookup are still available as online features.
@@ -10,11 +10,15 @@
 
 ## Candidate workflow
 
-GitHub Actions on store/msix-next packages the unsigned MSIX, builds the original submitted source, signs separate CI-only copies with a temporary certificate, installs 2.4.21.0 and upgrades it to 2.4.22.0, checks library/profile, existing XP, per-game achievements, unfinished progression and update routing, and uninstalls. Only the unsigned new MSIX and SHA-256 are uploaded as artifacts. The CI test certificate is never distributed.
+GitHub Actions on store/msix-next packages the unsigned MSIX, builds the original submitted source, signs separate CI-only copies with a temporary certificate, installs 2.4.22.0 and upgrades it to 2.4.23.0, checks library/profile, existing XP, per-game achievements, unfinished progression and update routing, and uninstalls. Only the unsigned new MSIX and SHA-256 are uploaded as artifacts. The CI test certificate is never distributed.
 
 After first publication: in Partner Center open the same product (Store ID 9NTW8QHRF2SW), start an update, upload the candidate MSIX (not the surrounding ZIP), review the listing, privacy URL and testing notes, and submit for certification. Do not cancel or alter submission 1. A separate Microsoft certification is still required.
 
 ### What's new / Neuerungen
+
+DE: Einheitliches offizielles QuestRotation-Logo in der App, Ergebnisbildern und OBS. Bestehende Windows-Paketicons bleiben erhalten.
+
+EN: Unified official QuestRotation mark in the app, result images, and OBS. Existing Windows package icons remain unchanged.
 
 DE: Game Mastery mit eigenen XP und Erfolgen pro Spiel aus dem vorhandenen Verlauf; globaler XP-Stand und gespeicherter Fortschritt bleiben unverändert. „Update im Store prüfen“ öffnet die feste Store-Produktseite. WebView2-Lizenzhinweise werden im Paket mitgeliefert.
 

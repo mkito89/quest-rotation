@@ -15,7 +15,7 @@ internal static partial class QuestRotation
     static readonly SemaphoreSlim CoverSlots = new SemaphoreSlim(3,3);
     static string obsKey, obsPage;
     static readonly Lazy<string> ObsLogo = new Lazy<string>(() => {
-        using(var input=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("icon.png"))
+        using(var input=System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("brand-mark.png"))
         using(var output=new MemoryStream()){input.CopyTo(output);return Convert.ToBase64String(output.ToArray());}
     });
     const int ImageLimit = 1024*1024;

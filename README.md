@@ -171,3 +171,10 @@ Der Quellcode ist öffentlich einsehbar. Die Beta ist kostenlos zur persönliche
 Source code is publicly viewable. The beta is free for personal use and testing; no additional open-source license is granted.
 
 QuestRotation ist unabhängig und nicht mit Valve, Steam, Twitch oder den dargestellten Spieleherstellern verbunden.
+
+
+[Drittanbieter-Lizenzen / Third-party licenses](./docs/licenses/index.html)
+
+QuestRotation wird derzeit kostenlos und nichtkommerziell betrieben und erzielt keine Einnahmen. Bei rechtlichen Anliegen oder Klärungsbedarf: [mkito89@gmail.com](mailto:mkito89@gmail.com).
+
+QuestRotation is currently operated as a free, noncommercial project and generates no revenue. For legal concerns or requests for clarification: [mkito89@gmail.com](mailto:mkito89@gmail.com).

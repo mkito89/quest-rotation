@@ -40,3 +40,5 @@ const snapshot=JSON.stringify(large),restored=E.restore(JSON.parse(snapshot));as
 assert.equal(E.stats(restored).rotations,250);assert.equal(E.stats(restored).done,1500);assert.equal(E.balance(restored),250*E.reward(6));
 let affected=restored.games[0],unchanged=restored.games[1].quests;E.refreshPool(restored,C,affected.id);assert.equal(restored.games[1].quests,unchanged);
 console.log('PASS: 200-game library, 250 rotations, 2,500 tasks, restore/XP equality, targeted pool refresh; snapshot bytes '+Buffer.byteLength(snapshot));
+
+const M=require('../web/mastery');const start=performance.now(),mastery=M.calculate(restored);const elapsed=performance.now()-start;assert.equal(mastery.reduce((sum,r)=>sum+r.xp,0),E.balance(restored));assert.equal(mastery.reduce((sum,r)=>sum+r.done,0),1500);assert.equal(mastery.length,200);assert.deepEqual(M.calculate(E.restore(JSON.parse(snapshot))),M.calculate(large));console.log('PASS: Mastery matches global XP and existing history in 200-game/250-rotation stress case; calculation '+elapsed.toFixed(1)+'ms');

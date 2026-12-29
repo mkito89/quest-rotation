@@ -81,7 +81,7 @@ console.log('PASS: Next time, locked/started/paused tasks, persistent status, un
  E.addGame(ui,{name:'Example',steamAppId:'730',quests:[{title:'Explore',description:'Test'}]});
  let p=E.generate(ui);const nodes=new Map(),$=id=>{if(!nodes.has(id))nodes.set(id,new Element('div'));return nodes.get(id)};
  let redraw,notices=[],textDrawn=[];
- const env={E,s:ui,plan:()=>p,$,t:(de,en)=>ui.settings.language==='en'?en:de,nf:String,
+ const env={E,M:require('../web/mastery.js'),s:ui,plan:()=>p,$,t:(de,en)=>ui.settings.language==='en'?en:de,nf:String,
   el:(...args)=>new Element(...args),button:(label,cls,fn,disabled=false)=>Object.assign(new Element('button',cls,label),{onclick:fn,disabled}),
   typeLabel:()=>'',difficulty:()=>'',sourceLink:()=>new Element('span'),cover:()=>new Element('div'),
   empty:()=>new Element('div'),save:()=>{},render:()=>redraw(),sound:()=>{},notify:m=>notices.push(m),swap:()=>{},

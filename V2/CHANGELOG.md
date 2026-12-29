@@ -1,3 +1,9 @@
+## 2.4.0-beta.22 – Store Game Mastery review candidate (not published)
+
+- Local per-game XP and achievement progress from existing rotation history. Global XP and save schema unchanged.
+- Store-only update button opens the QuestRotation Microsoft Store product page on explicit click; portable updater unchanged.
+- Include WebView2 SDK license and notice files in the distribution.
+
 ## 2.4.0-beta.21 – Store candidate / Beta 20 polish
 
 - Preserve active rotations across midnight, improve profile-aware selection and reduce repeated suggestions per game.

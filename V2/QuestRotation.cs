@@ -45,7 +45,7 @@ internal static partial class QuestRotation
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
     static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
-        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/mastery-data.js","mastery-data.js"},{"/mastery.js","mastery.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
     internal static string CurrentVersion {
         get {
             var info=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(),typeof(AssemblyInformationalVersionAttribute));
@@ -56,7 +56,7 @@ internal static partial class QuestRotation
     internal static string ReadIndexHtml()
     {
         using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html"),Utf8))
-            return reader.ReadToEnd().Replace("__QR_APP_VERSION__",CurrentVersion);
+            return reader.ReadToEnd().Replace("__QR_APP_VERSION__",CurrentVersion).Replace("__QR_UPDATE_CHANNEL__",IsPackaged()?"store":"portable");
     }
     static int VersionSelfTest(string expected)
     {
@@ -64,8 +64,14 @@ internal static partial class QuestRotation
         if(FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location).ProductVersion!=expected)return 32;
         var html=ReadIndexHtml();
         if(!html.Contains("id=\"app-version\">Version "+expected+"</")||html.Contains("__QR_APP_VERSION__"))return 33;
+        if(!html.Contains("data-update-channel=\""+(IsPackaged()?"store":"portable")+"\"")||html.Contains("__QR_UPDATE_CHANNEL__"))return 38;
         if(ShouldOfferUpdate("v"+expected)||ShouldOfferUpdate("invalid")||ShouldOfferUpdate("v1.0.0"))return 34;
         if(!ShouldOfferUpdate("v9999.0.0"))return 35;
+        foreach(string name in new[]{"mastery-data.js","mastery.js"}){
+            if(!Assets.TryGetValue("/"+name,out string resource)||resource!=name||!html.Contains("src=\""+name+"\""))return 36;
+            using(Stream asset=Assembly.GetExecutingAssembly().GetManifestResourceStream(resource))
+                if(asset==null||asset.Length==0)return 37;
+        }
         return 0;
     }
     [STAThread] static void Main(string[] args)
@@ -334,6 +340,7 @@ internal static partial class QuestRotation
                 if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
                 if(r.Path=="/api/games/search"&&r.Method=="POST"){GameSearch(stream,r);return;}
                 if(r.Method=="GET"&&r.Path.StartsWith("/api/cover/")){Cover(stream,r);return;}
+                if(r.Method=="POST"&&r.Path=="/api/store/open"){OpenStorePage(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update"){UpdateCheck(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update/prepare"){PreparePortableUpdate(stream);return;}
                 if(r.Method=="GET"&&r.Path=="/api/update/status"){UpdateStatus(stream);return;}
@@ -358,6 +365,17 @@ internal static partial class QuestRotation
                 }
             }catch{try{Text(stream,500,"Local request failed");}catch{}}
         }
+    }
+    // Explicit, authenticated user click; no arbitrary destination and no portable update.
+    static void OpenStorePage(Stream stream)
+    {
+        if(!IsPackaged()){Text(stream,403,"Store edition only");return;}
+        try {Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?productid=9NTW8QHRF2SW"){UseShellExecute=true});}
+        catch {
+            try {Process.Start(new ProcessStartInfo("https://apps.microsoft.com/detail/9NTW8QHRF2SW"){UseShellExecute=true});}
+            catch {Text(stream,503,"Microsoft Store unavailable");return;}
+        }
+        Reply(stream,204,"text/plain",new byte[0],"");
     }
     static Dictionary<string,object> ParseJson(string str){lock(Json)return Json.Deserialize<Dictionary<string,object>>(str);}
     static long SavedAt(Dictionary<string,object> data){return Convert.ToInt64(data["savedAt"]);}

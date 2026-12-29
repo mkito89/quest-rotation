@@ -14,6 +14,11 @@ if ($LASTEXITCODE -ne 0) { throw 'Store build failed' }
 Copy-Item "$out/*" $stage -Recurse
 Get-ChildItem $stage -Filter *.pdb -Recurse | Remove-Item
 Copy-Item V2/Store/AppxManifest.xml $stage
+foreach ($name in @('webview2-1.0.4402.50-LICENSE.txt','webview2-1.0.4402.50-NOTICE.txt')) {
+  $packaged = Join-Path (Join-Path $stage 'licenses') $name
+  if (!(Test-Path $packaged) -or (Get-FileHash $packaged).Hash -ne (Get-FileHash (Join-Path 'V2/licenses' $name)).Hash) { throw "Missing or modified SDK notice $name" }
+}
+
 Add-Type -AssemblyName System.Drawing
 function New-StoreAssets([string]$icon,[string]$target) {
 $assets = Join-Path $target 'Assets'
@@ -37,9 +42,11 @@ New-StoreAssets (Resolve-Path V2/web/icon.png).Path $stage
 [xml]$manifest = Get-Content V2/Store/AppxManifest.xml -Raw
 $version = $manifest.Package.Identity.Version
 $expected = (Get-Content V2/VERSION -Raw).Trim()
-if ($version -ne '2.4.21.0' -or $expected -ne '2.4.0-beta.21') { throw 'Unexpected Store update version' }
+if ($version -ne '2.4.22.0' -or $expected -ne '2.4.0-beta.22') { throw 'Unexpected Store update version' }
 if ($manifest.Package.Identity.Name -ne 'QuestRotation.QuestRotation' -or $manifest.Package.Identity.Publisher -ne 'CN=BA9C55EA-4D50-4719-90F6-8EF06E6F39FF') { throw 'Unexpected Store identity' }
 if ((Get-Item (Join-Path $stage 'QuestRotation.exe')).VersionInfo.ProductVersion -ne $expected) { throw 'Wrong application version' }
+$versionCheck = Start-Process -FilePath (Join-Path $stage 'QuestRotation.exe') -ArgumentList @('--self-test-version',$expected) -Wait -PassThru
+if ($versionCheck.ExitCode -ne 0) { throw "Native resource and version self-test failed: $($versionCheck.ExitCode)" }
 $upload = Join-Path (Get-Location) "QuestRotation-Store-$version-x64.msix"
 & $makeappx pack /d $stage /p $upload /o
 if ($LASTEXITCODE -ne 0) { throw 'MakeAppx failed' }
@@ -51,8 +58,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Original Store build failed' }
 Get-ChildItem $baseStage -Filter *.pdb -Recurse | Remove-Item
 Copy-Item (Join-Path $Baseline 'V2/Store/AppxManifest.xml') $baseStage
 [xml]$baseManifest = Get-Content (Join-Path $baseStage 'AppxManifest.xml') -Raw
-if ($baseManifest.Package.Identity.Version -ne '2.4.5.0' -or $baseManifest.Package.Identity.Name -ne $manifest.Package.Identity.Name -or $baseManifest.Package.Identity.Publisher -ne $manifest.Package.Identity.Publisher) { throw 'Baseline identity mismatch' }
-if ((Get-Item (Join-Path $baseStage 'QuestRotation.exe')).VersionInfo.ProductVersion -notlike '2.4.0-beta.5*') { throw 'Wrong baseline binary' }
+if ($baseManifest.Package.Identity.Version -ne '2.4.21.0' -or $baseManifest.Package.Identity.Name -ne $manifest.Package.Identity.Name -or $baseManifest.Package.Identity.Publisher -ne $manifest.Package.Identity.Publisher) { throw 'Baseline identity mismatch' }
+if ((Get-Item (Join-Path $baseStage 'QuestRotation.exe')).VersionInfo.ProductVersion -ne '2.4.0-beta.21') { throw 'Wrong baseline binary' }
 New-StoreAssets (Join-Path $Baseline 'V2/web/icon.png') $baseStage
 $baselinePackage = Join-Path $root 'baseline-test.msix'
 & $makeappx pack /d $baseStage /p $baselinePackage /o
@@ -126,7 +133,14 @@ function Test-InstalledApp($package, [bool]$CheckUpdate = $false) {
       $blocked = Invoke-WebRequest -Uri "$baseUrl/api/update/$endpoint" -Method Post -WebSession $session -SkipHttpErrorCheck -TimeoutSec 10
       if ($blocked.StatusCode -ne 403) { throw "Portable updater endpoint $endpoint not blocked" }
     }
-    Write-Host 'Store update API owns updates; portable updater endpoints rejected.'
+    $indexPage = Invoke-WebRequest -Uri "$baseUrl/" -WebSession $session -TimeoutSec 10
+    if ($indexPage.Content -notmatch 'data-update-channel="store"' -or $indexPage.Content -notmatch 'mastery-data.js' -or $indexPage.Content -notmatch 'mastery.js') { throw 'Store channel or Mastery resources missing from native HTML' }
+    foreach ($asset in @('mastery-data.js','mastery.js','app.js')) {
+      $resource = Invoke-WebRequest -Uri "$baseUrl/$asset" -WebSession $session -TimeoutSec 10
+      if ($resource.StatusCode -ne 200 -or $resource.Content.Length -lt 100) { throw "Missing native resource $asset" }
+    }
+    # The explicit Store click is covered by Chromium mock tests. Do not launch an external Store app from unattended CI.
+    Write-Host 'Store update API owns updates; portable endpoints rejected; Mastery resources served by native host.'
   }
   if (-not $process.CloseMainWindow()) { throw 'Cannot close installed QuestRotation' }
   if (-not $process.WaitForExit(20000)) { Stop-Process -Id $processId -Force; throw 'Installed app shutdown timed out' }
@@ -137,26 +151,22 @@ function Test-InstalledApp($package, [bool]$CheckUpdate = $false) {
 try {
   Install-TestPackage $baselinePackage
   $pkg = Get-AppxPackage -Name $manifest.Package.Identity.Name
-  if (-not $pkg -or $pkg.PackageFamilyName -ne 'QuestRotation.QuestRotation_6zez2d36c2fvm' -or $pkg.Version -ne '2.4.5.0') { throw 'Unexpected original Store package identity' }
+  if (-not $pkg -or $pkg.PackageFamilyName -ne 'QuestRotation.QuestRotation_6zez2d36c2fvm' -or $pkg.Version -ne '2.4.21.0') { throw 'Unexpected original Store package identity' }
   $data = Test-InstalledApp $pkg
   $marker = Join-Path $data 'update-test-marker.txt'
   Set-Content $marker 'persist'
   $statePath = Join-Path $data 'state.json'
-  $state = Get-Content $statePath -Raw | ConvertFrom-Json
-  $state.data.settings.profile = 'chill'
-  $state.data.settings.online = $false
-  $state.data.games = @([pscustomobject]@{id='store-upgrade-game';name='Store update test';enabled=$false;quests=@()})
-  $state.savedAt = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-  $state | ConvertTo-Json -Depth 100 -Compress | Set-Content $statePath -Encoding utf8NoBOM
+  node V2/tests/store-review-fixture.cjs seed $Baseline $statePath
+  if ($LASTEXITCODE -ne 0) { throw 'Baseline Store save fixture failed' }
   # The existing Store app has been closed. Upgrade in place, with the same test certificate.
   Install-TestPackage $test $true
   $pkg = Get-AppxPackage -Name $manifest.Package.Identity.Name
   if ($pkg.PackageFamilyName -ne 'QuestRotation.QuestRotation_6zez2d36c2fvm' -or $pkg.Version -ne $version) { throw 'Real Store upgrade did not install the new version' }
   if (-not (Test-Path $marker) -or (Get-Content $marker -Raw).Trim() -ne 'persist') { throw 'Package update lost local data' }
   $null = Test-InstalledApp $pkg $true
-  $restored = Get-Content $statePath -Raw | ConvertFrom-Json
-  if ($restored.data.settings.profile -ne 'chill' -or -not ($restored.data.games | Where-Object { $_.id -eq 'store-upgrade-game' })) { throw 'Beta 5 save was not preserved after Beta 21 startup' }
-  Write-Host 'Verified real 2.4.5.0 to 2.4.21.0 in-place upgrade and existing library/profile retention.'
+  node V2/tests/store-review-fixture.cjs verify $Baseline $statePath
+  if ($LASTEXITCODE -ne 0) { throw 'Existing Store progress was not preserved after upgrade' }
+  Write-Host 'Verified real 2.4.21.0 to 2.4.22.0 in-place upgrade and existing library/profile retention.'
   Remove-AppxPackage -Package $pkg.PackageFullName
   if (Get-AppxPackage -Name $manifest.Package.Identity.Name) { throw 'Uninstall failed' }
   Write-Host 'Store package install, UI startup, graceful shutdown, update data retention and uninstall passed.'

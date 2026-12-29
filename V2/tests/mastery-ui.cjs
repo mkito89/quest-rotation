@@ -7,6 +7,8 @@ const E=require('../web/engine'),C=require('../web/catalog');
  E.generate(s,{rng:()=>.1});let saved={savedAt:1,data:s};
  await page.route('**/*',async route=>{const url=new URL(route.request().url()),p=url.pathname;if(url.hostname!=='127.0.0.1')return route.abort();if(p==='/api/state'){if(route.request().method()==='POST'){saved=route.request().postDataJSON();return route.fulfill({status:204})}return route.fulfill({json:saved})}if(p.startsWith('/api/'))return route.fulfill({status:503});const f=path.join(__dirname,'../web',p==='/'?'index.html':p);if(!fs.existsSync(f))return route.fulfill({status:404});return route.fulfill({body:fs.readFileSync(f),contentType:p.endsWith('.js')?'application/javascript':p.endsWith('.css')?'text/css':p.endsWith('.png')?'image/png':'text/html'})});
  await page.goto('http://127.0.0.1:32123/');await page.locator('.quest-outcomes button.check').first().waitFor();
+ await page.waitForFunction(()=>{const mark=document.querySelector('.brand .logo');return mark?.complete&&mark.naturalWidth===512&&mark.naturalHeight===512&&mark.getAttribute('src')==='brand-mark.png'});
+ assert.equal(await page.locator('.brand .logo').getAttribute('alt'),'');
  for(let i=0;i<4;i++)await page.locator('.quest-outcomes button.check').first().click();
  await page.waitForFunction(()=>document.querySelector('#balance').textContent==='700');assert.match(await page.locator('#toast').innerText(),/Erfolg freigeschaltet/);
  await page.locator('nav button[data-view="profile"]').click();const cards=page.locator('.mastery-card');assert.equal(await cards.count(),4);for(const card of await cards.all()){assert.match(await card.innerText(),/175 XP/);assert.match(await card.innerText(),/1 Challenges erledigt/)}

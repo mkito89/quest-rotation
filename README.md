@@ -25,7 +25,7 @@ Du hast eine volle Spielebibliothek, aber keine Idee, was du zocken sollst? Ques
 
 | Ausgabe | Version | Download |
 | --- | --- | --- |
-| Microsoft Store (empfohlen) | **2.4.22.0** | [Kostenlos installieren](https://apps.microsoft.com/detail/9NTW8QHRF2SW) |
+| Microsoft Store (empfohlen) | **2.4.23.0** | [Kostenlos installieren](https://apps.microsoft.com/detail/9NTW8QHRF2SW) |
 | Portable Windows-Beta | **2.4.0-beta.21** | [ZIP herunterladen](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) |
 
 ### Neue Challenge-Logik
@@ -53,7 +53,7 @@ Beide Ausgaben enthalten die verbesserte Challenge-Auswahl, weniger Wiederholung
 - Deine globale XP, Rotationen und Spielstände bleiben erhalten. Fortschritte werden lokal gespeichert, ohne zusätzliche Telemetrie, Konten oder Ingame-Überwachung.
 - In der Store-Ausgabe führt „Update im Store prüfen“ direkt zum Microsoft Store. Die portable Beta behält ihren GitHub-Updater.
 
-Die portable Beta 21 übernimmt die Store-Verbesserungen und verwendet das einheitliche Markenlogo in der App, in Ergebnisbildern und in der OBS-Browserquelle. Die originalen WebView2-Lizenzhinweise liegen dem Paket bei.
+Die portable Beta 21 übernimmt die Store-Verbesserungen. Beide Ausgaben verwenden das einheitliche Markenlogo in der App, in Ergebnisbildern und in der OBS-Browserquelle; die originalen WebView2-Lizenzhinweise sind beigelegt (bei der portablen Ausgabe im Paket-README).
 
 [Änderungen der Store-Version](https://github.com/mkito89/quest-rotation/blob/store/msix-next/V2/CHANGELOG.md) · [Beta-21-Release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21)
 
@@ -171,7 +171,7 @@ Unser Fokus: bessere und abwechslungsreichere Challenges, Stabilität, Bedienbar
 
 ### Latest releases · 29 December 2026
 
-- **Microsoft Store 2.4.22.0** ([recommended download](https://apps.microsoft.com/detail/9NTW8QHRF2SW)): improved challenge selection, fewer repeats, rotation continuity across midnight, faster UI updates and improved usability and persistence. Game Mastery adds per-game XP and levels, 25 game-specific and 4 general achievements, and local progress based on completed challenges. The same objective counts at most once per game and day toward achievements. Existing global XP, rotations and saves remain intact. No additional tracking, accounts or in-game monitoring. The Store edition now includes a native “Check for updates in Store” button.
+- **Microsoft Store 2.4.23.0** ([recommended download](https://apps.microsoft.com/detail/9NTW8QHRF2SW)): improved challenge selection, fewer repeats, rotation continuity across midnight, faster UI updates and improved usability and persistence. Game Mastery adds per-game XP and levels, 25 game-specific and 4 general achievements, and local progress based on completed challenges. The same objective counts at most once per game and day toward achievements. Existing global XP, rotations and saves remain intact. No additional tracking, accounts or in-game monitoring. The Store edition includes a native “Check for updates in Store” button and unified branding in the app, result images and OBS output.
 - **Portable Beta 2.4.0-beta.21** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Includes Game Mastery and the Store usability and performance improvements, unified branding in the app, result images and OBS output, and bundled WebView2 license notices.
 
 ### Features

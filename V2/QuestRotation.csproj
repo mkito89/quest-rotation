@@ -24,5 +24,6 @@
     <Compile Include="..\Source\SteamLibrary.cs" Link="SteamLibrary.cs" />
     <EmbeddedResource Include="web\*.html;web\*.css;web\*.js;web\icon.png" LogicalName="%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\QuestRotation.ico" LogicalName="QuestRotation.ico" />
+    <None Update="licenses\*.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

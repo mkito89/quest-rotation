@@ -38,6 +38,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/updater.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/polish.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/mastery.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Exercise game search dialog with mock API
         shell: pwsh
         run: |
@@ -46,6 +50,10 @@ jobs:
           npx playwright install chromium
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/game-search-ui.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/polish-ui.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node V2/tests/mastery-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Verify live IGDB endpoint and cover
         shell: pwsh
@@ -89,6 +97,10 @@ jobs:
           $info = (Get-Item V2/dist/QuestRotation.exe).VersionInfo
           if ($info.ProductName -ne "QuestRotation" -or $info.OriginalFilename -ne "QuestRotation.exe") { throw "Unexpected executable identity" }
           if ($info.ProductVersion -ne $v) { throw "Executable product version $($info.ProductVersion) does not match VERSION $v" }
+          foreach ($name in @('webview2-1.0.4402.50-LICENSE.txt','webview2-1.0.4402.50-NOTICE.txt')) {
+            $packaged = Join-Path 'V2/dist/licenses' $name
+            if (!(Test-Path $packaged) -or (Get-FileHash $packaged).Hash -ne (Get-FileHash (Join-Path 'V2/licenses' $name)).Hash) { throw "Missing or modified SDK notice $name" }
+          }
           Copy-Item V2/dist/* -Recurse -Destination package
           Copy-Item V2/README.md,V2/CHANGELOG.md -Destination package
           Compress-Archive -Path package/* -DestinationPath "QuestRotation-Windows-$v.zip"

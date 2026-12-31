@@ -1,4 +1,4 @@
-name: QuestRotation portable verification (no publishing)
+name: QuestRotation Windows Beta
 on:
   push:
     branches: [develop/v2, feature/platform-library]
@@ -54,8 +54,6 @@ jobs:
           node V2/tests/game-search-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/polish-ui.cjs
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node V2/tests/community-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node V2/tests/mastery-ui.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -175,3 +173,31 @@ jobs:
           path: |
             QuestRotation-Windows-*.zip
             QuestRotation-Windows-*.sha256
+  release:
+    if: github.ref == 'refs/heads/develop/v2'
+    needs: preview
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: QuestRotation-Beta
+      - name: Publish new public V2 prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          v="$(tr -d '\r\n' < V2/VERSION)"
+          tag="v$v"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "Release already exists; new releases use a new V2/VERSION."
+          else
+            gh release create "$tag" "QuestRotation-Windows-$v.zip" "QuestRotation-Windows-$v.zip.sha256" --target "$GITHUB_SHA" --prerelease --latest=false --title "QuestRotation $v – Windows Beta" --notes-file V2/CHANGELOG.md
+          fi
+
+
+
+

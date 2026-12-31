@@ -1,7 +1,6 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id), E=window.QR, catalog=window.QRCatalog, M=window.QRMastery;
-const storeBuild=document.documentElement.dataset.updateChannel==='store';
 let s, view='today',masteryFocus=null,toastTimer,queryCounter=0,selectedResult=null,repairGame=null,searchTimer,ac;
 const running=new Set();
 const CATALOG_KEY='qr-reviewed-catalog-v1';
@@ -200,12 +199,6 @@ async function syncCatalog(manual=false){
 }
 let checkingUpdate=false,updateInfo=null,updatePhase='idle',updateProgress=0,updateIndeterminate=false,updatePollRunning=false;
 function updateUi(){
- if(storeBuild){
-  const check=$('check-update');check.textContent=t('Update im Store prüfen','Check for updates in Store');check.disabled=checkingUpdate;
-  $('update-link').hidden=true;$('update-install').hidden=true;$('update-progress').hidden=true;$('update-notice').classList.add('hidden');
-  if(!checkingUpdate)$('update-status').textContent=t('Updates werden vom Microsoft Store verwaltet.','Updates are managed by the Microsoft Store.');
-  return;
- }
  const j=updateInfo,available=!!j?.available,integrated=!!j?.integrated,busy=['downloading','verifying','applying'].includes(updatePhase);
  const manual=$('update-link'),install=$('update-install'),notice=$('update-notice'),progress=$('update-progress');
  manual.hidden=!available||busy;install.hidden=!available||!integrated;install.disabled=busy||!canOnline();
@@ -227,16 +220,6 @@ function updateUi(){
  }
 }
 async function checkUpdate(manual=false){
- if(storeBuild){
-  if(!manual||checkingUpdate)return;
-  checkingUpdate=true;updateUi();
-  try{
-   const r=await fetch('/api/store/open',{method:'POST',signal:AbortSignal.timeout(10000)});
-   if(!r.ok)throw Error();
-   $('update-status').textContent=t('Microsoft Store geöffnet.','Microsoft Store opened.');
-  }catch{$('update-status').textContent=t('Microsoft Store konnte nicht geöffnet werden.','Microsoft Store could not be opened.')}finally{checkingUpdate=false;$('check-update').disabled=false}
-  return;
- }
  if(checkingUpdate||updatePollRunning)return;if(!canOnline()){if(manual)$('update-status').textContent=t('Online-Verbindung nötig.','Internet connection required.');return}checkingUpdate=true;$('check-update').disabled=true;$('update-status').textContent=t('Suche läuft …','Checking…');
  try{
   const r=await fetch('/api/update',{method:'POST',signal:AbortSignal.timeout(10000)});if(!r.ok)throw Error();const j=await r.json();
@@ -245,7 +228,7 @@ async function checkUpdate(manual=false){
  }catch{$('update-status').textContent=t('Update-Suche momentan nicht möglich.','Update check unavailable.')}finally{checkingUpdate=false;$('check-update').disabled=false}
 }
 async function startPortableUpdate(){
- if(storeBuild||updatePollRunning||!updateInfo?.available||!updateInfo?.integrated||!canOnline())return;
+ if(updatePollRunning||!updateInfo?.available||!updateInfo?.integrated||!canOnline())return;
  // Explicit click only; never auto-install during a background update check.
  updatePollRunning=true;updatePhase='downloading';updateProgress=0;updateIndeterminate=true;updateUi();
  let applySent=false;

@@ -1,6 +1,6 @@
 # QuestRotation – Windows Beta
 
-Version: `2.4.0-beta.23` (review-only Store candidate, MSIX 2.4.23.0). The Windows beta uses the canonical transparent QuestRotation mark (`V2/web/brand-mark.png`) from `main:docs/assets/questrotation-icon-512.png`. Windows/MSIX tile assets retain the same official geometry on a dark square. Test: `node V2/tests/branding.cjs` and the native version self-test:
+Version: `2.4.0-beta.24` (Community Update Store candidate, MSIX 2.4.24.0). The Windows beta uses the canonical transparent QuestRotation mark (`V2/web/brand-mark.png`) from `main:docs/assets/questrotation-icon-512.png`. Windows/MSIX tile assets retain the same official geometry on a dark square. Test: `node V2/tests/branding.cjs` and the native version self-test:
 - Branch: `develop/v2`; original code and public releases remain unchanged.
 - Windows 10/11, x64 (64-bit Intel/AMD); 32-bit Windows is not supported by this package.
 - Windows executable: `QuestRotation.exe`. Build with `V2\Build.cmd` from the repository root on Windows.
@@ -111,7 +111,7 @@ Offizielle Anbieterhinweise: [Valve VAC](https://help.steampowered.com/de/faqs/v
 - Open `V2/web/index.html` directly for a UI-only offline preview (browser storage, no native Steam or external research bridge).
 - Windows V2 workflow builds, tests and publishes a new prerelease when V2/VERSION has not already been released. V2/VERSION also drives executable metadata, UI and update comparison; the extracted ZIP is tested against that version before publication. V1 releases remain untouched. The executable is unsigned; only run a verified build downloaded from this repository.
 
-## Beta 20 stability & usability (available in Store 2.4.22.0)
+## Beta 20 stability & usability (available in Store 2.4.23.0)
 
 - Profile preferences now weight eligible objectives instead of narrowing Competitive or Adventure to a few tasks; Chill still avoids hard tasks where alternatives exist. The last eight distinct suggestions per game are considered, including when many other titles have rotated in between. Unsuitable and too-hard feedback still excludes tasks.
 - Unfinished sessions survive midnight/restart. An untouched session can be redrawn; a started or paused session keeps its progress. Closing a carried session on the next day honours that day's explicit closure. XP and existing save schema stay unchanged.

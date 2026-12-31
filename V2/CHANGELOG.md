@@ -1,3 +1,9 @@
+## 2.4.24.0 – Community Update (portable 2.4.0-beta.22)
+
+- Eight voluntary Community Quests, separate Community Mastery, optional bonus slot and hideable card.
+- Share game levels and a download QR code in result PNGs. Open feedback drafts in the default email application.
+- One-time update overview. Existing Store profiles and Store-managed updates retained.
+
 ## 2.4.0-beta.23 - Unified brand mark (Store review candidate)
 
 - Use the exact official transparent QuestRotation mark in the app sidebar, result PNG and OBS, served locally as an embedded asset.

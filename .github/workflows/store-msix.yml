@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
         with:
-          ref: c335e911288aa8bc9bd020d1e9b05f2db57d3441
+          ref: f66b0c7f2ff1909e82c6ea7a0346cdf5dd5590d7
           path: store-baseline
       - uses: actions/setup-node@v4
         with:
@@ -45,7 +45,7 @@ jobs:
         run: V2/Store/BuildStore.ps1 -Baseline (Resolve-Path store-baseline).Path
       - uses: actions/upload-artifact@v4
         with:
-          name: QuestRotation-Microsoft-Store-2.4.23.0
+          name: QuestRotation-Microsoft-Store-2.4.24.0
           path: |
             QuestRotation-Store-*-x64.msix
             QuestRotation-Store-*-x64.msix.sha256

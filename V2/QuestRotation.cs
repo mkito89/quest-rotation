@@ -45,7 +45,7 @@ internal static partial class QuestRotation
     static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
     static readonly Regex RedditPath = new Regex(@"^/(?:r/[A-Za-z0-9_]{1,40}/)?search\.rss$",RegexOptions.CultureInvariant);
     static readonly Dictionary<string,string> Assets = new Dictionary<string,string> {
-        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/brand-mark.png","brand-mark.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/mastery-data.js","mastery-data.js"},{"/mastery.js","mastery.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
+        {"/","index.html"},{"/index.html","index.html"},{"/icon.png","icon.png"},{"/brand-mark.png","brand-mark.png"},{"/style.css","style.css"},{"/app.js","app.js"},{"/community22.js","community22.js"},{"/catalog.js","catalog.js"},{"/catalog24-data.js","catalog24-data.js"},{"/engine.js","engine.js"},{"/mastery-data.js","mastery-data.js"},{"/mastery.js","mastery.js"},{"/research.js","research.js"},{"/desktop.js","desktop.js"},{"/charts.js","charts.js"},{"/steam-library.js","steam-library.js"}};
     internal static string CurrentVersion {
         get {
             var info=(AssemblyInformationalVersionAttribute)Attribute.GetCustomAttribute(Assembly.GetExecutingAssembly(),typeof(AssemblyInformationalVersionAttribute));

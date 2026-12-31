@@ -264,6 +264,14 @@ internal sealed class QuestRotationWindow : Form
     static void OpenExternal(string url)
     {
         Uri uri;
+        // Only allow the fixed feedback recipient and two bounded draft fields.
+        if (url != null && url.Length < 850 &&
+            System.Text.RegularExpressions.Regex.IsMatch(url, @"\Amailto:mkito89@gmail\.com\?subject=QuestRotation[A-Za-z0-9%._~-]+&body=[A-Za-z0-9%._~-]+\z") &&
+            !System.Text.RegularExpressions.Regex.IsMatch(url, "%(?:0[aAdD]|00|25|26|23)")) {
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch { }
+            return;
+        }
         if (!Uri.TryCreate(url, UriKind.Absolute, out uri) || uri.Scheme != "https" || uri.UserInfo != "") return;
         try { Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true }); }
         catch { }

@@ -1,7 +1,7 @@
 # QuestRotation – Microsoft Store update candidate
 
-- Published Store version: MSIX 2.4.22.0 (app beta.22), source commit c335e911288aa8bc9bd020d1e9b05f2db57d3441.
-- Review-only candidate: MSIX 2.4.23.0, app 2.4.0-beta.23, x64, same package name, publisher and package family. Not approved for submission or publication.
+- Published Store version: MSIX 2.4.23.0 (app beta.23), source commit f66b0c7f2ff1909e82c6ea7a0346cdf5dd5590d7.
+- Community Update candidate: MSIX 2.4.24.0, app 2.4.0-beta.24, x64, same package name, publisher and package family. Publication requires Microsoft certification.
 - Microsoft signs the submission package after certification. The unsigned upload is NOT a public sideload installer.
 - Store data remain in the existing package LocalState directory. Portable profile remains separate; no automatic migration.
 - No GitHub binary update in Store builds. Challenge catalog and IGDB metadata/cover lookup are still available as online features.
@@ -10,7 +10,7 @@
 
 ## Candidate workflow
 
-GitHub Actions on store/msix-next packages the unsigned MSIX, builds the original submitted source, signs separate CI-only copies with a temporary certificate, installs 2.4.22.0 and upgrades it to 2.4.23.0, checks library/profile, existing XP, per-game achievements, unfinished progression and update routing, and uninstalls. Only the unsigned new MSIX and SHA-256 are uploaded as artifacts. The CI test certificate is never distributed.
+GitHub Actions on store/msix-next packages the unsigned MSIX, builds the original submitted source, signs separate CI-only copies with a temporary certificate, installs 2.4.23.0 and upgrades it to 2.4.24.0, checks library/profile, existing XP, per-game achievements, unfinished progression and update routing, and uninstalls. Only the unsigned new MSIX and SHA-256 are uploaded as artifacts. The CI test certificate is never distributed.
 
 After first publication: in Partner Center open the same product (Store ID 9NTW8QHRF2SW), start an update, upload the candidate MSIX (not the surrounding ZIP), review the listing, privacy URL and testing notes, and submit for certification. Do not cancel or alter submission 1. A separate Microsoft certification is still required.
 

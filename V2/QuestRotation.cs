@@ -24,7 +24,12 @@ internal static partial class QuestRotation
     static volatile bool preferredAvailable;
     static bool listenersClosed;
     static readonly string Local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+#if STORE_BUILD
+    // Preserve the exact existing Store package profile; never move portable saves.
+    static readonly string Data = Path.Combine(Local,"Packages","QuestRotation.QuestRotation_6zez2d36c2fvm","LocalState","QuestRotation","Data");
+#else
     static readonly string Data = Path.Combine(Local,"QuestRotation","Data");
+#endif
     // Compatibility lookup only; no new files are written to the previous product path.
     static readonly string PreviousData = Path.Combine(Local,"Quest Rotation 2 Preview","Data");
     static readonly string StatePath = Path.Combine(Data,"state.json");
@@ -51,7 +56,7 @@ internal static partial class QuestRotation
     internal static string ReadIndexHtml()
     {
         using(var reader=new StreamReader(Assembly.GetExecutingAssembly().GetManifestResourceStream("index.html"),Utf8))
-            return reader.ReadToEnd().Replace("__QR_APP_VERSION__",CurrentVersion);
+            return reader.ReadToEnd().Replace("__QR_APP_VERSION__",CurrentVersion).Replace("__QR_UPDATE_CHANNEL__",IsPackaged()?"store":"portable");
     }
     static int VersionSelfTest(string expected)
     {
@@ -59,6 +64,7 @@ internal static partial class QuestRotation
         if(FileVersionInfo.GetVersionInfo(Assembly.GetExecutingAssembly().Location).ProductVersion!=expected)return 32;
         var html=ReadIndexHtml();
         if(!html.Contains("id=\"app-version\">Version "+expected+"</")||html.Contains("__QR_APP_VERSION__"))return 33;
+        if(!html.Contains("data-update-channel=\""+(IsPackaged()?"store":"portable")+"\"")||html.Contains("__QR_UPDATE_CHANNEL__"))return 38;
         // Canonical transparent website/media-kit mark: sidebar, export PNG and OBS.
         if(!html.Contains("src=\"brand-mark.png\"")||!Assets.TryGetValue("/brand-mark.png",out string brandResource)||brandResource!="brand-mark.png")return 39;
         using(Stream brand=Assembly.GetExecutingAssembly().GetManifestResourceStream(brandResource))
@@ -75,6 +81,9 @@ internal static partial class QuestRotation
     }
     [STAThread] static void Main(string[] args)
     {
+#if STORE_BUILD
+        if(args.Length>0&&(args[0]=="--apply-portable-update"||args[0]=="--update-ready"||args[0]=="--self-test-updater-package")){Environment.Exit(2);return;}
+#endif
         if(args.Length==3&&args[0]=="--self-test-updater-package"){Environment.Exit(UpdaterPackageSelfTest(args[1],args[2]));return;}
         if(args.Length==3&&args[0]=="--apply-portable-update"){int pid;if(!IsUpdateId(args[1])||!Int32.TryParse(args[2],out pid)||pid<=0){Environment.Exit(2);return;}Environment.Exit(ApplyUpdateWorker(args[1],pid));return;}
         if(args.Length==2&&args[0]=="--update-ready"&&IsUpdateId(args[1]))updateReadyId=args[1];
@@ -87,7 +96,7 @@ internal static partial class QuestRotation
             SetCurrentProcessExplicitAppUserModelID("QuestRotation.Desktop");
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-            if(UpdateInProgress()){MessageBox.Show("QuestRotation wird gerade aktualisiert. Bitte warte einen Moment.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
+            if(!IsPackaged()&&UpdateInProgress()){MessageBox.Show("QuestRotation wird gerade aktualisiert. Bitte warte einen Moment.","QuestRotation",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
             using(var instanceMutex=new Mutex(false,InstanceMutexName)){
                 bool owned=false;
                 try{
@@ -264,7 +273,11 @@ internal static partial class QuestRotation
         preferredAvailable=actualPort==Port;
         try {
         if(!QuestRotationWindow.CheckRuntime())return;
+#if STORE_BUILD
+        Directory.CreateDirectory(Data);
+#else
         try{MigrateProfile(PreviousData,Data);}catch(Exception e){throw new IOException("Der bisherige Spielstand konnte nicht verschoben werden. Bitte schließe alle älteren QuestRotation-Fenster und starte erneut. Deine Daten werden nicht überschrieben.\n"+e.Message,e);}
+#endif
         shutdownInstance=instance;
         byte[] rnd=new byte[32];using(var gen=new System.Security.Cryptography.RNGCryptoServiceProvider())gen.GetBytes(rnd);
         token=BitConverter.ToString(rnd).Replace("-","").ToLowerInvariant();File.WriteAllText(instance,token,Utf8);
@@ -332,6 +345,7 @@ internal static partial class QuestRotation
                 if(r.Method=="POST"&&r.Path=="/api/cover/retry"){lock(CoverLock)CoverFailures.Clear();Reply(stream,204,"text/plain",new byte[0],"");return;}
                 if(r.Path=="/api/games/search"&&r.Method=="POST"){GameSearch(stream,r);return;}
                 if(r.Method=="GET"&&r.Path.StartsWith("/api/cover/")){Cover(stream,r);return;}
+                if(r.Method=="POST"&&r.Path=="/api/store/open"){OpenStorePage(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update"){UpdateCheck(stream);return;}
                 if(r.Method=="POST"&&r.Path=="/api/update/prepare"){PreparePortableUpdate(stream);return;}
                 if(r.Method=="GET"&&r.Path=="/api/update/status"){UpdateStatus(stream);return;}
@@ -356,6 +370,17 @@ internal static partial class QuestRotation
                 }
             }catch{try{Text(stream,500,"Local request failed");}catch{}}
         }
+    }
+    // Explicit, authenticated user click; no arbitrary destination and no portable update.
+    static void OpenStorePage(Stream stream)
+    {
+        if(!IsPackaged()){Text(stream,403,"Store edition only");return;}
+        try {Process.Start(new ProcessStartInfo("ms-windows-store://pdp/?productid=9NTW8QHRF2SW"){UseShellExecute=true});}
+        catch {
+            try {Process.Start(new ProcessStartInfo("https://apps.microsoft.com/detail/9NTW8QHRF2SW"){UseShellExecute=true});}
+            catch {Text(stream,503,"Microsoft Store unavailable");return;}
+        }
+        Reply(stream,204,"text/plain",new byte[0],"");
     }
     static Dictionary<string,object> ParseJson(string str){lock(Json)return Json.Deserialize<Dictionary<string,object>>(str);}
     static long SavedAt(Dictionary<string,object> data){return Convert.ToInt64(data["savedAt"]);}

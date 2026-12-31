@@ -93,3 +93,18 @@
 
 /* Game Mastery keeps lengthy achievement lists collapsed by default. */
 .mastery-panel{margin-top:20px;gap:16px}.mastery-heading{align-items:flex-end;flex-wrap:wrap}.mastery-heading .eyebrow{margin-bottom:5px}.mastery-heading input{max-width:100%;width:240px}.mastery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:13px;align-items:start}.mastery-card{border:1px solid var(--line);border-radius:11px;padding:14px;background:#131a1d;display:grid;gap:12px;min-width:0}.mastery-title{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:center;gap:11px}.mastery-title h3{overflow-wrap:anywhere;margin-bottom:3px}.mastery-title .cover{font-size:17px}.mastery-progress{display:grid;gap:6px;min-width:0}.mastery-meta{display:flex;align-items:center;justify-content:space-between;gap:8px}.mastery-mini{display:grid;gap:8px;border-block:1px solid var(--line);padding:10px 0}.mastery-link{text-align:left;padding:2px 0}.mastery-achievements summary{font-weight:650;font-size:13px;cursor:pointer;color:var(--accent);padding:7px 0}.mastery-achievement{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;border-top:1px solid var(--line);padding:11px 0}.mastery-medal{color:var(--muted);font-size:18px}.mastery-achievement-text{display:grid;gap:5px;font-size:13px;overflow-wrap:anywhere}.mastery-achievement-text small{line-height:1.35}.mastery-achievement.unlocked .mastery-achievement-text strong,.mastery-achievement.unlocked .mastery-metric{color:var(--accent)}.mastery-achievement .progress-track{height:4px}.mastery-achievement .progress-track>div{background:#668760}.mastery-achievement.unlocked .progress-track>div{background:var(--accent)}
+
+.qr-card{display:grid;gap:12px;padding:13px;align-content:start;border-color:#587442}
+.qr-cover{display:grid;place-content:center;justify-items:center;gap:6px;aspect-ratio:2.1;border-radius:10px;background:radial-gradient(ellipse at 50% 20%,#344c2c,transparent 70%),#101715}
+.qr-cover img{width:64px;height:64px}
+.qr-meter,.qr-task,#qr-options,#qr-news:not(:empty),#qr-extra:not([hidden]){display:grid;gap:10px}
+.qr-task{padding:16px 0;border-top:1px solid var(--line);line-height:1.45}
+.qr-task .actions,#qr-options .actions{flex-wrap:wrap}
+.qr-task a,#qr-options a{padding:9px 13px;border-radius:9px;text-decoration:none;color:var(--text);background:#2b363b}
+.qr-toggle,#qr-options .qr-toggle{display:flex;align-items:center;justify-content:flex-start;gap:10px;padding:14px 0}
+.qr-toggle input{width:auto;accent-color:var(--accent)}
+#qr-news:not(:empty),#qr-extra:not([hidden]){background:#19261e;border:1px solid #415739;border-radius:12px;padding:16px;margin:12px 0 18px}
+#qr-news button{justify-self:start}
+#qr-community{width:min(610px,92vw);overflow:auto}
+#qr-community .section-head{margin:0}
+#qr-community .qr-meter{padding:12px;background:#101715;border-radius:10px}

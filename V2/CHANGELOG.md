@@ -1,3 +1,19 @@
+## 2.4.0-beta.22 – Community Update 💚
+
+**Morgen, am 1. Januar 2027, startet unser Betatest auf ProjPilot!** Zum Jahreswechsel haben wir ein neues Spiel für eure Bibliothek – QuestRotation selbst.
+
+- Unter **Meine Spiele → QuestRotation** warten acht freiwillige Community Quests auf euch. Empfehlt die App einem Freund, schlagt eine Challenge vor oder spielt zu zweit. Mit jeder Aufgabe sammelt ihr einmalig Community-XP, vom Rookie bis zur QuestRotation Legend.
+- Ihr entscheidet, ob ihr eine Zusatzaufgabe in eurer Rotation sehen wollt. Überspringen kostet nichts. Eure normalen Spiele, XP und Game Mastery bleiben davon unabhängig. Die Karte könnt ihr ausblenden und in den Einstellungen wieder einblenden.
+- Eure Ergebnisbilder zeigen jetzt die aktuellen Mastery-Level der Spiele und einen QR-Code zur [Downloadseite](https://quest-rotation.pages.dev/). Ihr entscheidet, wo ihr das PNG teilt.
+- In den Einstellungen könnt ihr Fehler melden und Spiele, Challenges oder Verbesserungen vorschlagen. Wir bereiten den E-Mail-Entwurf vor, ihr verschickt ihn selbst.
+- Eine kurze Übersicht zeigt euch einmalig, was neu ist.
+
+**Unsere erste Frage für den Test:** Welche Challenge hat euch dazu gebracht, ein Spiel wieder zu starten, das schon lange in eurer Bibliothek lag?
+
+Danke an alle, die mitspielen, testen und uns ehrliches Feedback geben. Wir wünschen euch einen guten Start ins neue Jahr und viele schöne Gaming-Abende! 🎮
+
+**English:** Our ProjPilot beta test starts tomorrow, January 1, 2027. Find eight optional quests and separate Community Mastery in My games. Opt into bonus tasks or hide the card, share result images with game levels and a download QR code, and draft feedback from Settings. A one-time summary highlights the changes. Thanks for playing and testing. Happy New Year!
+
 ## 2.4.0-beta.21 - Game Mastery and rotation polish
 
 - Game Mastery: game XP and 29 achievement definitions; local progress derived from existing saves, with duplicate-completion protection.

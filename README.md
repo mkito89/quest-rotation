@@ -6,7 +6,7 @@
 <p align="center"><strong>Mehr Abwechslung. Weniger Grind. / More variety. Less grind.</strong></p>
 <p align="center">
   <a href="https://apps.microsoft.com/detail/9NTW8QHRF2SW"><strong>⬇ Microsoft Store</strong></a> ·
-  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21">Portable Windows-Beta 21</a> ·
+  <a href="https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22">Portable Windows-Beta 22</a> ·
   <a href="https://quest-rotation.pages.dev/">Website</a> ·
   <a href="https://quest-rotation.pages.dev/#demo">Trailer ansehen</a> ·
   <a href="https://discord.gg/V7kdTdmUNq">Discord</a> ·
@@ -21,12 +21,20 @@ Du hast eine volle Spielebibliothek, aber keine Idee, was du zocken sollst? Ques
 
 *Original-Screenshot der portablen Windows-Beta 20.*
 
-## Aktueller Stand · 29.12.2026
+## Community Update · 31.12.2026
+
+**Am 1. Januar 2027 startet unser Betatest auf ProjPilot!** In der [portablen Beta 22](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22) findet ihr jetzt QuestRotation selbst unter **Meine Spiele**. Dort könnt ihr uns zum Beispiel eine Challenge vorschlagen oder einem Freund die App empfehlen.
+
+Die acht freiwilligen Aufgaben haben eine eigene Community Mastery. Ihr könnt eine Zusatzaufgabe für eure Rotation aktivieren oder die Karte ausblenden. Eure normalen XP bleiben davon unabhängig. Ergebnisbilder enthalten jetzt eure Spiellevel und einen Download-QR-Code. In den Einstellungen findet ihr die neuen Feedback-Entwürfe.
+
+Welche Challenge hat euch dazu gebracht, ein Spiel nach langer Zeit wieder zu starten? Erzählt es uns auf [Discord](https://discord.gg/V7kdTdmUNq). Danke fürs Testen und einen guten Start ins neue Jahr! 💚
+
+## Aktueller Stand · 31.12.2026
 
 | Ausgabe | Version | Download |
 | --- | --- | --- |
 | Microsoft Store (empfohlen) | **2.4.23.0** | [Kostenlos installieren](https://apps.microsoft.com/detail/9NTW8QHRF2SW) |
-| Portable Windows-Beta | **2.4.0-beta.21** | [ZIP herunterladen](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) |
+| Portable Windows-Beta | **2.4.0-beta.22** | [ZIP herunterladen](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22) |
 
 ### Neue Challenge-Logik
 
@@ -53,9 +61,9 @@ Beide Ausgaben enthalten die verbesserte Challenge-Auswahl, weniger Wiederholung
 - Deine globale XP, Rotationen und Spielstände bleiben erhalten. Fortschritte werden lokal gespeichert, ohne zusätzliche Telemetrie, Konten oder Ingame-Überwachung.
 - In der Store-Ausgabe führt „Update im Store prüfen“ direkt zum Microsoft Store. Die portable Beta behält ihren GitHub-Updater.
 
-Die portable Beta 21 übernimmt die Store-Verbesserungen. Beide Ausgaben verwenden das einheitliche Markenlogo in der App, in Ergebnisbildern und in der OBS-Browserquelle; die originalen WebView2-Lizenzhinweise sind beigelegt (bei der portablen Ausgabe im Paket-README).
+Die portable Beta 22 übernimmt die Store-Verbesserungen. Beide Ausgaben verwenden das einheitliche Markenlogo in der App, in Ergebnisbildern und in der OBS-Browserquelle; die originalen WebView2-Lizenzhinweise sind beigelegt (bei der portablen Ausgabe im Paket-README).
 
-[Änderungen der Store-Version](https://github.com/mkito89/quest-rotation/blob/store/msix-next/V2/CHANGELOG.md) · [Beta-21-Release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21)
+[Änderungen der Store-Version](https://github.com/mkito89/quest-rotation/blob/store/msix-next/V2/CHANGELOG.md) · [Beta-22-Release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22)
 
 ## So funktioniert's
 
@@ -98,7 +106,7 @@ Die portable Beta 21 übernimmt die Store-Verbesserungen. Beide Ausgaben verwend
 
 **Portable Beta:**
 
-1. Lade die [Windows-ZIP der Beta 21](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) herunter.
+1. Lade die [Windows-ZIP der Beta 22](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22) herunter.
 2. Entpacke die gesamte ZIP in einen eigenen Ordner.
 3. Starte `QuestRotation.exe`.
 
@@ -167,12 +175,14 @@ Unser Fokus: bessere und abwechslungsreichere Challenges, Stabilität, Bedienbar
 
 ## English
 
+**Community Update · December 31, 2026** — Our ProjPilot beta test starts January 1, 2027. Portable Beta 22 adds eight voluntary quests under My games → QuestRotation, separate Community Mastery, optional bonus tasks, feedback drafts and result images with game levels and a download QR code. Thanks for testing and Happy New Year!
+
 **More variety. Less grind.** QuestRotation is a free, independent Windows gaming companion that helps you rediscover your favourite PC and console games. Pick your games, create a rotation, try specific challenges and earn virtual XP at your own pace. No account or real-money rewards.
 
 ### Latest releases · 29 December 2026
 
 - **Microsoft Store 2.4.23.0** ([recommended download](https://apps.microsoft.com/detail/9NTW8QHRF2SW)): improved challenge selection, fewer repeats, rotation continuity across midnight, faster UI updates and improved usability and persistence. Game Mastery adds per-game XP and levels, 25 game-specific and 4 general achievements, and local progress based on completed challenges. The same objective counts at most once per game and day toward achievements. Existing global XP, rotations and saves remain intact. No additional tracking, accounts or in-game monitoring. The Store edition includes a native “Check for updates in Store” button and unified branding in the app, result images and OBS output.
-- **Portable Beta 2.4.0-beta.21** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Includes Game Mastery and the Store usability and performance improvements, unified branding in the app, result images and OBS output, and bundled WebView2 license notices.
+- **Portable Beta 2.4.0-beta.22** ([GitHub release](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22)): expanded challenge catalog with **1,003 game-specific challenges across 49 profiles and 1,101 definitions in total**, including genre-based objectives and conditional Ultimate Team templates. Includes Game Mastery and the Store usability and performance improvements, unified branding in the app, result images and OBS output, and bundled WebView2 license notices.
 
 ### Features
 
@@ -184,7 +194,7 @@ Unser Fokus: bessere und abwechslungsreichere Challenges, Stabilität, Bedienbar
 
 ### Installation
 
-Use the [Microsoft Store](https://apps.microsoft.com/detail/9NTW8QHRF2SW) for Store-managed updates, or extract the entire [portable Windows Beta ZIP](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.21) and launch `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. The portable beta is unsigned; do not disable security protections. Store and portable editions keep separate local profiles. Export a JSON backup before updating.
+Use the [Microsoft Store](https://apps.microsoft.com/detail/9NTW8QHRF2SW) for Store-managed updates, or extract the entire [portable Windows Beta ZIP](https://github.com/mkito89/quest-rotation/releases/tag/v2.4.0-beta.22) and launch `QuestRotation.exe`. The app uses Microsoft Edge WebView2 in its own Windows window; there is no browser fallback. The portable beta is unsigned; do not disable security protections. Store and portable editions keep separate local profiles. Export a JSON backup before updating.
 
 QuestRotation is not an in-game overlay, and compatibility with anti-cheat systems is not guaranteed. See the [anti-cheat FAQ](https://quest-rotation.pages.dev/#anticheat) and the technical notes above.
 
